@@ -1,0 +1,23 @@
+{
+  "name": "esk-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Excel Swiss Knife Online: Office Add-in per Excel web, Windows e Mac",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "workspaces": [
+    "packages/esk-core",
+    "packages/addin"
+  ],
+  "scripts": {
+    "test": "npm run test -w @esk/core",
+    "typecheck": "npm run typecheck -w @esk/core && npm run typecheck -w @esk/addin",
+    "dev": "npm run dev -w @esk/addin",
+    "build": "npm run build -w @esk/addin && node scripts/build-manifest.mjs",
+    "manifest": "node scripts/build-manifest.mjs",
+    "validate": "node scripts/build-manifest.mjs && office-addin-manifest validate manifest/manifest.xml"
+  },
+  "devDependencies": {
+    "office-addin-manifest": "^3.0.1"
+  }
+}

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Manifest di ESK Online (formato XML "solo componente aggiuntivo").
+  NON modificare manifest.xml o manifest.dev.xml: si generano da questo file con `npm run manifest`.
+  {{BASE_URL}} è l'indirizzo dove è pubblicato il sito dell'add-in, {{ID}} e {{NAME_SUFFIX}} distinguono la versione di sviluppo.
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>{{ID}}</Id>
+  <Version>{{VERSION}}</Version>
+  <ProviderName>Excel Swiss Knife</ProviderName>
+  <DefaultLocale>it-IT</DefaultLocale>
+  <DisplayName DefaultValue="ESK Online{{NAME_SUFFIX}}"/>
+  <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel (prototipo)."/>
+  <IconUrl DefaultValue="{{BASE_URL}}assets/esk-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-64.png"/>
+  <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+  <AppDomains>
+    <AppDomain>{{ORIGIN}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="ExcelApi" MinVersion="1.7"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="{{BASE_URL}}index.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <Runtimes>
+          <!-- Runtime condiviso: ribbon e task pane girano nella stessa pagina -->
+          <Runtime resid="Taskpane.Url" lifetime="long"/>
+        </Runtimes>
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <FunctionFile resid="Taskpane.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="ESK.Tab">
+              <Group id="ESK.Group.Text">
+                <Label resid="Group.Text.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ESK.Trim">
+                  <Label resid="Trim.Label"/>
+                  <Supertip>
+                    <Title resid="Trim.Label"/>
+                    <Description resid="Trim.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Trim.16"/>
+                    <bt:Image size="32" resid="Trim.32"/>
+                    <bt:Image size="80" resid="Trim.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openTrim</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="ESK.Split">
+                  <Label resid="Split.Label"/>
+                  <Supertip>
+                    <Title resid="Split.Label"/>
+                    <Description resid="Split.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Split.16"/>
+                    <bt:Image size="32" resid="Split.32"/>
+                    <bt:Image size="80" resid="Split.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openSplit</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="ESK.Group.Rows">
+                <Label resid="Group.Rows.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ESK.Duplicates">
+                  <Label resid="Duplicates.Label"/>
+                  <Supertip>
+                    <Title resid="Duplicates.Label"/>
+                    <Description resid="Duplicates.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Duplicates.16"/>
+                    <bt:Image size="32" resid="Duplicates.32"/>
+                    <bt:Image size="80" resid="Duplicates.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openDuplicates</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Label resid="Tab.Label"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="{{BASE_URL}}assets/esk-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="{{BASE_URL}}assets/esk-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="{{BASE_URL}}assets/esk-80.png"/>
+        <bt:Image id="Trim.16" DefaultValue="{{BASE_URL}}assets/trim-16.png"/>
+        <bt:Image id="Trim.32" DefaultValue="{{BASE_URL}}assets/trim-32.png"/>
+        <bt:Image id="Trim.80" DefaultValue="{{BASE_URL}}assets/trim-80.png"/>
+        <bt:Image id="Split.16" DefaultValue="{{BASE_URL}}assets/split-16.png"/>
+        <bt:Image id="Split.32" DefaultValue="{{BASE_URL}}assets/split-32.png"/>
+        <bt:Image id="Split.80" DefaultValue="{{BASE_URL}}assets/split-80.png"/>
+        <bt:Image id="Duplicates.16" DefaultValue="{{BASE_URL}}assets/duplicates-16.png"/>
+        <bt:Image id="Duplicates.32" DefaultValue="{{BASE_URL}}assets/duplicates-32.png"/>
+        <bt:Image id="Duplicates.80" DefaultValue="{{BASE_URL}}assets/duplicates-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}index.html"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Tab.Label" DefaultValue="ESK Online{{NAME_SUFFIX}}"/>
+        <bt:String id="Group.Text.Label" DefaultValue="Testo e valori"/>
+        <bt:String id="Group.Rows.Label" DefaultValue="Righe e colonne"/>
+        <bt:String id="Trim.Label" DefaultValue="Elimina spazi"/>
+        <bt:String id="Split.Label" DefaultValue="Dividi colonna"/>
+        <bt:String id="Duplicates.Label" DefaultValue="Righe duplicate"/>
+        <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Trim.Tooltip" DefaultValue="Cancella gli spazi iniziali, finali e/o eccessivi dalle celle di testo."/>
+        <bt:String id="Split.Tooltip" DefaultValue="Divide il testo di una colonna in più colonne, con uno o più delimitatori."/>
+        <bt:String id="Duplicates.Tooltip" DefaultValue="Evidenzia, cancella, elimina o conta le righe duplicate."/>
+        <bt:String id="GetStarted.Description" DefaultValue="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  Button,
+  Field,
+  Input,
+  MessageBar,
+  MessageBarBody,
+  Spinner,
+  Text,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { onSelectionChanged, rangeFromAddress, rangeFromSelection, type TargetRange } from "../excel/range";
+import { t } from "../i18n";
+
+export const useStyles = makeStyles({
+  form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
+  row: { display: "flex", gap: tokens.spacingHorizontalS, alignItems: "flex-end" },
+  grow: { flexGrow: 1 },
+  section: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.spacingVerticalXS,
+    paddingTop: tokens.spacingVerticalS,
+    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+  },
+  description: { color: tokens.colorNeutralForeground3 },
+  list: {
+    maxHeight: "180px",
+    overflowY: "auto",
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusMedium,
+    padding: tokens.spacingHorizontalXS,
+    display: "flex",
+    flexDirection: "column",
+  },
+});
+
+/**
+ * Intervallo su cui lavorare. Segue la selezione del foglio (come il campo RefEdit delle
+ * maschere ESK) e accetta anche un indirizzo digitato.
+ */
+export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?: boolean } = {}) {
+  const [target, setTarget] = useState<TargetRange | null>(null);
+  const [text, setText] = useState("");
+
+  const fromSelection = useCallback(async () => {
+    try {
+      const r = await rangeFromSelection({ ...opts, selectIt: true });
+      setTarget(r);
+      setText(r?.address ?? "");
+    } catch {
+      setTarget(null);
+    }
+  }, [opts.expandSingleCell, opts.singleColumn]);
+
+  useEffect(() => {
+    void fromSelection();
+    // Quando l'utente seleziona altro nel foglio il campo si aggiorna; con una sola cella
+    // si propone l'area dati attorno, senza cambiare la selezione.
+    return onSelectionChanged(async () => {
+      const r = await rangeFromSelection(opts).catch(() => null);
+      setTarget((prev) => (prev && r && prev.address === r.address && prev.sheet === r.sheet ? prev : r));
+      setText((prev) => r?.address ?? prev);
+    });
+  }, [fromSelection, opts.expandSingleCell, opts.singleColumn]);
+
+  const commitText = useCallback(async () => {
+    if (!text.trim()) return;
+    try {
+      const r = await rangeFromAddress(text);
+      setTarget(r);
+      if (r) setText(r.address);
+    } catch {
+      setTarget(null);
+    }
+  }, [text]);
+
+  return { target, setTarget, text, setText, commitText, fromSelection };
+}
+
+export function RangeField(props: {
+  label: string;
+  state: ReturnType<typeof useTargetRange>;
+  disabled?: boolean;
+  hint?: string;
+}) {
+  const s = useStyles();
+  const { state } = props;
+  return (
+    <div className={s.row}>
+      <Field label={props.label} className={s.grow} hint={props.hint}>
+        <Input
+          value={state.text}
+          disabled={props.disabled}
+          onChange={(_, d) => state.setText(d.value)}
+          onBlur={() => void state.commitText()}
+          onKeyDown={(e) => e.key === "Enter" && void state.commitText()}
+        />
+      </Field>
+      <Button disabled={props.disabled} onClick={() => void state.fromSelection()}>
+        {t("common.useSelection")}
+      </Button>
+    </div>
+  );
+}
+
+export type Outcome = { kind: "success" | "error" | "info"; text: ReactNode } | null;
+
+export function useRunner() {
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  const run = useCallback(async (fn: () => Promise<Outcome>) => {
+    setBusy(true);
+    setOutcome(null);
+    try {
+      setOutcome(await fn());
+    } catch (e) {
+      setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+  return { busy, outcome, setOutcome, run };
+}
+
+export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome }) {
+  return (
+    <>
+      <div>
+        <Button appearance="primary" disabled={props.busy || props.disabled} onClick={props.onRun}>
+          {props.busy ? <Spinner size="tiny" label={t("common.running")} /> : t("common.run")}
+        </Button>
+      </div>
+      {props.outcome && (
+        <MessageBar intent={props.outcome.kind === "error" ? "error" : props.outcome.kind === "success" ? "success" : "info"}>
+          <MessageBarBody>{props.outcome.text}</MessageBarBody>
+        </MessageBar>
+      )}
+    </>
+  );
+}
+
+export function Description({ text }: { text: string }) {
+  const s = useStyles();
+  return (
+    <Text size={200} className={s.description}>
+      {text}
+    </Text>
+  );
+}

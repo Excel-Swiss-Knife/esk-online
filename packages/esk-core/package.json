@@ -1,0 +1,18 @@
+{
+  "name": "@esk/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logica degli strumenti ESK su array in memoria, senza dipendenze da Excel",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
