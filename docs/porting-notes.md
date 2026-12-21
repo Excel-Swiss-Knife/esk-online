@@ -27,7 +27,7 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 
 | Prova | Piattaforma | Tempo | Problemi trovati |
 |---|---|---|---|
-| | Excel web | | |
+| 21/12/2026, primo test di Enrico | Excel web | | Nessuno: i tre strumenti hanno eseguito le operazioni come previsto. Unico intoppo prima del test: il manifest salvato con Ctrl+S dal browser non era valido (risolto scaricando il file direttamente). |
 | | Excel Windows | | |
 
 ## Differenze rispetto a ESK desktop

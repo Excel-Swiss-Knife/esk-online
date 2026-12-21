@@ -1,7 +1,10 @@
 {
   "app.title": "ESK Online",
-  "app.outsideOffice": "Questa pagina va aperta dentro Excel come componente aggiuntivo. Vedi le istruzioni nel README del progetto.",
+  "app.outsideOffice": "Questa pagina funziona dentro Excel come componente aggiuntivo. Per installarlo scarica il manifest e caricalo in Excel.",
   "app.tools": "Strumenti",
+  "app.downloadManifest": "Scarica il manifest",
+  "app.downloadHint": "In Excel sul web: Home → Componenti aggiuntivi → Altre impostazioni → Carica componente aggiuntivo personale, poi scegli il file scaricato.",
+  "app.instructions": "Istruzioni complete",
 
   "tool.trim": "Elimina spazi",
   "tool.split": "Dividi colonna",
