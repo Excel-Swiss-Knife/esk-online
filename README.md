@@ -31,7 +31,10 @@ GitHub Pages a ogni push su `main`, all'indirizzo `https://excel-swiss-knife.git
 
 ### 2. Caricare il manifest
 
-Scarica [`manifest.xml`](https://excel-swiss-knife.github.io/esk-online/manifest.xml) (è anche in `manifest/manifest.xml`).
+Apri **https://excel-swiss-knife.github.io/esk-online/** e premi **Scarica il manifest**.
+In alternativa: tasto destro su [questo link](https://raw.githubusercontent.com/Excel-Swiss-Knife/esk-online/main/manifest/manifest.xml) → "Salva link con nome".
+
+> Non salvare il manifest con Ctrl+S dalla pagina aperta nel browser: alcuni browser salvano la pagina visualizzata invece del file XML, ed Excel risponde "Il manifesto del componente aggiuntivo non è valido".
 
 **Excel sul web** (funziona anche con un account Microsoft personale)
 1. Apri una cartella di lavoro su office.com.

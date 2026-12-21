@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Tab, TabList, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, Link, Tab, TabList, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { getTool, setTool, subscribeTool, type ToolId } from "../store";
 import { TrimTool } from "./TrimTool";
@@ -28,6 +28,16 @@ export function App({ inExcel }: { inExcel: boolean }) {
           {t("app.title")}
         </Text>
         <Text>{t("app.outsideOffice")}</Text>
+        <div>
+          {/* Download diretto: il file scaricato è l'XML originale, non la pagina del browser */}
+          <Button appearance="primary" as="a" href="manifest.xml" download="esk-online-manifest.xml">
+            {t("app.downloadManifest")}
+          </Button>
+        </div>
+        <Text size={200}>{t("app.downloadHint")}</Text>
+        <Link href="https://github.com/Excel-Swiss-Knife/esk-online#provarlo-in-excel" target="_blank">
+          {t("app.instructions")}
+        </Link>
       </div>
     );
   }

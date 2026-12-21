@@ -17,7 +17,6 @@ function render({ baseUrl, id, suffix }) {
   return template
     .replace(/<!--[\s\S]*?-->\n/, "")
     .replaceAll("{{BASE_URL}}", url)
-    .replaceAll("{{ORIGIN}}", new URL(url).origin)
     .replaceAll("{{ID}}", id)
     .replaceAll("{{VERSION}}", version)
     .replaceAll("{{NAME_SUFFIX}}", suffix);

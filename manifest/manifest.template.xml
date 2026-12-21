@@ -18,9 +18,6 @@
   <IconUrl DefaultValue="{{BASE_URL}}assets/esk-32.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-64.png"/>
   <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
-  <AppDomains>
-    <AppDomain>{{ORIGIN}}</AppDomain>
-  </AppDomains>
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
