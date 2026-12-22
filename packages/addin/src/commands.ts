@@ -1,12 +1,14 @@
 /**
  * Comandi del ribbon. Con il runtime condiviso, i pulsanti eseguono queste funzioni nella
- * stessa pagina del task pane: cambiano lo strumento attivo e aprono il riquadro.
+ * stessa pagina del task pane: cambiano la schermata attiva e aprono il riquadro.
+ * Il nome nel manifest è "open" + id dello strumento (openTrim, openJoinRows…) e openHome per l'elenco.
  */
-import { setTool, type ToolId } from "./store";
+import { setView, type ViewId } from "./store";
+import { TOOLS } from "./ui/registry";
 
-function openTool(tool: ToolId) {
+function openView(view: ViewId) {
   return async (event: Office.AddinCommands.Event) => {
-    setTool(tool);
+    setView(view);
     try {
       await Office.addin.showAsTaskpane();
     } finally {
@@ -16,7 +18,6 @@ function openTool(tool: ToolId) {
 }
 
 export function registerCommands(): void {
-  Office.actions.associate("openTrim", openTool("trim"));
-  Office.actions.associate("openSplit", openTool("split"));
-  Office.actions.associate("openDuplicates", openTool("duplicates"));
+  const views: ViewId[] = ["home", ...TOOLS.map((x) => x.id)];
+  for (const v of views) Office.actions.associate(`open${v[0].toUpperCase()}${v.slice(1)}`, openView(v));
 }

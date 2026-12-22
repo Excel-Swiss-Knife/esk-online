@@ -73,13 +73,17 @@ export async function rangeFromSelection(opts: { expandSingleCell?: boolean; sin
   });
 }
 
+/** Indirizzo digitato dall'utente senza nome del foglio né $, con la virgola come separatore. */
+export function cleanAddress(address: string): string {
+  return address.replace(/^.*!/, "").replace(/;/g, ",").replace(/\$/g, "").trim();
+}
+
 /** Intervallo da un indirizzo digitato dall'utente (es. "B2:B50"), sul foglio attivo. */
 export async function rangeFromAddress(address: string): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getActiveWorksheet();
     sheet.load("name");
-    const clean = address.replace(/^.*!/, "").replace(/;/g, ",").replace(/\$/g, "").trim();
-    const rng = sheet.getRange(clean);
+    const rng = sheet.getRange(cleanAddress(address));
     rng.load(RECT_PROPS);
     await ctx.sync();
     const rect = await resizeToUsed(ctx, sheet, toRect(rng));

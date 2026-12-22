@@ -4,6 +4,10 @@
  */
 import {
   columnLetter,
+  joinTooLong,
+  joinWrites,
+  planCells,
+  planJoin,
   contiguousBlocksDesc,
   findDuplicateRows,
   planHighlight,
@@ -11,23 +15,83 @@ import {
   planSplitWrites,
   planTrim,
   rowsToProcess,
+  type CellTransform,
   type DuplicateAction,
   type DuplicateRowsReport,
+  type JoinOptions,
   type SplitOptions,
   type TrimOptions,
 } from "@esk/core";
-import { getRange, type TargetRange } from "./range";
+import { hiddenCells, loadGrid } from "./grid";
+import { cleanAddress, getRange, type TargetRange } from "./range";
 import { applyWrites } from "./writes";
 
-export async function runTrim(target: TargetRange, opts: TrimOptions): Promise<number> {
+export async function runTrim(target: TargetRange, opts: TrimOptions & { ignoreHidden?: boolean }): Promise<number> {
   return Excel.run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const rng = getRange(ctx, target);
     rng.load("values,formulas");
     await ctx.sync();
-    const writes = planTrim(rng.values, rng.formulas, opts);
+    const hidden = opts.ignoreHidden ? await hiddenCells(ctx, target) : undefined;
+    const writes = planTrim(rng.values, rng.formulas, opts, hidden);
     await applyWrites(ctx, sheet, target, writes);
     return writes.length;
+  });
+}
+
+/** Esegue uno strumento che trasforma una cella alla volta. Restituisce il numero di celle modificate. */
+export async function runCells(target: TargetRange, transform: CellTransform, ignoreHidden: boolean): Promise<number> {
+  return Excel.run(async (ctx) => {
+    const grid = await loadGrid(ctx, target, ignoreHidden);
+    const writes = planCells(grid, transform);
+    await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
+    return writes.length;
+  });
+}
+
+export interface JoinRunOptions extends JoinOptions {
+  ignoreHidden: boolean;
+  /** Prima cella del risultato, sullo stesso foglio (se non è inPlace). */
+  destination: string;
+  overwrite: boolean;
+}
+
+export type JoinOutcome = { ok: true; count: number } | { ok: false; reason: "tooLong" | "occupied" | "destinationDeleted" };
+
+export async function runJoin(target: TargetRange, opts: JoinRunOptions): Promise<JoinOutcome> {
+  return Excel.run(async (ctx) => {
+    const sheet = ctx.workbook.worksheets.getItem(target.sheet);
+    const byCols = opts.axis === "columns";
+    const plan = planJoin(await loadGrid(ctx, target, opts.ignoreHidden), opts);
+    if (joinTooLong(plan)) return { ok: false, reason: "tooLong" };
+
+    let dest = { row: target.row, col: target.col, rows: byCols ? target.rows : 1, cols: byCols ? 1 : target.cols };
+    if (!opts.inPlace) {
+      const first = sheet.getRange(cleanAddress(opts.destination)).getCell(0, 0);
+      first.load("rowIndex,columnIndex");
+      await ctx.sync();
+      dest = { ...dest, row: first.rowIndex, col: first.columnIndex };
+      // Il risultato finirebbe in una colonna (o riga) che sta per essere eliminata
+      const lost = byCols
+        ? plan.remove.some((i) => target.col + i === dest.col)
+        : plan.remove.some((i) => target.row + i === dest.row);
+      if (lost) return { ok: false, reason: "destinationDeleted" };
+      if (!opts.overwrite) {
+        const destRange = sheet.getRangeByIndexes(dest.row, dest.col, dest.rows, dest.cols);
+        destRange.load("values");
+        await ctx.sync();
+        if (destRange.values.some((r) => r.some((v) => v !== ""))) return { ok: false, reason: "occupied" };
+      }
+    }
+    // Prima si svuotano gli originali, poi si scrive: la destinazione può stare tra le celle svuotate
+    await applyWrites(ctx, sheet, target, plan.clear);
+    await applyWrites(ctx, sheet, dest, joinWrites(plan, opts.axis));
+    for (const [start, count] of contiguousBlocksDesc(plan.remove)) {
+      if (byCols) sheet.getRangeByIndexes(0, target.col + start, 1, count).getEntireColumn().delete(Excel.DeleteShiftDirection.left);
+      else sheet.getRangeByIndexes(target.row + start, 0, count, 1).getEntireRow().delete(Excel.DeleteShiftDirection.up);
+    }
+    await ctx.sync();
+    return { ok: true, count: plan.results.length };
   });
 }
 

@@ -19,8 +19,9 @@ export function resolveSpecialTokens(s: string): string {
   return s
     .replaceAll("{sp}", " ")
     .replaceAll("{TAB}", "\t")
-    .replaceAll("{CRLF}", "\r\n")
-    .replaceAll("{CR}", "\r\n") // compatibilità con le versioni precedenti
+    // Nelle celle "a capo" (Alt+Invio) è il solo LF; planSplit porta a LF anche i CRLF dei dati
+    .replaceAll("{CRLF}", "\n")
+    .replaceAll("{CR}", "\n") // compatibilità con le versioni precedenti
     .replaceAll("{LF}", "\n");
 }
 
@@ -110,7 +111,7 @@ function cellToText(v: CellValue): string {
 export function planSplit(column: Matrix, opts: SplitOptions, isError: boolean[] = []): SplitPlan {
   const delims = sortByLenDesc(opts.delimiters.map(resolveSpecialTokens));
   const raw: string[][] = column.map((row, r) =>
-    isError[r] ? [] : tokenize(cellToText(row[0] ?? ""), delims, opts.deleteDelims),
+    isError[r] ? [] : tokenize(cellToText(row[0] ?? "").replaceAll("\r\n", "\n"), delims, opts.deleteDelims),
   );
   const tokensMax = Math.max(1, ...raw.map((t) => t.length));
   const tokens = raw.map((t) => Array.from({ length: tokensMax }, (_, c) => t[c] ?? ""));

@@ -29,3 +29,31 @@ export function groupRuns<T extends { row: number; col: number }>(items: T[]): T
   }
   return runs;
 }
+
+/** Rettangolo di elementi, riga per riga. */
+export interface Block<T> {
+  row: number;
+  col: number;
+  items: T[][];
+}
+
+/**
+ * Come groupRuns, ma unisce anche le righe consecutive con le stesse colonne: una colonna di
+ * 10.000 celle diventa una sola chiamata a Excel invece di 10.000.
+ */
+export function groupBlocks<T extends { row: number; col: number }>(items: T[], maxCells = 20000): Block<T>[] {
+  const blocks: Block<T>[] = [];
+  const open = new Map<string, Block<T>>();
+  for (const run of groupRuns(items)) {
+    const key = `${run[0].col}:${run.length}`;
+    const b = open.get(key);
+    if (b && b.row + b.items.length === run[0].row && (b.items.length + 1) * run.length <= maxCells) {
+      b.items.push(run);
+    } else {
+      const nb = { row: run[0].row, col: run[0].col, items: [run] };
+      blocks.push(nb);
+      open.set(key, nb);
+    }
+  }
+  return blocks;
+}

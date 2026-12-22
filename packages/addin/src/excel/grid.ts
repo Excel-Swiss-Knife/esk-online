@@ -1,0 +1,87 @@
+/** Lettura di un intervallo nella forma usata da @esk/core (Grid). */
+import type { Grid } from "@esk/core";
+import { getRange, type TargetRange } from "./range";
+
+/** Celle lette per richiesta: ogni cella porta 5 proprietà e su Excel web una risposta non può superare ~5 MB. */
+const CELLS_PER_READ = 20000;
+
+let decimalSeparator: string | undefined;
+
+async function getDecimalSeparator(ctx: Excel.RequestContext): Promise<string> {
+  if (decimalSeparator) return decimalSeparator;
+  if (Office.context.requirements.isSetSupported("ExcelApi", "1.11")) {
+    const nf = ctx.application.cultureInfo.numberFormat;
+    nf.load("numberDecimalSeparator");
+    await ctx.sync();
+    decimalSeparator = nf.numberDecimalSeparator;
+  } else {
+    // Excel meno recenti (es. 2019): si usa la lingua dei contenuti di Office
+    decimalSeparator = (1.5).toLocaleString(Office.context.contentLanguage || "it-IT").charAt(1);
+  }
+  return decimalSeparator;
+}
+
+/** "Ignora le celle nascoste" richiede ExcelApi 1.9; altrove l'opzione si disattiva. */
+export function canSkipHidden(): boolean {
+  return Office.context.requirements.isSetSupported("ExcelApi", "1.9");
+}
+
+/** Celle nascoste o filtrate dell'intervallo, come SpecialCells(xlCellTypeVisible) in VBA. */
+export async function hiddenCells(ctx: Excel.RequestContext, target: TargetRange): Promise<Grid["hidden"]> {
+  // Su una cella sola le "celle speciali" si estendono a tutto il foglio, come in VBA
+  if (!canSkipHidden() || target.rows * target.cols === 1) return undefined;
+  const visible = getRange(ctx, target).getSpecialCellsOrNullObject(Excel.SpecialCellType.visible);
+  visible.load("isNullObject");
+  await ctx.sync();
+  if (visible.isNullObject) return () => true;
+  visible.areas.load("items/rowIndex,items/columnIndex,items/rowCount,items/columnCount");
+  await ctx.sync();
+  // Si nascondono solo righe e colonne intere, quindi bastano i due insiemi
+  const rows = new Set<number>();
+  const cols = new Set<number>();
+  for (const a of visible.areas.items) {
+    const lastRow = Math.min(a.rowIndex + a.rowCount, target.row + target.rows);
+    const lastCol = Math.min(a.columnIndex + a.columnCount, target.col + target.cols);
+    for (let r = Math.max(a.rowIndex, target.row); r < lastRow; r++) rows.add(r - target.row);
+    for (let c = Math.max(a.columnIndex, target.col); c < lastCol; c++) cols.add(c - target.col);
+  }
+  return (r, c) => !rows.has(r) || !cols.has(c);
+}
+
+export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
+  const grid = {
+    values: [] as Grid["values"],
+    formulas: [] as Grid["values"],
+    text: [] as string[][],
+    numberFormats: [] as Grid["values"],
+    errors: [] as boolean[][],
+  };
+  const step = Math.max(1, Math.floor(CELLS_PER_READ / target.cols));
+  for (let start = 0; start < target.rows; start += step) {
+    const part = getRange(ctx, { ...target, row: target.row + start, rows: Math.min(step, target.rows - start) });
+    part.load("values,formulas,text,numberFormat,valueTypes");
+    await ctx.sync();
+    grid.values.push(...part.values);
+    grid.formulas.push(...part.formulas);
+    grid.text.push(...part.text);
+    grid.numberFormats.push(...part.numberFormat);
+    grid.errors.push(...part.valueTypes.map((row) => row.map((x) => x === Excel.RangeValueType.error)));
+  }
+  return {
+    ...grid,
+    decimalSeparator: await getDecimalSeparator(ctx),
+    hidden: ignoreHidden ? await hiddenCells(ctx, target) : undefined,
+  };
+}
+
+/** Prime righe dell'intervallo, per l'anteprima. */
+export async function loadPreview(target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
+  const cols = Math.min(target.cols, 20);
+  const rows = Math.min(target.rows, 100);
+  return Excel.run((ctx) => loadGrid(ctx, { ...target, rows, cols }, ignoreHidden));
+}
+
+/** Tutto l'intervallo, senza scrivere nulla. */
+export async function loadWholeGrid(target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
+  return Excel.run((ctx) => loadGrid(ctx, target, ignoreHidden));
+}
