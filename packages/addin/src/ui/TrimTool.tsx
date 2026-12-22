@@ -5,13 +5,14 @@ import { usedRangeOfActiveSheet } from "../excel/range";
 import { runTrim } from "../excel/tools";
 import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
-import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 
 interface TrimFormState extends Required<TrimOptions> {
   wholeSheet: boolean;
+  ignoreHidden: boolean;
 }
 
-const DEFAULTS: TrimFormState = { mode: "all", leading: false, trailing: false, inside: false, keepFormulas: false, wholeSheet: false };
+const DEFAULTS: TrimFormState = { mode: "all", leading: false, trailing: false, inside: false, keepFormulas: false, wholeSheet: false, ignoreHidden: false };
 
 export function TrimTool() {
   const s = useStyles();
@@ -46,6 +47,7 @@ export function TrimTool() {
         <Checkbox label={t("trim.trailing")} disabled={o.mode === "all"} checked={o.trailing} onChange={(_, d) => set({ trailing: !!d.checked })} />
         <Checkbox label={t("trim.inside")} disabled={o.mode === "all"} checked={o.inside} onChange={(_, d) => set({ inside: !!d.checked })} />
         <Checkbox label={t("trim.keepFormulas")} disabled={o.mode !== "all"} checked={o.keepFormulas} onChange={(_, d) => set({ keepFormulas: !!d.checked })} />
+        <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => set({ ignoreHidden })} />
         {!hasAnyTrimOption(o) && <Text size={200}>{t("trim.noOption")}</Text>}
       </div>
 

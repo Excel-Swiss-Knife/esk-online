@@ -20,7 +20,7 @@ describe("tokenize", () => {
     expect(tokenize("", [";"], true)).toEqual([""]);
   });
   it("risolve i caratteri speciali", () => {
-    expect(resolveSpecialTokens("{sp}{TAB}{CRLF}{CR}{LF}")).toBe(" \t\r\n\r\n\n");
+    expect(resolveSpecialTokens("{sp}{TAB}{CRLF}{CR}{LF}")).toBe(" \t\n\n\n");
     expect(tokenize("a b\tc", sortByLenDesc(["{sp}", "{TAB}"].map(resolveSpecialTokens)), true)).toEqual(["a", "b", "c"]);
   });
 });
@@ -59,4 +59,9 @@ describe("planSplit", () => {
       { row: 1, col: 1, value: "d" },
     ]);
   });
+});
+
+it("A capo divide sia Alt+Invio (LF) sia CRLF", () => {
+  const opts = { delimiters: ["{CRLF}"], deleteDelims: true, keepOriginal: false, insertCols: true, overwrite: false };
+  expect(planSplit([["a\nb"], ["c\r\nd"]], opts).tokens).toEqual([["a", "b"], ["c", "d"]]);
 });

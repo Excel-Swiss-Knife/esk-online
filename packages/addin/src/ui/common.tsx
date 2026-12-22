@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Button,
+  Checkbox,
   Field,
   Input,
   MessageBar,
   MessageBarBody,
+  SpinButton,
   Spinner,
   Text,
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
 import { onSelectionChanged, rangeFromAddress, rangeFromSelection, type TargetRange } from "../excel/range";
+import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
 
 export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
-  row: { display: "flex", gap: tokens.spacingHorizontalS, alignItems: "flex-end" },
-  grow: { flexGrow: 1 },
+  row: { display: "flex", gap: tokens.spacingHorizontalS, alignItems: "flex-end", "& > button": { flexShrink: 0, whiteSpace: "nowrap" } },
+  // Senza questi limiti il campo non si restringe e i pulsanti escono dal riquadro
+  grow: { flexGrow: 1, minWidth: 0, "& .fui-Input, & input": { minWidth: 0, width: "100%" } },
   section: {
     display: "flex",
     flexDirection: "column",
@@ -147,5 +151,32 @@ export function Description({ text }: { text: string }) {
     <Text size={200} className={s.description}>
       {text}
     </Text>
+  );
+}
+
+/** "Ignora le celle nascoste": disattivata dove Excel non sa dire quali celle sono visibili. */
+export function IgnoreHidden({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  const supported = canSkipHidden();
+  return (
+    <Checkbox label={t("common.ignoreHidden")} disabled={!supported} checked={supported && checked} onChange={(_, d) => onChange(!!d.checked)} />
+  );
+}
+
+/** Numero intero con limiti, equivalente di casella di testo + SpinButton delle maschere ESK. */
+export function NumberField(props: { label: string; value: number; min: number; max: number; disabled?: boolean; onChange: (v: number) => void }) {
+  return (
+    <Field label={props.label}>
+      <SpinButton
+        value={props.value}
+        min={props.min}
+        max={props.max}
+        disabled={props.disabled}
+        style={{ width: "100px" }}
+        onChange={(_, d) => {
+          const v = d.value ?? parseInt(d.displayValue ?? "", 10);
+          if (Number.isFinite(v)) props.onChange(Math.min(props.max, Math.max(props.min, Math.round(v))));
+        }}
+      />
+    </Field>
   );
 }

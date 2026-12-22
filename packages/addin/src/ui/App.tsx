@@ -1,25 +1,19 @@
 import { useEffect, useState } from "react";
-import { Button, Link, Tab, TabList, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, Link, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
-import { getTool, setTool, subscribeTool, type ToolId } from "../store";
-import { TrimTool } from "./TrimTool";
-import { SplitTool } from "./SplitTool";
-import { DuplicatesTool } from "./DuplicatesTool";
+import { getView, setView, subscribeView, type ViewId } from "../store";
+import { Home } from "./Home";
+import { TOOLS } from "./registry";
 
 const useStyles = makeStyles({
   root: { padding: tokens.spacingHorizontalM, display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
+  back: { alignSelf: "flex-start", marginLeft: "-8px" },
 });
-
-const TOOLS: Array<{ id: ToolId; label: "tool.trim" | "tool.split" | "tool.duplicates" }> = [
-  { id: "trim", label: "tool.trim" },
-  { id: "split", label: "tool.split" },
-  { id: "duplicates", label: "tool.duplicates" },
-];
 
 export function App({ inExcel }: { inExcel: boolean }) {
   const s = useStyles();
-  const [tool, setLocalTool] = useState<ToolId>(getTool());
-  useEffect(() => subscribeTool(setLocalTool), []);
+  const [view, setLocalView] = useState<ViewId>(getView());
+  useEffect(() => subscribeView(setLocalView), []);
 
   if (!inExcel) {
     return (
@@ -42,19 +36,27 @@ export function App({ inExcel }: { inExcel: boolean }) {
     );
   }
 
+  const tool = TOOLS.find((x) => x.id === view);
+  if (!tool) {
+    return (
+      <div className={s.root}>
+        <Text size={500} weight="semibold">
+          {t("app.title")}
+        </Text>
+        <Home />
+      </div>
+    );
+  }
   return (
     <div className={s.root}>
-      <TabList selectedValue={tool} onTabSelect={(_, d) => setTool(d.value as ToolId)} size="small">
-        {TOOLS.map((x) => (
-          <Tab key={x.id} value={x.id}>
-            {t(x.label)}
-          </Tab>
-        ))}
-      </TabList>
-      {/* key: ogni strumento riparte pulito quando si cambia scheda */}
-      {tool === "trim" && <TrimTool key="trim" />}
-      {tool === "split" && <SplitTool key="split" />}
-      {tool === "duplicates" && <DuplicatesTool key="duplicates" />}
+      <Button className={s.back} appearance="subtle" size="small" onClick={() => setView("home")}>
+        ← {t("app.tools")}
+      </Button>
+      <Text size={400} weight="semibold">
+        {t(`tool.${tool.id}`)}
+      </Text>
+      {/* key: ogni strumento riparte pulito quando se ne sceglie un altro */}
+      <div key={tool.id}>{tool.render()}</div>
     </div>
   );
 }

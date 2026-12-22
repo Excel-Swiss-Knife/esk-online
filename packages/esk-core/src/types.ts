@@ -12,6 +12,8 @@ export interface CellWrite {
   value?: CellValue;
   /** Formula da scrivere in `formulas` (ha la precedenza su value). */
   formula?: string;
+  /** Formato numerico da applicare prima di scrivere il contenuto. */
+  numberFormat?: string;
 }
 
 export function isEmpty(v: CellValue | null | undefined): boolean {

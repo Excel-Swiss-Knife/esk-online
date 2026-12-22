@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd8</Id>
-  <Version>0.1.0.0</Version>
+  <Version>0.2.0.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online"/>
-  <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel (prototipo)."/>
+  <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
   <IconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-64.png"/>
   <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
@@ -41,65 +41,279 @@
           <FunctionFile resid="Taskpane.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <CustomTab id="ESK.Tab">
-              <Group id="ESK.Group.Text">
-                <Label resid="Group.Text.Label"/>
+              <Group id="ESK.Group.Tools">
+                <Label resid="Group.Tools.Label"/>
                 <Icon>
                   <bt:Image size="16" resid="Icon.16"/>
                   <bt:Image size="32" resid="Icon.32"/>
                   <bt:Image size="80" resid="Icon.80"/>
                 </Icon>
-                <Control xsi:type="Button" id="ESK.Trim">
-                  <Label resid="Trim.Label"/>
+                <Control xsi:type="Button" id="ESK.Home">
+                  <Label resid="Home.Label"/>
                   <Supertip>
-                    <Title resid="Trim.Label"/>
-                    <Description resid="Trim.Tooltip"/>
+                    <Title resid="Home.Label"/>
+                    <Description resid="Home.Tooltip"/>
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Trim.16"/>
-                    <bt:Image size="32" resid="Trim.32"/>
-                    <bt:Image size="80" resid="Trim.80"/>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
-                    <FunctionName>openTrim</FunctionName>
+                    <FunctionName>openHome</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="ESK.Split">
-                  <Label resid="Split.Label"/>
+                <Control xsi:type="Menu" id="ESK.Menu.Text">
+                  <Label resid="Menu.Text.Label"/>
                   <Supertip>
-                    <Title resid="Split.Label"/>
-                    <Description resid="Split.Tooltip"/>
+                    <Title resid="Menu.Text.Label"/>
+                    <Description resid="Menu.Text.Tooltip"/>
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Split.16"/>
-                    <bt:Image size="32" resid="Split.32"/>
-                    <bt:Image size="80" resid="Split.80"/>
+                    <bt:Image size="16" resid="Menu.Text.16"/>
+                    <bt:Image size="32" resid="Menu.Text.32"/>
+                    <bt:Image size="80" resid="Menu.Text.80"/>
                   </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>openSplit</FunctionName>
-                  </Action>
+                  <Items>
+                    <Item id="ESK.Case">
+                      <Label resid="Case.Label"/>
+                      <Supertip>
+                        <Title resid="Case.Label"/>
+                        <Description resid="Case.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openCase</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Accents">
+                      <Label resid="Accents.Label"/>
+                      <Supertip>
+                        <Title resid="Accents.Label"/>
+                        <Description resid="Accents.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openAccents</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Split">
+                      <Label resid="Split.Label"/>
+                      <Supertip>
+                        <Title resid="Split.Label"/>
+                        <Description resid="Split.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Split.16"/>
+                        <bt:Image size="32" resid="Split.32"/>
+                        <bt:Image size="80" resid="Split.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openSplit</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.AddText">
+                      <Label resid="AddText.Label"/>
+                      <Supertip>
+                        <Title resid="AddText.Label"/>
+                        <Description resid="AddText.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openAddText</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Trim">
+                      <Label resid="Trim.Label"/>
+                      <Supertip>
+                        <Title resid="Trim.Label"/>
+                        <Description resid="Trim.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Trim.16"/>
+                        <bt:Image size="32" resid="Trim.32"/>
+                        <bt:Image size="80" resid="Trim.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openTrim</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Extract">
+                      <Label resid="Extract.Label"/>
+                      <Supertip>
+                        <Title resid="Extract.Label"/>
+                        <Description resid="Extract.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openExtract</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.ReplaceChars">
+                      <Label resid="ReplaceChars.Label"/>
+                      <Supertip>
+                        <Title resid="ReplaceChars.Label"/>
+                        <Description resid="ReplaceChars.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openReplaceChars</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Recode">
+                      <Label resid="Recode.Label"/>
+                      <Supertip>
+                        <Title resid="Recode.Label"/>
+                        <Description resid="Recode.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Text.16"/>
+                        <bt:Image size="32" resid="Menu.Text.32"/>
+                        <bt:Image size="80" resid="Menu.Text.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openRecode</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
-              </Group>
-              <Group id="ESK.Group.Rows">
-                <Label resid="Group.Rows.Label"/>
-                <Icon>
-                  <bt:Image size="16" resid="Icon.16"/>
-                  <bt:Image size="32" resid="Icon.32"/>
-                  <bt:Image size="80" resid="Icon.80"/>
-                </Icon>
-                <Control xsi:type="Button" id="ESK.Duplicates">
-                  <Label resid="Duplicates.Label"/>
+                <Control xsi:type="Menu" id="ESK.Menu.Numbers">
+                  <Label resid="Menu.Numbers.Label"/>
                   <Supertip>
-                    <Title resid="Duplicates.Label"/>
-                    <Description resid="Duplicates.Tooltip"/>
+                    <Title resid="Menu.Numbers.Label"/>
+                    <Description resid="Menu.Numbers.Tooltip"/>
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Duplicates.16"/>
-                    <bt:Image size="32" resid="Duplicates.32"/>
-                    <bt:Image size="80" resid="Duplicates.80"/>
+                    <bt:Image size="16" resid="Menu.Numbers.16"/>
+                    <bt:Image size="32" resid="Menu.Numbers.32"/>
+                    <bt:Image size="80" resid="Menu.Numbers.80"/>
                   </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>openDuplicates</FunctionName>
-                  </Action>
+                  <Items>
+                    <Item id="ESK.ToNumbers">
+                      <Label resid="ToNumbers.Label"/>
+                      <Supertip>
+                        <Title resid="ToNumbers.Label"/>
+                        <Description resid="ToNumbers.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Numbers.16"/>
+                        <bt:Image size="32" resid="Menu.Numbers.32"/>
+                        <bt:Image size="80" resid="Menu.Numbers.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openToNumbers</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Zeros">
+                      <Label resid="Zeros.Label"/>
+                      <Supertip>
+                        <Title resid="Zeros.Label"/>
+                        <Description resid="Zeros.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Numbers.16"/>
+                        <bt:Image size="32" resid="Menu.Numbers.32"/>
+                        <bt:Image size="80" resid="Menu.Numbers.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openZeros</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Round">
+                      <Label resid="Round.Label"/>
+                      <Supertip>
+                        <Title resid="Round.Label"/>
+                        <Description resid="Round.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Numbers.16"/>
+                        <bt:Image size="32" resid="Menu.Numbers.32"/>
+                        <bt:Image size="80" resid="Menu.Numbers.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openRound</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Menu" id="ESK.Menu.Rows">
+                  <Label resid="Menu.Rows.Label"/>
+                  <Supertip>
+                    <Title resid="Menu.Rows.Label"/>
+                    <Description resid="Menu.Rows.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Menu.Rows.16"/>
+                    <bt:Image size="32" resid="Menu.Rows.32"/>
+                    <bt:Image size="80" resid="Menu.Rows.80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="ESK.JoinColumns">
+                      <Label resid="JoinColumns.Label"/>
+                      <Supertip>
+                        <Title resid="JoinColumns.Label"/>
+                        <Description resid="JoinColumns.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openJoinColumns</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.JoinRows">
+                      <Label resid="JoinRows.Label"/>
+                      <Supertip>
+                        <Title resid="JoinRows.Label"/>
+                        <Description resid="JoinRows.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openJoinRows</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Duplicates">
+                      <Label resid="Duplicates.Label"/>
+                      <Supertip>
+                        <Title resid="Duplicates.Label"/>
+                        <Description resid="Duplicates.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Duplicates.16"/>
+                        <bt:Image size="32" resid="Duplicates.32"/>
+                        <bt:Image size="80" resid="Duplicates.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openDuplicates</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
               </Group>
               <Label resid="Tab.Label"/>
@@ -122,6 +336,15 @@
         <bt:Image id="Duplicates.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/duplicates-16.png"/>
         <bt:Image id="Duplicates.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/duplicates-32.png"/>
         <bt:Image id="Duplicates.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/duplicates-80.png"/>
+        <bt:Image id="Menu.Text.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-16.png"/>
+        <bt:Image id="Menu.Text.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-32.png"/>
+        <bt:Image id="Menu.Text.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-80.png"/>
+        <bt:Image id="Menu.Numbers.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-16.png"/>
+        <bt:Image id="Menu.Numbers.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-32.png"/>
+        <bt:Image id="Menu.Numbers.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-80.png"/>
+        <bt:Image id="Menu.Rows.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-16.png"/>
+        <bt:Image id="Menu.Rows.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-32.png"/>
+        <bt:Image id="Menu.Rows.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
@@ -129,17 +352,46 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Online"/>
-        <bt:String id="Group.Text.Label" DefaultValue="Testo e valori"/>
-        <bt:String id="Group.Rows.Label" DefaultValue="Righe e colonne"/>
-        <bt:String id="Trim.Label" DefaultValue="Elimina spazi"/>
+        <bt:String id="Group.Tools.Label" DefaultValue="Strumenti"/>
+        <bt:String id="Home.Label" DefaultValue="Tutti gli strumenti"/>
+        <bt:String id="Menu.Text.Label" DefaultValue="Testo"/>
+        <bt:String id="Case.Label" DefaultValue="Converti maiuscole/minuscole"/>
+        <bt:String id="Accents.Label" DefaultValue="Vocali accentate"/>
         <bt:String id="Split.Label" DefaultValue="Dividi colonna"/>
+        <bt:String id="AddText.Label" DefaultValue="Aggiungi testo"/>
+        <bt:String id="Trim.Label" DefaultValue="Elimina spazi"/>
+        <bt:String id="Extract.Label" DefaultValue="Estrai caratteri"/>
+        <bt:String id="ReplaceChars.Label" DefaultValue="Cancella/sostituisci caratteri"/>
+        <bt:String id="Recode.Label" DefaultValue="Ricodifica"/>
+        <bt:String id="Menu.Numbers.Label" DefaultValue="Numeri"/>
+        <bt:String id="ToNumbers.Label" DefaultValue="Numeri testuali ↔ numeri"/>
+        <bt:String id="Zeros.Label" DefaultValue="Aggiungi zeri all'inizio"/>
+        <bt:String id="Round.Label" DefaultValue="Arrotonda a N decimali"/>
+        <bt:String id="Menu.Rows.Label" DefaultValue="Righe e colonne"/>
+        <bt:String id="JoinColumns.Label" DefaultValue="Concatena colonne"/>
+        <bt:String id="JoinRows.Label" DefaultValue="Concatena righe"/>
         <bt:String id="Duplicates.Label" DefaultValue="Righe duplicate"/>
         <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Trim.Tooltip" DefaultValue="Cancella gli spazi iniziali, finali e/o eccessivi dalle celle di testo."/>
-        <bt:String id="Split.Tooltip" DefaultValue="Divide il testo di una colonna in più colonne, con uno o più delimitatori."/>
-        <bt:String id="Duplicates.Tooltip" DefaultValue="Evidenzia, cancella, elimina o conta le righe duplicate."/>
+        <bt:String id="Home.Tooltip" DefaultValue="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
+        <bt:String id="Menu.Text.Tooltip" DefaultValue="Inserimento, cancellazione e modifica dei dati testuali."/>
+        <bt:String id="Case.Tooltip" DefaultValue="Converte il testo in maiuscolo/minuscolo con varie opzioni."/>
+        <bt:String id="Accents.Tooltip" DefaultValue="Converte vocali accentate in apostrofate e viceversa."/>
+        <bt:String id="Split.Tooltip" DefaultValue="Divide il testo in colonne con uno o più delimitatori."/>
+        <bt:String id="AddText.Tooltip" DefaultValue="Aggiunge testo prima, dopo o all'interno dei valori."/>
+        <bt:String id="Trim.Tooltip" DefaultValue="Cancella gli spazi iniziali, finali e multipli."/>
+        <bt:String id="Extract.Tooltip" DefaultValue="Estrae una porzione di testo secondo vari criteri."/>
+        <bt:String id="ReplaceChars.Tooltip" DefaultValue="Cancella o sostituisce un set di caratteri a scelta."/>
+        <bt:String id="Recode.Tooltip" DefaultValue="Sostituzioni multiple, anche scambi di valori, in una sola operazione."/>
+        <bt:String id="Menu.Numbers.Tooltip" DefaultValue="Trasformazione e conversione dei dati numerici."/>
+        <bt:String id="ToNumbers.Tooltip" DefaultValue="Converte numeri testuali in veri numeri o viceversa."/>
+        <bt:String id="Zeros.Tooltip" DefaultValue="Aggiunge zeri fino a raggiungere il numero di cifre impostato."/>
+        <bt:String id="Round.Tooltip" DefaultValue="Arrotonda i valori, non solo il formato."/>
+        <bt:String id="Menu.Rows.Tooltip" DefaultValue="Unione di righe e colonne e gestione dei duplicati."/>
+        <bt:String id="JoinColumns.Tooltip" DefaultValue="Unisce il testo di più colonne, con separatore."/>
+        <bt:String id="JoinRows.Tooltip" DefaultValue="Unisce il testo di più righe, con separatore."/>
+        <bt:String id="Duplicates.Tooltip" DefaultValue="Conta, colora, svuota o elimina le righe duplicate."/>
         <bt:String id="GetStarted.Description" DefaultValue="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
       </bt:LongStrings>
     </Resources>

@@ -1,4 +1,4 @@
-# Note di porting del prototipo
+# Note di porting
 
 Riferimento: ESK 26.1.0, asset `Excel_Swiss_Knife_26.1.0_PORTABLE.xlam` della release v26.1.0, estratto con `olevba`.
 
@@ -28,7 +28,7 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 | Prova | Piattaforma | Tempo | Problemi trovati |
 |---|---|---|---|
 | 21/12/2026, primo test di Enrico | Excel web | | Nessuno: i tre strumenti hanno eseguito le operazioni come previsto. Unico intoppo prima del test: il manifest salvato con Ctrl+S dal browser non era valido (risolto scaricando il file direttamente). |
-| | Excel Windows | | |
+| 22/12/2026, test di Enrico dal PC di casa (account personale, manifest da cartella condivisa) | Excel Windows | | Nessuno: i tre strumenti del prototipo funzionano anche su desktop. |
 
 ## Differenze rispetto a ESK desktop
 
@@ -36,7 +36,7 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 - **Nessuna modalità batch** (elaborazione di altri file su disco): un add-in vede solo la cartella di lavoro aperta.
 - **Nessun backup del foglio**: le modifiche fatte con Office.js si annullano con Ctrl+Z, cosa che in VBA non era possibile.
 - **Nessuna barra di avanzamento**: l'elaborazione avviene in memoria e si scrive in blocco. Da rivalutare con intervalli di 100.000 righe.
-- **Opzioni "Ultime"**: si ricordano automaticamente nel browser. Manca il pulsante "Default".
+- **Opzioni "Ultime"**: si ricordano automaticamente nel browser. "Ripristina predefinite" equivale a "Default" (non c'è ancora in Elimina spazi, Dividi colonna, Righe duplicate, Concatena).
 - **Si scrivono solo le celle che cambiano**: le altre mantengono formule e formati.
 - Il campo intervallo segue la selezione del foglio; con una sola cella selezionata propone l'area dati attorno, come ESK desktop.
 
@@ -45,11 +45,33 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 - Testo che sembra un numero (`" 12 "`): VBA lo saltava per via di `IsNumeric`; qui viene ripulito (e Excel lo converte in numero, come se si digitasse).
 - Con le opzioni singole (iniziali/finali/interni) VBA sostituiva **sempre** le formule col valore; qui solo se il risultato cambia.
 - "Mantieni le formule" non racchiude di nuovo in TRIM una formula che lo è già.
-- Manca "Ignora le celle nascoste": da aggiungere (richiede di leggere righe e colonne nascoste).
+- Un risultato che inizia con `=`, `+`, `-` o `@` (`" -abc"`) si scrive come testo, altrimenti Excel lo leggerebbe come formula.
 
 ### Dividi colonna
 - Testo che inizia con un delimitatore: VBA perdeva il primo pezzo vuoto (`";a;b"` → `a | b`); qui si comporta come in mezzo al testo e come Testo in colonne di Excel (`"" | a | b`).
 - I numeri si dividono sul loro valore con il punto decimale (`1.5`), non con la virgola del formato italiano come faceva `CStr`. Da decidere se usare il testo visualizzato.
+
+- "A capo" divide sia Alt+Invio (LF) sia CRLF; in VBA cercava solo CRLF, che nelle celle digitate a mano non c'è mai.
+
+### Strumenti cella per cella (0.2.0)
+Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratteri, Ricodifica, Numeri testuali, Zeri iniziali, Arrotonda.
+- **Anteprima** delle prime modifiche per tutti; in VBA c'era solo in Aggiungi testo.
+- Date: si lavora sul testo visualizzato, i numeri usano il separatore decimale di Excel.
+- Il risultato diventa numero solo se è scritto nel formato locale. `007`, `1.234` e i codici di più di 15 cifre restano testo, così non si perdono cifre.
+- Celle con errori e celle il cui valore non cambia non si toccano (le formule con risultato già giusto restano formule).
+- **Vocali accentate**: VBA, se nella cella c'erano sia `è` sia `È`, convertiva solo la minuscola; qui entrambe.
+- **Aggiungi testo**: le virgolette nel testo aggiunto alle formule vengono raddoppiate (in VBA la formula dava errore).
+- **Estrai**: con "separa i gruppi con" non resta un separatore in fondo.
+- **Cancella/sostituisci caratteri**: sostituzione in un solo passaggio (il testo sostitutivo non viene sostituito a sua volta); l'opzione Unicode non cancella più `€`, `’` e gli altri caratteri che sono nell'elenco.
+- **Ricodifica**: aggiungere un valore già presente aggiorna la sostituzione. I file `.sub` sono compatibili con ESK desktop nei due sensi.
+- **Numeri testuali**: le migliaia devono essere a gruppi di tre (`192.168.1.1` non diventa un numero). Si accettano `€ 5`, `123-` e `7%`. Le date scritte come testo non si convertono. Il formato Generale si applica solo alle celle convertite (VBA lo applicava a tutte, date comprese).
+- **Zeri iniziali**: con i negativi il segno resta davanti (`-5` → `-005`).
+- **Arrotonda**: le date non si toccano.
+
+### Concatena colonne e righe
+- Le righe nascoste non vengono modificate (VBA ne svuotava la prima cella) e le colonne nascoste, che non vengono unite, non si eliminano.
+- La destinazione deve essere sullo stesso foglio. Se contiene dati serve la spunta "Sovrascrivi"; se è tra le colonne da eliminare lo strumento si ferma.
+- "A capo" inserisce LF, come Alt+Invio.
 
 ### Righe duplicate
 - Stessi criteri di VBA (maiuscole/minuscole distinte, 1 e "1" uguali) ma con una mappa invece del doppio ciclo: molto più veloce su intervalli grandi.
@@ -61,10 +83,20 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
-- [ ] La scheda **ESK Online** compare con 3 pulsanti e icone; ogni pulsante apre il riquadro sullo strumento giusto.
+- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne; ogni voce apre lo strumento giusto.
+- [ ] Per ogni strumento della 0.2.0: l'anteprima corrisponde al risultato; Ctrl+Z annulla.
+- [ ] Ignora le celle nascoste: con un filtro attivo e con una colonna nascosta le celle non visibili restano intatte.
+- [ ] Ricodifica: importare un file `.sub` di ESK desktop; esportare (su desktop il download potrebbe non partire).
+- [ ] Concatena: sul posto e con destinazione; svuota ed elimina originali.
 - [ ] Cliccando una cella dentro una tabella il campo intervallo propone l'area dati; cambiando selezione si aggiorna.
 - [ ] Elimina spazi: tutte le opzioni; una formula con spazi con e senza "Mantieni le formule"; Ctrl+Z annulla.
 - [ ] Dividi colonna: delimitatore `;`, più delimitatori (`-` e `--`), Spazio e A capo; inserire colonne sì/no; mantenere originale; sovrascrivere sì/no.
 - [ ] Righe duplicate: evidenziare (un colore, colori diversi), cancellare, eliminare con dati sotto l'intervallo (non devono spostarsi), soglia minima, rapporto.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
+
+## Prove automatiche
+
+La versione 0.2.0 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero. Restano ipotesi da confermare lì:
+il comportamento dell'apostrofo iniziale scritto da API, le celle visibili con i filtri e i menu del ribbon.
+API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.

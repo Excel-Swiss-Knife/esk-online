@@ -4,3 +4,8 @@ export * from "./splitColumn";
 export * from "./duplicates";
 export * from "./region";
 export * from "./address";
+export * from "./cells";
+export * from "./textTools";
+export * from "./numberTools";
+export * from "./recode";
+export * from "./join";

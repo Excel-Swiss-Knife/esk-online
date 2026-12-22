@@ -3,8 +3,10 @@
 Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web, su Windows e su Mac.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: prototipo.** Contiene tre strumenti portati da ESK 26.1.0 (Elimina spazi, Dividi colonna, Righe duplicate),
-> la scheda ESK Online sulla barra multifunzione e il riquadro attività. Serve a misurare i tempi reali di porting.
+> **Stato: beta 0.2.0.** Contiene 14 strumenti portati da ESK 26.1.0, con ricerca nel riquadro e menu sulla barra multifunzione:
+> - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
+> - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda
+> - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate
 
 ## Struttura
 
@@ -77,9 +79,9 @@ I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest
 
 1. Leggi la maschera e il modulo VBA (estratti con `olevba` dall'asset `.xlam` della release).
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
-3. Scrivi l'adattatore in `packages/addin/src/excel/tools.ts`: legge l'intervallo, chiama esk-core, scrive solo le celle che cambiano.
-4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json`.
-5. Aggiungi il pulsante in `manifest/manifest.template.xml` e la funzione in `src/commands.ts`.
+3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts`.
+4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json`, e aggiungila a `ui/registry.tsx` (elenco, ricerca e comando `open<Id>` nascono da lì).
+5. Aggiungi la voce di menu in `manifest/manifest.template.xml`. Chi ha già installato l'add-in vede subito lo strumento nel riquadro; per la voce sul ribbon deve ricaricare il manifest.
 
 ## Licenza
 

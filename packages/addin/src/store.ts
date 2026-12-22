@@ -1,20 +1,37 @@
 /** Stato minimo condiviso tra i comandi del ribbon e il task pane (stesso runtime). */
-export type ToolId = "trim" | "split" | "duplicates";
+export type ToolId =
+  | "case"
+  | "accents"
+  | "split"
+  | "addText"
+  | "trim"
+  | "extract"
+  | "replaceChars"
+  | "recode"
+  | "toNumbers"
+  | "zeros"
+  | "round"
+  | "joinColumns"
+  | "joinRows"
+  | "duplicates";
 
-type Listener = (tool: ToolId) => void;
-let current: ToolId = "trim";
+/** Schermata del riquadro: l'elenco degli strumenti o uno strumento. */
+export type ViewId = "home" | ToolId;
+
+type Listener = (view: ViewId) => void;
+let current: ViewId = "home";
 const listeners = new Set<Listener>();
 
-export function getTool(): ToolId {
+export function getView(): ViewId {
   return current;
 }
 
-export function setTool(tool: ToolId): void {
-  current = tool;
-  listeners.forEach((l) => l(tool));
+export function setView(view: ViewId): void {
+  current = view;
+  listeners.forEach((l) => l(view));
 }
 
-export function subscribeTool(l: Listener): () => void {
+export function subscribeView(l: Listener): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
 }
