@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd8</Id>
-  <Version>0.3.1.0</Version>
+  <Version>0.3.2.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online"/>
@@ -22,7 +22,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
+    <SourceLocation DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html?m=16a97991"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -409,7 +409,7 @@
         <bt:Image id="Menu.Sheets.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html?m=16a97991"/>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
       </bt:Urls>
       <bt:ShortStrings>

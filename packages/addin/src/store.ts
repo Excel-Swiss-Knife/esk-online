@@ -1,3 +1,5 @@
+import { BUILD } from "./build";
+
 /** Stato minimo condiviso tra i comandi del ribbon e il task pane (stesso runtime). */
 export type ToolId =
   | "case"
@@ -39,10 +41,13 @@ export function subscribeView(l: Listener): () => void {
   return () => listeners.delete(l);
 }
 
+/** La versione DEV sta sullo stesso sito di quella pubblica e ne condivide l'archivio: le opzioni vanno tenute separate. */
+const optionsPrefix = BUILD.channel === "dev" ? "esk-dev.options" : "esk.options";
+
 /** Opzioni dell'ultimo utilizzo, come "Ultime" in ESK desktop. Restano nel browser dell'utente. */
 export function loadOptions<T>(tool: ToolId, defaults: T): T {
   try {
-    const raw = localStorage.getItem(`esk.options.${tool}`);
+    const raw = localStorage.getItem(`${optionsPrefix}.${tool}`);
     return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
   } catch {
     return defaults;
@@ -51,7 +56,7 @@ export function loadOptions<T>(tool: ToolId, defaults: T): T {
 
 export function saveOptions<T>(tool: ToolId, options: T): void {
   try {
-    localStorage.setItem(`esk.options.${tool}`, JSON.stringify(options));
+    localStorage.setItem(`${optionsPrefix}.${tool}`, JSON.stringify(options));
   } catch {
     /* archiviazione non disponibile: si ignora */
   }

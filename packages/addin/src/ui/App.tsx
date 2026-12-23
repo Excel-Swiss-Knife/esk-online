@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, Link, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
+import { BUILD, menusOutdated } from "../build";
 import { getView, setView, subscribeView, type ViewId } from "../store";
 import { Home } from "./Home";
 import { TOOLS } from "./registry";
@@ -22,9 +23,19 @@ export function App({ inExcel }: { inExcel: boolean }) {
           {t("app.title")}
         </Text>
         <Text>{t("app.outsideOffice")}</Text>
+        {BUILD.installer && (
+          <>
+            <div>
+              <Button appearance="primary" as="a" href={BUILD.installer} download={BUILD.installer}>
+                {t("app.downloadInstaller")}
+              </Button>
+            </div>
+            <Text size={200}>{t("app.installerHint")}</Text>
+          </>
+        )}
         <div>
           {/* Download diretto: il file scaricato è l'XML originale, non la pagina del browser */}
-          <Button appearance="primary" as="a" href="manifest.xml" download="esk-online-manifest.xml">
+          <Button as="a" href="manifest.xml" download="esk-online-manifest.xml">
             {t("app.downloadManifest")}
           </Button>
         </div>
@@ -43,7 +54,18 @@ export function App({ inExcel }: { inExcel: boolean }) {
         <Text size={500} weight="semibold">
           {t("app.title")}
         </Text>
+        {menusOutdated(location.search) && (
+          <MessageBar intent="info" layout="multiline">
+            <MessageBarBody>
+              {t("app.menusOutdated")}{" "}
+              <Link href={BUILD.site} target="_blank">
+                {t("app.menusUpdate")}
+              </Link>
+            </MessageBarBody>
+          </MessageBar>
+        )}
         <Home />
+        <Text size={200}>{t("app.version", { version: BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`) })}</Text>
       </div>
     );
   }

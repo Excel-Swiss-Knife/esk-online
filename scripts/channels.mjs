@@ -1,0 +1,58 @@
+// Le versioni di ESK Online e il loro manifest. Ognuna ha id e nome propri, così convivono in Excel.
+//   prod   → sito pubblico, costruito dal ramo main
+//   dev    → stesso sito, sottocartella /dev/, costruito dal ramo dev
+//   local  → https://localhost:3000, per chi sviluppa
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const template = readFileSync(join(root, "manifest/manifest.template.xml"), "utf8");
+export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+
+// L'indirizzo pubblico si può cambiare con la variabile ESK_BASE_URL.
+const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
+
+export const CHANNELS = {
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", installer: "installa-esk-online.cmd" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", installer: "installa-esk-online-dev.cmd" },
+  local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
+};
+
+/** Versione da costruire: variabile ESK_CHANNEL, altrimenti quella pubblica. */
+export function currentChannel() {
+  const name = process.env.ESK_CHANNEL || "prod";
+  if (!(name in CHANNELS)) throw new Error(`ESK_CHANNEL sconosciuto: ${name}`);
+  return name;
+}
+
+function render(name, officeVersion, revision) {
+  const c = CHANNELS[name];
+  return template
+    .replace(/<!--[\s\S]*?-->\n/, "")
+    .replaceAll("{{BASE_URL}}", c.baseUrl)
+    .replaceAll("{{ID}}", c.id)
+    .replaceAll("{{VERSION}}", officeVersion)
+    .replaceAll("{{REVISION}}", revision)
+    .replaceAll("{{NAME_SUFFIX}}", c.suffix);
+}
+
+/** Impronta del manifest senza il numero di versione: cambia solo se cambiano menu, testi, icone o indirizzi. */
+export function manifestRevision(name) {
+  return createHash("sha256").update(render(name, "", "")).digest("hex").slice(0, 8);
+}
+
+export function renderManifest(name) {
+  return render(name, `${version}.0`, manifestRevision(name)); // Office vuole 4 numeri
+}
+
+export function renderInstaller(name) {
+  const c = CHANNELS[name];
+  return readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
+    .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
+    .replaceAll("{{ID}}", c.id)
+    .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
+    .replaceAll("{{FOLDER}}", name)
+    .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
+}

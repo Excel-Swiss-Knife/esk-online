@@ -1,39 +1,84 @@
-# Pubblica il sito dell'add-in (task pane, icone e manifest.xml) su GitHub Pages a ogni push su main.
+# Pubblica su GitHub Pages un solo sito con due versioni dell'add-in:
+#   /       dal ramo main (pubblica)
+#   /dev/   dal ramo dev, se esiste (di prova)
+# Parte a ogni push su main e quando la CI di un push su dev è riuscita. In questo secondo caso usa workflow_run,
+# che gira a nome di main: l'ambiente github-pages accetta pubblicazioni solo da main.
 # Richiede una volta: Settings → Pages → Source: "GitHub Actions".
 name: Pubblica su GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Le esecuzioni che non pubblicano (CI fallita, PR da un ramo dev) stanno in un gruppo proprio: non devono annullare le altre
 concurrency:
-  group: pages
+  group: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && 'pages' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Cerca il ramo dev
+        id: dev
+        working-directory: main
+        run: |
+          if [ -n "$(git ls-remote --heads origin refs/heads/dev)" ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v5
+        if: steps.dev.outputs.exists
+        with:
+          ref: dev
+          path: dev
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - uses: actions/configure-pages@v5
+          cache-dependency-path: main/package-lock.json
+      - name: Costruisce la versione pubblica
+        working-directory: main
+        run: |
+          npm ci
+          npm test
+          npm run build
+          cp -r dist ../site
+      # Un errore in dev non deve impedire di pubblicare main
+      - name: Costruisce la versione DEV
+        if: steps.dev.outputs.exists
+        continue-on-error: true
+        working-directory: dev
+        env:
+          ESK_CHANNEL: dev
+        run: |
+          npm ci
+          npm test
+          npm run build
+          cp -r dist ../site/dev
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
