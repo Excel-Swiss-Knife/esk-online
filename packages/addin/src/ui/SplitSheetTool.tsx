@@ -10,6 +10,7 @@ import {
   splitToSheets,
   zipFiles,
   type FileFormat,
+  type Losses,
   type OutputFile,
   type SheetsOptions,
 } from "../excel/splitSheet";
@@ -90,6 +91,12 @@ function Files({ files, zipName, onError }: { files: OutputFile[]; zipName: stri
   );
 }
 
+function doneText(done: string, losses: Losses): string {
+  return [done, losses.formulas > 0 && t("splitSheet.lostFormulas", { count: losses.formulas }), losses.rules > 0 && t("splitSheet.lostRules", { count: losses.rules })]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function SplitSheetTool() {
   const s = useStyles();
   const range = useTargetRange();
@@ -143,13 +150,13 @@ export function SplitSheetTool() {
       setProgress("");
       const options = { ...o, key, selected: excluded.size ? selected.map((g) => g.key) : undefined };
       if (o.output === "sheets") {
-        const ids = await splitToSheets(target, options, setProgress);
+        const { ids, losses } = await splitToSheets(target, options, setProgress);
         setCreated(ids);
-        return { kind: "success", text: t("splitSheet.done.sheets", { count: ids.length }) };
+        return { kind: "success", text: doneText(t("splitSheet.done.sheets", { count: ids.length }), losses) };
       }
-      const made = await splitToFiles(target, options, setProgress);
+      const { files: made, losses } = await splitToFiles(target, options, setProgress);
       setFiles({ files: made, zipName: o.prefix + target.sheet });
-      return { kind: "success", text: t("splitSheet.done.files", { count: made.length }) };
+      return { kind: "success", text: doneText(t("splitSheet.done.files", { count: made.length }), losses) };
     });
 
   const onDelete = () =>
@@ -251,7 +258,7 @@ export function SplitSheetTool() {
                 <Input value={o.separator} maxLength={5} style={{ width: "100px" }} onChange={(_, d) => set({ separator: d.value })} />
               </Field>
             )}
-            <Field label={t("splitSheet.prefix")} hint={t("splitSheet.filesHint")}>
+            <Field label={t("splitSheet.prefix")}>
               <Input value={o.prefix} onChange={(_, d) => set({ prefix: d.value })} />
             </Field>
           </>
@@ -259,12 +266,9 @@ export function SplitSheetTool() {
         {withFormats && (
           <>
             <Checkbox label={t("splitSheet.keepFormats")} checked={o.keepFormats} onChange={(_, d) => set({ keepFormats: !!d.checked })} />
-            {toSheets && (
-              <>
-                <Checkbox label={t("splitSheet.valuesOnly")} checked={o.valuesOnly} onChange={(_, d) => set({ valuesOnly: !!d.checked })} />
-                <Checkbox label={t("splitSheet.pageSetup")} checked={o.pageSetup} onChange={(_, d) => set({ pageSetup: !!d.checked })} />
-              </>
-            )}
+            <Checkbox label={t("splitSheet.valuesOnly")} checked={o.valuesOnly} onChange={(_, d) => set({ valuesOnly: !!d.checked })} />
+            {!o.valuesOnly && <Description text={t(`splitSheet.formulasHint.${o.output}`)} />}
+            {toSheets && <Checkbox label={t("splitSheet.pageSetup")} checked={o.pageSetup} onChange={(_, d) => set({ pageSetup: !!d.checked })} />}
             <Checkbox label={t("splitSheet.samePosition")} checked={o.samePosition} onChange={(_, d) => set({ samePosition: !!d.checked })} />
           </>
         )}

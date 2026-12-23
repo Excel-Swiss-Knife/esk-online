@@ -1,3 +1,5 @@
+import type { Rect } from "./region";
+
 /** Lettera di colonna da indice (0 → A, 25 → Z, 26 → AA). */
 export function columnLetter(index: number): string {
   let n = index + 1;
@@ -56,4 +58,10 @@ export function groupBlocks<T extends { row: number; col: number }>(items: T[], 
     }
   }
   return blocks;
+}
+
+/** Indirizzo A1 di un rettangolo (es. "A1:C20"). */
+export function rectText(r: Rect): string {
+  const tl = `${columnLetter(r.col)}${r.row + 1}`;
+  return r.rows === 1 && r.cols === 1 ? tl : `${tl}:${columnLetter(r.col + r.cols - 1)}${r.row + r.rows}`;
 }

@@ -6,6 +6,9 @@ import {
   cleanFileName,
   columnLetter,
   groupByValue,
+  moveFormula,
+  moveRects,
+  moveRule,
   pairRuns,
   piecesByStep,
   piecesByValue,
@@ -15,7 +18,10 @@ import {
   cleanSheetName,
   type Cell,
   type CellStyle,
+  type CellWrite,
   type Grid,
+  type MoveContext,
+  type Rect,
   type SplitAxis,
   type SplitPiece,
   type ValueGroup,
@@ -26,6 +32,8 @@ import { checkStructure, ToolError } from "./errors";
 import { cellStyles } from "./formats";
 import { loadGrid, visibleLines, type Lines } from "./grid";
 import { getRange, type TargetRange } from "./range";
+import { readMerges, readRules, readTables, type SheetTable } from "./structure";
+import { applyWrites } from "./writes";
 
 export interface SplitSheetOptions {
   axis: SplitAxis;
@@ -39,10 +47,11 @@ export interface SplitSheetOptions {
   dropKey: boolean;
   keepFormats: boolean;
   samePosition: boolean;
+  /** Scrive i risultati al posto delle formule. */
+  valuesOnly: boolean;
 }
 
 export interface SheetsOptions extends SplitSheetOptions {
-  valuesOnly: boolean;
   pageSetup: boolean;
   /** Elimina i fogli che hanno già il nome di una parte, invece di numerare quello nuovo. */
   overwrite: boolean;
@@ -65,6 +74,14 @@ export interface OutputFile {
 export const MAX_SHEETS = 200;
 /** Copie di blocchi per richiesta a Excel. */
 const COPIES_PER_SYNC = 300;
+
+/** Ciò che non si è potuto trasferire così com'era. */
+export interface Losses {
+  /** Formule diventate valori. */
+  formulas: number;
+  /** Regole di formattazione condizionale tralasciate. */
+  rules: number;
+}
 
 export type Progress = (text: string) => void;
 
@@ -151,9 +168,37 @@ async function readSizes(ctx: Excel.RequestContext, target: TargetRange) {
   };
 }
 
+function moveContext(target: TargetRange, o: SplitSheetOptions, piece: SplitPiece, output: MoveContext["output"], tables: SheetTable[]): MoveContext {
+  return {
+    sheet: target.sheet,
+    rows: piece.rows.map((r) => target.row + r),
+    cols: piece.cols.map((c) => target.col + c),
+    origin: o.samePosition ? { row: target.row, col: target.col } : { row: 0, col: 0 },
+    axis: o.axis,
+    output,
+    tables,
+  };
+}
+
+/** Formula della cella; un testo che inizia con "=" ha formula uguale al valore e non lo è. */
+function formulaAt(grid: Grid, r: number, c: number): string | undefined {
+  const f = grid.formulas![r][c];
+  return typeof f === "string" && f.startsWith("=") && f !== grid.values[r][c] ? f : undefined;
+}
+
+/**
+ * Tabella da ricreare in ogni parte: quella che contiene tutto l'intervallo, se la divisione è per
+ * righe e la prima riga è la sua intestazione. La riga dei totali diventa una riga normale.
+ */
+function wholeTable(target: TargetRange, o: SplitSheetOptions, tables: SheetTable[]): SheetTable | undefined {
+  if (o.axis !== "rows" || o.headers !== 1 || !o.keepFormats) return undefined;
+  return tables.find((x) => x.headerRow === target.row && x.area.col <= target.col && x.area.col + x.area.cols >= target.col + target.cols && x.area.row + x.area.rows >= target.row + target.rows);
+}
+
 /** Crea un foglio per ogni parte, in fondo alla cartella. Restituisce gli id dei fogli creati. */
-export async function splitToSheets(target: TargetRange, o: SheetsOptions, progress: Progress): Promise<string[]> {
+export async function splitToSheets(target: TargetRange, o: SheetsOptions, progress: Progress): Promise<{ ids: string[]; losses: Losses }> {
   const created: string[] = [];
+  const losses: Losses = { formulas: 0, rules: 0 };
   try {
     await Excel.run(async (ctx) => {
       await checkStructure(ctx);
@@ -164,7 +209,9 @@ export async function splitToSheets(target: TargetRange, o: SheetsOptions, progr
       sheets.load("items/name");
       const src = sheets.getItem(target.sheet);
       const sizes = await readSizes(ctx, target);
-      const grid = o.keepFormats ? undefined : await loadGrid(ctx, target, false);
+      const grid = o.keepFormats && o.valuesOnly ? undefined : await loadGrid(ctx, target, false);
+      const tables = await readTables(ctx, target);
+      const table = wholeTable(target, o, tables);
       const applyPageSetup = o.pageSetup ? await readPageSetup(ctx, src) : undefined;
 
       const existing = sheets.items;
@@ -188,16 +235,12 @@ export async function splitToSheets(target: TargetRange, o: SheetsOptions, progr
           for (const c of colRuns) {
             const from = src.getRangeByIndexes(target.row + r.src, target.col + c.src, r.count, c.count);
             const to = ws.getRangeByIndexes(origin.row + r.dst, origin.col + c.dst, r.count, c.count);
-            if (o.keepFormats) {
-              if (o.valuesOnly) {
-                to.copyFrom(from, Excel.RangeCopyType.formats);
-                to.copyFrom(from, Excel.RangeCopyType.values);
-              } else to.copyFrom(from, Excel.RangeCopyType.all);
-            } else {
-              // Senza formati si tiene quello numerico, altrimenti le date diventerebbero numeri
-              to.numberFormat = grid!.numberFormats!.slice(r.src, r.src + r.count).map((row) => row.slice(c.src, c.src + c.count));
-              to.copyFrom(from, o.valuesOnly ? Excel.RangeCopyType.values : Excel.RangeCopyType.formulas);
-            }
+            // "Tutto" porta anche formattazione condizionale, convalide e commenti; senza formati si tiene
+            // solo quello numerico, altrimenti le date diventerebbero numeri
+            if (o.keepFormats) to.copyFrom(from, Excel.RangeCopyType.all);
+            else to.numberFormat = grid!.numberFormats!.slice(r.src, r.src + r.count).map((row) => row.slice(c.src, c.src + c.count));
+            // I valori coprono le formule, che copiate così punterebbero a righe sbagliate
+            to.copyFrom(from, Excel.RangeCopyType.values);
             if (++pending >= COPIES_PER_SYNC) {
               await ctx.sync();
               pending = 0;
@@ -218,6 +261,22 @@ export async function splitToSheets(target: TargetRange, o: SheetsOptions, progr
         applyPageSetup?.(ws);
         await ctx.sync();
         pending = 0;
+
+        if (!o.valuesOnly) {
+          const context = moveContext(target, o, piece, "sheet", tables);
+          const writes: CellWrite[] = [];
+          piece.rows.forEach((r, i) =>
+            piece.cols.forEach((c, j) => {
+              const old = formulaAt(grid!, r, c);
+              if (!old) return;
+              const formula = moveFormula(old, { row: target.row + r, col: target.col + c }, context);
+              if (formula) writes.push({ row: i, col: j, formula });
+              else losses.formulas++;
+            }),
+          );
+          await applyWrites(ctx, ws, { ...origin, rows: piece.rows.length, cols: piece.cols.length }, writes);
+        }
+        if (table) await addTable(ctx, ws, { ...origin, rows: piece.rows.length, cols: piece.cols.length }, table);
       }
 
       if (o.overwrite) {
@@ -238,7 +297,27 @@ export async function splitToSheets(target: TargetRange, o: SheetsOptions, progr
     if (created.length) await deleteSheets(created).catch(() => undefined);
     throw e;
   }
-  return created;
+  return { ids: created, losses };
+}
+
+/** Ricrea la tabella sulle celle copiate. Se Excel l'ha già copiata, o non può crearla, le celle restano come sono. */
+async function addTable(ctx: Excel.RequestContext, ws: Excel.Worksheet, area: Rect, source: SheetTable): Promise<void> {
+  try {
+    const count = ws.tables.getCount();
+    await ctx.sync();
+    if (count.value > 0) return;
+    const { look } = source;
+    const table = ws.tables.add(ws.getRangeByIndexes(area.row, area.col, area.rows, area.cols), true);
+    table.style = look.style;
+    table.highlightFirstColumn = look.firstColumn;
+    table.highlightLastColumn = look.lastColumn;
+    table.showBandedRows = look.bandedRows;
+    table.showBandedColumns = look.bandedColumns;
+    table.showFilterButton = look.filterButton;
+    await ctx.sync();
+  } catch {
+    /* restano le celle con i loro formati */
+  }
 }
 
 /** Elimina i fogli creati dall'ultima divisione. */
@@ -253,7 +332,7 @@ export async function deleteSheets(ids: string[]): Promise<void> {
 }
 
 /** Costruisce un file per ogni parte. Non modifica la cartella di lavoro. */
-export async function splitToFiles(target: TargetRange, o: FilesOptions, progress: Progress): Promise<OutputFile[]> {
+export async function splitToFiles(target: TargetRange, o: FilesOptions, progress: Progress): Promise<{ files: OutputFile[]; losses: Losses }> {
   return Excel.run(async (ctx) => {
     const pieces = await planPieces(ctx, target, o);
     progress(t("splitSheet.reading"));
@@ -262,10 +341,11 @@ export async function splitToFiles(target: TargetRange, o: FilesOptions, progres
     const names = uniqueNames(base.map((n) => cleanFileName(o.prefix + n)));
 
     if (o.format === "csv") {
-      return pieces.map((p, i) => ({
+      const files = pieces.map((p, i) => ({
         name: `${names[i]}.csv`,
         data: buildCsv(p.rows.map((r) => p.cols.map((c) => shownText(grid, r, c))), o.separator),
       }));
+      return { files, losses: { formulas: 0, rules: 0 } };
     }
 
     const sizes = await readSizes(ctx, target);
@@ -279,21 +359,44 @@ export async function splitToFiles(target: TargetRange, o: FilesOptions, progres
             return formatOnly.get(numberFormat)!;
           }),
         );
-    const files: OutputFile[] = [];
-    for (const [i, p] of pieces.entries()) {
-      const rows = p.rows.map((r) => p.cols.map((c): XlsxCell => ({ value: grid.values[r][c], isError: grid.errors?.[r][c], style: styles[r][c] })));
-      files.push({
+    const tables = await readTables(ctx, target);
+    const table = wholeTable(target, o, tables);
+    const merges = o.keepFormats ? await readMerges(ctx, target) : [];
+    const { rules, unread } = o.keepFormats ? await readRules(ctx, target) : { rules: [], unread: 0 };
+    const losses: Losses = { formulas: 0, rules: unread };
+    const lostRules = new Set<number>();
+
+    const files = pieces.map((p, i): OutputFile => {
+      const context = moveContext(target, o, p, "file", tables);
+      const move = (r: number, c: number) => {
+        const old = o.valuesOnly ? undefined : formulaAt(grid, r, c);
+        const formula = old && moveFormula(old, { row: target.row + r, col: target.col + c }, context);
+        if (old && !formula) losses.formulas++;
+        return formula || undefined;
+      };
+      const rows = p.rows.map((r) => p.cols.map((c): XlsxCell => ({ value: grid.values[r][c], formula: move(r, c), isError: grid.errors?.[r][c], style: styles[r][c] })));
+      const movedRules = rules.flatMap((rule, k) => {
+        const moved = moveRule(rule, context);
+        if (moved === null) lostRules.add(k);
+        return moved ?? [];
+      });
+      return {
         name: `${names[i]}.xlsx`,
         data: buildXlsx({
           name: cleanSheetName(base[i]),
           rows,
           colWidths: p.cols.map((c) => sizes.colWidths[c]),
           rowHeights: o.keepFormats ? p.rows.map((r) => sizes.rowHeights[r]) : undefined,
-          origin: o.samePosition ? { row: target.row, col: target.col } : undefined,
+          origin: context.origin,
+          merges: moveRects(merges, context).filter((m) => m.rows * m.cols > 1),
+          rules: movedRules,
+          // Le intestazioni di una tabella devono essere testi: quelle di Excel lo sono sempre
+          table: table && rows.length > 1 && rows[0].every((c) => typeof c.value === "string" && c.value !== "" && !c.formula) ? table.look : undefined,
         }),
-      });
-    }
-    return files;
+      };
+    });
+    losses.rules += lostRules.size;
+    return { files, losses };
   });
 }
 

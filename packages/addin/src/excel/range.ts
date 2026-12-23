@@ -4,18 +4,12 @@
  * dati attorno (FindCurrentRegion), e l'intervallo viene sempre ristretto all'area usata del
  * foglio (RangeResize), così selezionare intere colonne non elabora un milione di righe.
  */
-import { columnLetter, currentRegion, intersect, quoteSheetName, splitAddress, type Rect } from "@esk/core";
+import { currentRegion, intersect, quoteSheetName, rectText, splitAddress, type Rect } from "@esk/core";
 
 export interface TargetRange extends Rect {
   sheet: string;
   /** Indirizzo da mostrare, senza nome del foglio (es. "A1:C20"). */
   address: string;
-}
-
-export function rectAddress(r: Rect): string {
-  const tl = `${columnLetter(r.col)}${r.row + 1}`;
-  if (r.rows === 1 && r.cols === 1) return tl;
-  return `${tl}:${columnLetter(r.col + r.cols - 1)}${r.row + r.rows}`;
 }
 
 function toRect(range: Excel.Range): Rect {
@@ -69,7 +63,7 @@ export async function rangeFromSelection(opts: { expandSingleCell?: boolean; sin
       sheet.getRangeByIndexes(rect.row, rect.col, rect.rows, rect.cols).select();
       await ctx.sync();
     }
-    return { ...rect, sheet: sheet.name, address: rectAddress(rect) };
+    return { ...rect, sheet: sheet.name, address: rectText(rect) };
   });
 }
 
@@ -99,7 +93,7 @@ export async function rangeFromAddress(address: string): Promise<TargetRange | n
     await ctx.sync();
     const rect = await resizeToUsed(ctx, sheet, toRect(rng));
     if (!rect) return null;
-    return { ...rect, sheet: sheet.name, address: rectAddress(rect) };
+    return { ...rect, sheet: sheet.name, address: rectText(rect) };
   });
 }
 
@@ -128,7 +122,7 @@ export async function selectedCellAddress(): Promise<string> {
     sel.load("rowIndex,columnIndex");
     sel.worksheet.load("name");
     await ctx.sync();
-    return fullAddress({ sheet: sel.worksheet.name, address: rectAddress({ row: sel.rowIndex, col: sel.columnIndex, rows: 1, cols: 1 }) });
+    return fullAddress({ sheet: sel.worksheet.name, address: rectText({ row: sel.rowIndex, col: sel.columnIndex, rows: 1, cols: 1 }) });
   });
 }
 
@@ -142,7 +136,7 @@ export async function usedRangeOfActiveSheet(): Promise<TargetRange | null> {
     await ctx.sync();
     if (used.isNullObject) return null;
     const rect = toRect(used);
-    return { ...rect, sheet: sheet.name, address: rectAddress(rect) };
+    return { ...rect, sheet: sheet.name, address: rectText(rect) };
   });
 }
 
