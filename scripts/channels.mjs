@@ -44,7 +44,8 @@ export function manifestRevision(name) {
 }
 
 export function renderManifest(name) {
-  return render(name, `${version}.0`, manifestRevision(name)); // Office vuole 4 numeri
+  // Office vuole 4 numeri e il validatore Microsoft rifiuta le versioni sotto la 1.0: la 0.3.2 diventa 1.0.3.2
+  return render(name, `1.${version}`, manifestRevision(name));
 }
 
 export function renderInstaller(name) {
