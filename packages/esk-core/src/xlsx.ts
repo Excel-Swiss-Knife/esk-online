@@ -6,7 +6,9 @@
  * e dai formati letti con Office.js.
  */
 import { strToU8, zipSync, type Zippable } from "fflate";
-import { columnLetter } from "./address";
+import { columnLetter, rectText } from "./address";
+import type { RuleStyle, XlsxRule } from "./conditionalFormats";
+import type { Rect } from "./region";
 import type { CellValue } from "./types";
 
 export interface BorderSide {
@@ -24,7 +26,10 @@ export interface CellStyle {
 }
 
 export interface XlsxCell {
+  /** Valore, o risultato della formula. */
   value: CellValue;
+  /** Formula con "=", nella notazione dei file (vedi moveFormula). */
+  formula?: string;
   isError?: boolean;
   style?: CellStyle;
 }
@@ -39,6 +44,21 @@ export interface XlsxSheet {
   rowHeights?: (number | undefined)[];
   /** Posizione della prima cella nel foglio (da 0). */
   origin?: { row: number; col: number };
+  merges?: Rect[];
+  /** In ordine di priorità. */
+  rules?: XlsxRule[];
+  /** Tabella che occupa tutte le celle, con le intestazioni nella prima riga. */
+  table?: XlsxTable;
+}
+
+export interface XlsxTable {
+  name: string;
+  style: string;
+  firstColumn: boolean;
+  lastColumn: boolean;
+  bandedRows: boolean;
+  bandedColumns: boolean;
+  filterButton: boolean;
 }
 
 /** Testo per XML: gli a capo restano, gli altri caratteri di controllo si scrivono _xHHHH_ come fa Excel. */
@@ -91,6 +111,7 @@ class Styles {
   private readonly fills = new Pool(['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']);
   private readonly borders = new Pool(["<border><left/><right/><top/><bottom/><diagonal/></border>"]);
   private readonly xfs = new Pool([DEFAULT_XF]);
+  private readonly dxfs = new Pool([]);
   private readonly cache = new Map<CellStyle, number>();
 
   id(style: CellStyle | undefined): number {
@@ -101,6 +122,19 @@ class Styles {
       this.cache.set(style, id);
     }
     return id;
+  }
+
+  /** Formato di una regola condizionale. */
+  ruleId(s: RuleStyle): number {
+    const font =
+      (s.bold ? "<b/>" : "") +
+      (s.italic ? "<i/>" : "") +
+      (s.strike ? "<strike/>" : "") +
+      (s.underline ? `<u val="${s.underline}"/>` : "") +
+      (s.color ? `<color rgb="${argb(s.color)}"/>` : "");
+    return this.dxfs.add(
+      "<dxf>" + (font && `<font>${font}</font>`) + (s.fill ? `<fill><patternFill patternType="solid"><bgColor rgb="${argb(s.fill)}"/></patternFill></fill>` : "") + "</dxf>",
+    );
   }
 
   private xf(s: CellStyle): string {
@@ -122,13 +156,13 @@ class Styles {
           .filter(Boolean)
           .join("")
       : "";
-    const attrs =
+    const ids =
       `numFmtId="${nf}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0"` +
       (nf ? ' applyNumberFormat="1"' : "") +
       (font ? ' applyFont="1"' : "") +
       (fill ? ' applyFill="1"' : "") +
       (border ? ' applyBorder="1"' : "");
-    return align ? `<xf ${attrs} applyAlignment="1"><alignment${align}/></xf>` : `<xf ${attrs}/>`;
+    return align ? `<xf ${ids} applyAlignment="1"><alignment${align}/></xf>` : `<xf ${ids}/>`;
   }
 
   private font(f: NonNullable<CellStyle["font"]>): string {
@@ -164,25 +198,65 @@ class Styles {
       list("cellStyleXfs", ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>']) +
       list("cellXfs", this.xfs.items) +
       list("cellStyles", ['<cellStyle name="Normal" xfId="0" builtinId="0"/>']) +
+      (this.dxfs.items.length ? list("dxfs", this.dxfs.items) : "") +
       "</styleSheet>"
     );
   }
 }
 
-function cellXml(ref: string, cell: XlsxCell, styleId: number): string {
+function cellXml(ref: string, cell: XlsxCell, styleId: number, strings: Pool): string {
   const s = styleId ? ` s="${styleId}"` : "";
   const v = cell.value;
-  if (v === "") return styleId ? `<c r="${ref}"${s}/>` : "";
-  if (typeof v === "number") return `<c r="${ref}"${s}><v>${v}</v></c>`;
-  if (typeof v === "boolean") return `<c r="${ref}"${s} t="b"><v>${v ? 1 : 0}</v></c>`;
-  if (cell.isError && ERRORS.has(v)) return `<c r="${ref}"${s} t="e"><v>${xml(v)}</v></c>`;
-  return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+  const f = cell.formula ? `<f>${xml(cell.formula.replace(/^=/, ""))}</f>` : "";
+  if (v === "" && !f) return styleId ? `<c r="${ref}"${s}/>` : "";
+  if (typeof v === "number") return `<c r="${ref}"${s}>${f}<v>${v}</v></c>`;
+  if (typeof v === "boolean") return `<c r="${ref}"${s} t="b">${f}<v>${v ? 1 : 0}</v></c>`;
+  if (cell.isError && ERRORS.has(v)) return `<c r="${ref}"${s} t="e">${f}<v>${xml(v)}</v></c>`;
+  if (f) return `<c r="${ref}"${s} t="str">${f}<v>${xml(v)}</v></c>`;
+  return `<c r="${ref}"${s} t="s"><v>${strings.add(v)}</v></c>`;
+}
+
+const attrs = (a: Record<string, string>) =>
+  Object.entries(a)
+    .map(([k, v]) => ` ${k}="${xml(v)}"`)
+    .join("");
+
+function ruleXml(rule: XlsxRule, priority: number, styles: Styles): string {
+  const dxf: Record<string, string> = rule.style ? { dxfId: String(styles.ruleId(rule.style)) } : {};
+  const { type, ...rest } = rule.attributes;
+  const s = rule.scale;
+  const scale = s
+    ? `<${s.tag}${attrs(s.attributes)}>` +
+      s.points.map((p) => `<cfvo type="${p.type}"${p.val === undefined ? "" : ` val="${xml(p.val)}"`}${p.gte === false ? ' gte="0"' : ""}/>`).join("") +
+      s.colors.map((c) => `<color rgb="${argb(c)}"/>`).join("") +
+      `</${s.tag}>`
+    : "";
+  return (
+    `<conditionalFormatting sqref="${rule.areas.map(rectText).join(" ")}">` +
+    `<cfRule${attrs({ type, ...dxf, priority: String(priority), ...(rule.stopIfTrue && { stopIfTrue: "1" }), ...rest })}>` +
+    rule.formulas.map((f) => `<formula>${xml(f)}</formula>`).join("") +
+    `${scale}</cfRule></conditionalFormatting>`
+  );
+}
+
+function tableXml(t: XlsxTable, area: Rect, headers: string[]): string {
+  const ref = rectText(area);
+  const flag = (b: boolean) => (b ? 1 : 0);
+  return (
+    `${HEAD}<table xmlns="${MAIN_NS}" id="1" name="${xml(t.name)}" displayName="${xml(t.name)}" ref="${ref}" totalsRowShown="0">` +
+    (t.filterButton ? `<autoFilter ref="${ref}"/>` : "") +
+    `<tableColumns count="${headers.length}">` +
+    headers.map((h, i) => `<tableColumn id="${i + 1}" name="${xml(h).replace(/\n/g, "_x000a_")}"/>`).join("") +
+    "</tableColumns>" +
+    `<tableStyleInfo name="${xml(t.style)}" showFirstColumn="${flag(t.firstColumn)}" showLastColumn="${flag(t.lastColumn)}" ` +
+    `showRowStripes="${flag(t.bandedRows)}" showColumnStripes="${flag(t.bandedColumns)}"/></table>`
+  );
 }
 
 /** Punti → larghezza in caratteri di SpreadsheetML (con Calibri 11 un carattere è largo 7 pixel). */
 const charWidth = (points: number) => Math.round(((points * 96) / 72 / 7) * 256) / 256;
 
-function sheetXml(sheet: XlsxSheet, styles: Styles): string {
+function sheetXml(sheet: XlsxSheet, styles: Styles, strings: Pool): string {
   const { row: r0, col: c0 } = sheet.origin ?? { row: 0, col: 0 };
   const cols = (sheet.colWidths ?? [])
     .map((w, i) => (w === undefined ? "" : `<col min="${c0 + i + 1}" max="${c0 + i + 1}" width="${charWidth(w)}" customWidth="1"/>`))
@@ -190,33 +264,48 @@ function sheetXml(sheet: XlsxSheet, styles: Styles): string {
   const rows = sheet.rows.map((cells, r) => {
     const n = r0 + r + 1;
     const h = sheet.rowHeights?.[r];
-    const body = cells.map((cell, c) => (cell ? cellXml(`${columnLetter(c0 + c)}${n}`, cell, styles.id(cell.style)) : "")).join("");
+    const body = cells.map((cell, c) => (cell ? cellXml(`${columnLetter(c0 + c)}${n}`, cell, styles.id(cell.style), strings) : "")).join("");
     if (!body && h === undefined) return "";
     return `<row r="${n}"${h === undefined ? "" : ` ht="${h}" customHeight="1"`}>${body}</row>`;
   });
-  return `${HEAD}<worksheet xmlns="${MAIN_NS}">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${rows.join("")}</sheetData></worksheet>`;
+  const merges = sheet.merges?.length ? `<mergeCells count="${sheet.merges.length}">${sheet.merges.map((m) => `<mergeCell ref="${rectText(m)}"/>`).join("")}</mergeCells>` : "";
+  const rules = (sheet.rules ?? []).map((x, i) => ruleXml(x, i + 1, styles)).join("");
+  const table = sheet.table ? '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>' : "";
+  return `${HEAD}<worksheet xmlns="${MAIN_NS}" xmlns:r="${REL_NS}">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${rows.join("")}</sheetData>${merges}${rules}${table}</worksheet>`;
 }
 
 /** Cartella di lavoro .xlsx con un solo foglio. */
 export function buildXlsx(sheet: XlsxSheet): Uint8Array<ArrayBuffer> {
   const styles = new Styles();
-  const ws = sheetXml(sheet, styles);
+  const strings = new Pool([]);
+  const ws = sheetXml(sheet, styles, strings);
   const rel = (id: string, type: string, target: string) => `<Relationship Id="${id}" Type="${REL_NS}/${type}" Target="${target}"/>`;
   const rels = (items: string) => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items}</Relationships>`;
   const ct = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  // Un totale può cambiare quando le righe diminuiscono: Excel ricalcola tutto all'apertura
+  const calc = sheet.rows.some((r) => r.some((c) => c?.formula)) ? '<calcPr calcId="191029" fullCalcOnLoad="1"/>' : "";
   const parts: Record<string, string> = {
     "[Content_Types].xml":
       `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
       `<Override PartName="/xl/workbook.xml" ContentType="${ct}.sheet.main+xml"/>` +
       `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}.worksheet+xml"/>` +
-      `<Override PartName="/xl/styles.xml" ContentType="${ct}.styles+xml"/></Types>`,
+      `<Override PartName="/xl/styles.xml" ContentType="${ct}.styles+xml"/>` +
+      `<Override PartName="/xl/sharedStrings.xml" ContentType="${ct}.sharedStrings+xml"/>` +
+      (sheet.table ? `<Override PartName="/xl/tables/table1.xml" ContentType="${ct}.table+xml"/>` : "") +
+      "</Types>",
     "_rels/.rels": rels(rel("rId1", "officeDocument", "xl/workbook.xml")),
-    "xl/workbook.xml": `${HEAD}<workbook xmlns="${MAIN_NS}" xmlns:r="${REL_NS}"><sheets><sheet name="${xml(sheet.name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-    "xl/_rels/workbook.xml.rels": rels(rel("rId1", "worksheet", "worksheets/sheet1.xml") + rel("rId2", "styles", "styles.xml")),
+    "xl/workbook.xml": `${HEAD}<workbook xmlns="${MAIN_NS}" xmlns:r="${REL_NS}"><sheets><sheet name="${xml(sheet.name)}" sheetId="1" r:id="rId1"/></sheets>${calc}</workbook>`,
+    "xl/_rels/workbook.xml.rels": rels(rel("rId1", "worksheet", "worksheets/sheet1.xml") + rel("rId2", "styles", "styles.xml") + rel("rId3", "sharedStrings", "sharedStrings.xml")),
     "xl/worksheets/sheet1.xml": ws,
     "xl/styles.xml": styles.toXml(),
+    "xl/sharedStrings.xml": `${HEAD}<sst xmlns="${MAIN_NS}" uniqueCount="${strings.items.length}">${strings.items.map((x) => `<si><t xml:space="preserve">${xml(x)}</t></si>`).join("")}</sst>`,
   };
+  if (sheet.table) {
+    const area = { row: sheet.origin?.row ?? 0, col: sheet.origin?.col ?? 0, rows: sheet.rows.length, cols: sheet.rows[0].length };
+    parts["xl/worksheets/_rels/sheet1.xml.rels"] = rels(rel("rId1", "table", "../tables/table1.xml"));
+    parts["xl/tables/table1.xml"] = tableXml(sheet.table, area, sheet.rows[0].map((c) => String(c?.value ?? "")));
+  }
   return zipSync(Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, strToU8(v)])));
 }
 

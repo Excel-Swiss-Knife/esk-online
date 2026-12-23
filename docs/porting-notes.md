@@ -83,7 +83,12 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 ### Dividi foglio in più fogli/file (0.3.0)
 - **File separati**: un add-in non può scrivere in una cartella, quindi i file si scaricano (uno per uno o in un unico .zip) oppure si aprono come nuove cartelle da salvare. Excel web non permette nemmeno di leggere il file .xlsx aperto (`getFileAsync` lì dà solo PDF): i file si costruiscono da valori e formati letti con Office.js (`esk-core/src/xlsx.ts`).
 - Formati dei file: .xlsx e .csv (delimitatore a scelta, UTF-8). Non ci sono PDF, .xls, .ods, .txt e XML.
-- Nei file .xlsx ci sono valori, formati numerici, caratteri, riempimenti, bordi, allineamenti, larghezze e altezze. Mancano formule, celle unite, formattazione condizionale, stile delle tabelle, convalide, commenti, immagini e impostazioni di pagina.
+- Nei file .xlsx si conservano valori, formule, formati delle celle, celle unite, formattazione condizionale, tabelle (con lo stile), larghezze e altezze. Mancano convalide, commenti, immagini, grafici e impostazioni di pagina.
+- **Formule** (senza "Solo valori"): i riferimenti seguono le righe copiate e gli intervalli si restringono, come se le altre righe fossero state eliminate; una quota sul totale diventa quindi una quota sul totale della parte. In VBA i riferimenti si spostavano soltanto, e puntavano a righe sbagliate. Vedi `esk-core/src/moveFormula.ts`.
+  - Nei nuovi fogli le celle rimaste fuori si leggono dal foglio di partenza.
+  - Nei file diventano valori le formule che usano celle rimaste fuori, altri fogli, nomi definiti, matrici dinamiche, LET/LAMBDA o funzioni personalizzate. In entrambi i casi anche INDIRETTO, SCARTO e CELLA. Il riquadro dice quante sono.
+- **Formattazione condizionale nei file**: non si trasferiscono le regole che confrontano righe vicine quando mancano righe in mezzo, quelle che usano celle rimaste fuori e i set di icone a stelle, triangoli e riquadri. I bordi delle regole non si copiano.
+- Se l'intervallo è una tabella (divisa per righe, con una riga di intestazione) ogni parte è di nuovo una tabella.
 - Il foglio di partenza non viene toccato: VBA toglieva il filtro automatico e separava le celle unite.
 - "Ogni N righe" conta le righe visibili; VBA contava anche quelle nascoste.
 - "Sostituisci il foglio esistente" non elimina mai il foglio di partenza e agisce solo quando i nuovi fogli sono completi. Se qualcosa va storto i fogli già creati si eliminano.
@@ -113,6 +118,8 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Righe duplicate: evidenziare (un colore, colori diversi), cancellare, eliminare con dati sotto l'intervallo (non devono spostarsi), soglia minima, rapporto.
 - [ ] Dividi foglio in fogli: per valore e ogni N righe; con un filtro attivo; da una tabella; elimina i fogli creati; sostituisci i fogli esistenti.
 - [ ] Dividi foglio in file: lo .zip si scarica (web e desktop); "Apri in Excel"; i file si aprono senza avvisi e con i formati giusti.
+- [ ] Dividi foglio con "Solo valori" disattivato, in fogli e in file: formule sulla riga, totali, riferimenti a tabelle, celle esterne; i file si aprono senza richieste di riparazione.
+- [ ] Dividi foglio in file: celle unite, regole condizionali (colori, barre, icone) e stile della tabella.
 - [ ] Copia celle visibili: da un intervallo filtrato verso un altro foglio e verso righe filtrate; testi come `007` restano testi.
 - [ ] Indice dei fogli: i collegamenti funzionano; rilanciandolo si aggiorna.
 - [ ] Dividi foglio con migliaia di righe non ordinate: tempi accettabili su web (si copia un blocco di righe contigue alla volta).
@@ -121,6 +128,6 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
 ## Prove automatiche
 
-La versione 0.3.0 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice e openpyxl.
+La versione 0.3.1 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio e Copia celle visibili (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.

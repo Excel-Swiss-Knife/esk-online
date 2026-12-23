@@ -12,3 +12,5 @@ export * from "./join";
 export * from "./sheetNames";
 export * from "./splitSheet";
 export * from "./xlsx";
+export * from "./moveFormula";
+export * from "./conditionalFormats";
