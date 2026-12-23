@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Manifest di ESK Online (formato XML "solo componente aggiuntivo").
-  NON modificare manifest.xml o manifest.dev.xml: si generano da questo file con `npm run manifest`.
-  {{BASE_URL}} è l'indirizzo dove è pubblicato il sito dell'add-in, {{ID}} e {{NAME_SUFFIX}} distinguono la versione di sviluppo.
+  NON modificare manifest.xml o manifest.local.xml: si generano da questo file con `npm run manifest`.
+  {{BASE_URL}} è l'indirizzo dove è pubblicato il sito dell'add-in, {{ID}} e {{NAME_SUFFIX}} distinguono le versioni (vedi scripts/channels.mjs).
+  {{REVISION}} è l'impronta del manifest: il riquadro la confronta con quella pubblicata per dire se i menu installati sono superati.
 -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -27,7 +28,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="{{BASE_URL}}index.html"/>
+    <SourceLocation DefaultValue="{{BASE_URL}}index.html?m={{REVISION}}"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -414,7 +415,7 @@
         <bt:Image id="Menu.Sheets.80" DefaultValue="{{BASE_URL}}assets/menu-sheets-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}index.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}index.html?m={{REVISION}}"/>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
       </bt:Urls>
       <bt:ShortStrings>
