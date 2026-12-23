@@ -12,7 +12,8 @@ import {
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
-import { onSelectionChanged, rangeFromAddress, rangeFromSelection, type TargetRange } from "../excel/range";
+import { ToolError } from "../excel/errors";
+import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type TargetRange } from "../excel/range";
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
 
@@ -43,8 +44,11 @@ export const useStyles = makeStyles({
 /**
  * Intervallo su cui lavorare. Segue la selezione del foglio (come il campo RefEdit delle
  * maschere ESK) e accetta anche un indirizzo digitato.
+ * Con pinned legge la selezione solo all'apertura e con "Usa selezione", e mostra anche il foglio:
+ * serve quando poi l'utente deve selezionare altro, ad esempio la destinazione.
  */
-export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?: boolean } = {}) {
+export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?: boolean; pinned?: boolean } = {}) {
+  const show = (r: TargetRange) => (opts.pinned ? fullAddress(r) : r.address);
   const [target, setTarget] = useState<TargetRange | null>(null);
   const [text, setText] = useState("");
 
@@ -52,7 +56,7 @@ export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?
     try {
       const r = await rangeFromSelection({ ...opts, selectIt: true });
       setTarget(r);
-      setText(r?.address ?? "");
+      setText(r ? show(r) : "");
     } catch {
       setTarget(null);
     }
@@ -60,6 +64,7 @@ export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?
 
   useEffect(() => {
     void fromSelection();
+    if (opts.pinned) return;
     // Quando l'utente seleziona altro nel foglio il campo si aggiorna; con una sola cella
     // si propone l'area dati attorno, senza cambiare la selezione.
     return onSelectionChanged(async () => {
@@ -67,14 +72,14 @@ export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?
       setTarget((prev) => (prev && r && prev.address === r.address && prev.sheet === r.sheet ? prev : r));
       setText((prev) => r?.address ?? prev);
     });
-  }, [fromSelection, opts.expandSingleCell, opts.singleColumn]);
+  }, [fromSelection, opts.expandSingleCell, opts.singleColumn, opts.pinned]);
 
   const commitText = useCallback(async () => {
     if (!text.trim()) return;
     try {
       const r = await rangeFromAddress(text);
       setTarget(r);
-      if (r) setText(r.address);
+      if (r) setText(show(r));
     } catch {
       setTarget(null);
     }
@@ -120,7 +125,8 @@ export function useRunner() {
     try {
       setOutcome(await fn());
     } catch (e) {
-      setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
+      if (e instanceof ToolError) setOutcome({ kind: "error", text: t(e.key, e.params) });
+      else setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
     } finally {
       setBusy(false);
     }
@@ -128,12 +134,12 @@ export function useRunner() {
   return { busy, outcome, setOutcome, run };
 }
 
-export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome }) {
+export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome; progress?: string; label?: string }) {
   return (
     <>
       <div>
         <Button appearance="primary" disabled={props.busy || props.disabled} onClick={props.onRun}>
-          {props.busy ? <Spinner size="tiny" label={t("common.running")} /> : t("common.run")}
+          {props.busy ? <Spinner size="tiny" label={props.progress || t("common.running")} /> : (props.label ?? t("common.run"))}
         </Button>
       </div>
       {props.outcome && (

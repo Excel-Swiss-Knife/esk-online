@@ -1,5 +1,5 @@
 /** Lettura di un intervallo nella forma usata da @esk/core (Grid). */
-import type { Grid } from "@esk/core";
+import { visibleIndexes, type Grid } from "@esk/core";
 import { getRange, type TargetRange } from "./range";
 
 /** Celle lette per richiesta: ogni cella porta 5 proprietà e su Excel web una risposta non può superare ~5 MB. */
@@ -46,6 +46,25 @@ export async function hiddenCells(ctx: Excel.RequestContext, target: TargetRange
     for (let c = Math.max(a.columnIndex, target.col); c < lastCol; c++) cols.add(c - target.col);
   }
   return (r, c) => !rows.has(r) || !cols.has(c);
+}
+
+/** Righe e colonne visibili, relative all'intervallo. */
+export interface Lines {
+  rows: number[];
+  cols: number[];
+}
+
+export async function visibleLines(ctx: Excel.RequestContext, target: TargetRange): Promise<Lines> {
+  const hidden = await hiddenCells(ctx, target);
+  if (!hidden) return { rows: visibleIndexes(target.rows, () => false), cols: visibleIndexes(target.cols, () => false) };
+  // hidden(r, c) = riga nascosta oppure colonna nascosta: basta una linea visibile nell'altro verso per distinguerle
+  for (let r = 0; r < target.rows; r++) {
+    for (let c = 0; c < target.cols; c++) {
+      if (hidden(r, c)) continue;
+      return { rows: visibleIndexes(target.rows, (i) => hidden(i, c)), cols: visibleIndexes(target.cols, (i) => hidden(r, i)) };
+    }
+  }
+  return { rows: [], cols: [] };
 }
 
 export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
