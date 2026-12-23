@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd9</Id>
-  <Version>0.2.0.0</Version>
+  <Version>0.3.0.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online (dev)"/>
@@ -313,6 +313,65 @@
                         <FunctionName>openDuplicates</FunctionName>
                       </Action>
                     </Item>
+                    <Item id="ESK.CopyVisible">
+                      <Label resid="CopyVisible.Label"/>
+                      <Supertip>
+                        <Title resid="CopyVisible.Label"/>
+                        <Description resid="CopyVisible.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openCopyVisible</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Menu" id="ESK.Menu.Sheets">
+                  <Label resid="Menu.Sheets.Label"/>
+                  <Supertip>
+                    <Title resid="Menu.Sheets.Label"/>
+                    <Description resid="Menu.Sheets.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Menu.Sheets.16"/>
+                    <bt:Image size="32" resid="Menu.Sheets.32"/>
+                    <bt:Image size="80" resid="Menu.Sheets.80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="ESK.SplitSheet">
+                      <Label resid="SplitSheet.Label"/>
+                      <Supertip>
+                        <Title resid="SplitSheet.Label"/>
+                        <Description resid="SplitSheet.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Sheets.16"/>
+                        <bt:Image size="32" resid="Menu.Sheets.32"/>
+                        <bt:Image size="80" resid="Menu.Sheets.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openSplitSheet</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.SheetIndex">
+                      <Label resid="SheetIndex.Label"/>
+                      <Supertip>
+                        <Title resid="SheetIndex.Label"/>
+                        <Description resid="SheetIndex.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Sheets.16"/>
+                        <bt:Image size="32" resid="Menu.Sheets.32"/>
+                        <bt:Image size="80" resid="Menu.Sheets.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openSheetIndex</FunctionName>
+                      </Action>
+                    </Item>
                   </Items>
                 </Control>
               </Group>
@@ -345,6 +404,9 @@
         <bt:Image id="Menu.Rows.16" DefaultValue="https://localhost:3000/assets/menu-rows-16.png"/>
         <bt:Image id="Menu.Rows.32" DefaultValue="https://localhost:3000/assets/menu-rows-32.png"/>
         <bt:Image id="Menu.Rows.80" DefaultValue="https://localhost:3000/assets/menu-rows-80.png"/>
+        <bt:Image id="Menu.Sheets.16" DefaultValue="https://localhost:3000/assets/menu-sheets-16.png"/>
+        <bt:Image id="Menu.Sheets.32" DefaultValue="https://localhost:3000/assets/menu-sheets-32.png"/>
+        <bt:Image id="Menu.Sheets.80" DefaultValue="https://localhost:3000/assets/menu-sheets-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html"/>
@@ -367,10 +429,14 @@
         <bt:String id="ToNumbers.Label" DefaultValue="Numeri testuali ↔ numeri"/>
         <bt:String id="Zeros.Label" DefaultValue="Aggiungi zeri all'inizio"/>
         <bt:String id="Round.Label" DefaultValue="Arrotonda a N decimali"/>
-        <bt:String id="Menu.Rows.Label" DefaultValue="Righe e colonne"/>
+        <bt:String id="Menu.Rows.Label" DefaultValue="Righe, colonne e celle"/>
         <bt:String id="JoinColumns.Label" DefaultValue="Concatena colonne"/>
         <bt:String id="JoinRows.Label" DefaultValue="Concatena righe"/>
         <bt:String id="Duplicates.Label" DefaultValue="Righe duplicate"/>
+        <bt:String id="CopyVisible.Label" DefaultValue="Copia/incolla celle visibili"/>
+        <bt:String id="Menu.Sheets.Label" DefaultValue="Fogli"/>
+        <bt:String id="SplitSheet.Label" DefaultValue="Dividi foglio in più fogli/file"/>
+        <bt:String id="SheetIndex.Label" DefaultValue="Indice dei fogli di lavoro"/>
         <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
       </bt:ShortStrings>
       <bt:LongStrings>
@@ -388,10 +454,14 @@
         <bt:String id="ToNumbers.Tooltip" DefaultValue="Converte numeri testuali in veri numeri o viceversa."/>
         <bt:String id="Zeros.Tooltip" DefaultValue="Aggiunge zeri fino a raggiungere il numero di cifre impostato."/>
         <bt:String id="Round.Tooltip" DefaultValue="Arrotonda i valori, non solo il formato."/>
-        <bt:String id="Menu.Rows.Tooltip" DefaultValue="Unione di righe e colonne e gestione dei duplicati."/>
+        <bt:String id="Menu.Rows.Tooltip" DefaultValue="Unione di righe e colonne, duplicati e celle visibili."/>
         <bt:String id="JoinColumns.Tooltip" DefaultValue="Unisce il testo di più colonne, con separatore."/>
         <bt:String id="JoinRows.Tooltip" DefaultValue="Unisce il testo di più righe, con separatore."/>
         <bt:String id="Duplicates.Tooltip" DefaultValue="Conta, colora, svuota o elimina le righe duplicate."/>
+        <bt:String id="CopyVisible.Tooltip" DefaultValue="Copia le sole celle visibili e le incolla saltando quelle nascoste."/>
+        <bt:String id="Menu.Sheets.Tooltip" DefaultValue="Divisione e indice dei fogli di lavoro."/>
+        <bt:String id="SplitSheet.Tooltip" DefaultValue="Crea un foglio o un file per ogni valore, oppure ogni N righe."/>
+        <bt:String id="SheetIndex.Tooltip" DefaultValue="Elenca i fogli della cartella con collegamenti e informazioni."/>
         <bt:String id="GetStarted.Description" DefaultValue="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
       </bt:LongStrings>
     </Resources>

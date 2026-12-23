@@ -13,7 +13,10 @@ export type ToolId =
   | "round"
   | "joinColumns"
   | "joinRows"
-  | "duplicates";
+  | "duplicates"
+  | "copyVisible"
+  | "splitSheet"
+  | "sheetIndex";
 
 /** Schermata del riquadro: l'elenco degli strumenti o uno strumento. */
 export type ViewId = "home" | ToolId;

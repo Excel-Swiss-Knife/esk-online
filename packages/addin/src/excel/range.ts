@@ -4,7 +4,7 @@
  * dati attorno (FindCurrentRegion), e l'intervallo viene sempre ristretto all'area usata del
  * foglio (RangeResize), così selezionare intere colonne non elabora un milione di righe.
  */
-import { columnLetter, currentRegion, intersect, type Rect } from "@esk/core";
+import { columnLetter, currentRegion, intersect, quoteSheetName, splitAddress, type Rect } from "@esk/core";
 
 export interface TargetRange extends Rect {
   sheet: string;
@@ -73,15 +73,26 @@ export async function rangeFromSelection(opts: { expandSingleCell?: boolean; sin
   });
 }
 
+/** Indirizzo completo del nome del foglio, es. 'Foglio 1'!A1:C20. */
+export function fullAddress(t: { sheet: string; address: string }): string {
+  return `${/^[\p{L}_][\p{L}\d_]*$/u.test(t.sheet) ? t.sheet : quoteSheetName(t.sheet)}!${t.address}`;
+}
+
+/** Foglio indicato nell'indirizzo digitato ("Foglio2!A1"), altrimenti quello attivo. */
+function sheetOf(ctx: Excel.RequestContext, address: string): Excel.Worksheet {
+  const { sheet } = splitAddress(address);
+  return sheet === undefined ? ctx.workbook.worksheets.getActiveWorksheet() : ctx.workbook.worksheets.getItem(sheet);
+}
+
 /** Indirizzo digitato dall'utente senza nome del foglio né $, con la virgola come separatore. */
 export function cleanAddress(address: string): string {
   return address.replace(/^.*!/, "").replace(/;/g, ",").replace(/\$/g, "").trim();
 }
 
-/** Intervallo da un indirizzo digitato dall'utente (es. "B2:B50"), sul foglio attivo. */
+/** Intervallo da un indirizzo digitato dall'utente (es. "B2:B50" o "Foglio2!B2:B50"). */
 export async function rangeFromAddress(address: string): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
-    const sheet = ctx.workbook.worksheets.getActiveWorksheet();
+    const sheet = sheetOf(ctx, address);
     sheet.load("name");
     const rng = sheet.getRange(cleanAddress(address));
     rng.load(RECT_PROPS);
@@ -89,6 +100,35 @@ export async function rangeFromAddress(address: string): Promise<TargetRange | n
     const rect = await resizeToUsed(ctx, sheet, toRect(rng));
     if (!rect) return null;
     return { ...rect, sheet: sheet.name, address: rectAddress(rect) };
+  });
+}
+
+export interface CellPosition {
+  sheet: string;
+  row: number;
+  col: number;
+}
+
+/** Prima cella di un indirizzo digitato dall'utente. */
+export async function cellFromAddress(address: string): Promise<CellPosition> {
+  return Excel.run(async (ctx) => {
+    const sheet = sheetOf(ctx, address);
+    sheet.load("name");
+    const cell = sheet.getRange(cleanAddress(address)).getCell(0, 0);
+    cell.load("rowIndex,columnIndex");
+    await ctx.sync();
+    return { sheet: sheet.name, row: cell.rowIndex, col: cell.columnIndex };
+  });
+}
+
+/** Indirizzo completo della prima cella selezionata. */
+export async function selectedCellAddress(): Promise<string> {
+  return Excel.run(async (ctx) => {
+    const sel = ctx.workbook.getSelectedRange();
+    sel.load("rowIndex,columnIndex");
+    sel.worksheet.load("name");
+    await ctx.sync();
+    return fullAddress({ sheet: sel.worksheet.name, address: rectAddress({ row: sel.rowIndex, col: sel.columnIndex, rows: 1, cols: 1 }) });
   });
 }
 

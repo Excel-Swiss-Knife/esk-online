@@ -9,3 +9,6 @@ export * from "./textTools";
 export * from "./numberTools";
 export * from "./recode";
 export * from "./join";
+export * from "./sheetNames";
+export * from "./splitSheet";
+export * from "./xlsx";

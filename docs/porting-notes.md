@@ -29,6 +29,7 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 |---|---|---|---|
 | 21/12/2026, primo test di Enrico | Excel web | | Nessuno: i tre strumenti hanno eseguito le operazioni come previsto. Unico intoppo prima del test: il manifest salvato con Ctrl+S dal browser non era valido (risolto scaricando il file direttamente). |
 | 22/12/2026, test di Enrico dal PC di casa (account personale, manifest da cartella condivisa) | Excel Windows | | Nessuno: i tre strumenti del prototipo funzionano anche su desktop. |
+| 23/12/2026, test di Enrico sulla 0.2.0 | Excel | | Nessuno: tutti i 14 strumenti funzionano. Apprezzati l'aspetto e Ctrl+Z. |
 
 ## Differenze rispetto a ESK desktop
 
@@ -79,11 +80,29 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Il colore si sceglie con il selettore del browser.
 - Lo strumento "Celle duplicate" (frmManageDuplicateCells) non è nel prototipo.
 
+### Dividi foglio in più fogli/file (0.3.0)
+- **File separati**: un add-in non può scrivere in una cartella, quindi i file si scaricano (uno per uno o in un unico .zip) oppure si aprono come nuove cartelle da salvare. Excel web non permette nemmeno di leggere il file .xlsx aperto (`getFileAsync` lì dà solo PDF): i file si costruiscono da valori e formati letti con Office.js (`esk-core/src/xlsx.ts`).
+- Formati dei file: .xlsx e .csv (delimitatore a scelta, UTF-8). Non ci sono PDF, .xls, .ods, .txt e XML.
+- Nei file .xlsx ci sono valori, formati numerici, caratteri, riempimenti, bordi, allineamenti, larghezze e altezze. Mancano formule, celle unite, formattazione condizionale, stile delle tabelle, convalide, commenti, immagini e impostazioni di pagina.
+- Il foglio di partenza non viene toccato: VBA toglieva il filtro automatico e separava le celle unite.
+- "Ogni N righe" conta le righe visibili; VBA contava anche quelle nascoste.
+- "Sostituisci il foglio esistente" non elimina mai il foglio di partenza e agisce solo quando i nuovi fogli sono completi. Se qualcosa va storto i fogli già creati si eliminano.
+- Le celle vuote diventano `(vuoto)` invece di `{Empty}`. Massimo 200 fogli per volta.
+- Pulsante "Elimina i fogli appena creati" per tornare indietro.
+
+### Copia/incolla celle visibili (0.3.0)
+- Solo dentro la cartella di lavoro aperta; in VBA la destinazione poteva essere in un'altra cartella.
+- Se la destinazione contiene dati serve la spunta "Sovrascrivi"; se si sovrappone alle celle da copiare lo strumento si ferma.
+
+### Indice dei fogli (0.3.0)
+- Manca la colonna "Tipo foglio": Office.js non vede i fogli grafico e i fogli macro.
+- Usa lo stesso foglio `ESK_Sheets` di ESK desktop.
+
 ## Checklist di prova in Excel
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
-- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne; ogni voce apre lo strumento giusto.
+- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe, colonne e celle, Fogli; ogni voce apre lo strumento giusto.
 - [ ] Per ogni strumento della 0.2.0: l'anteprima corrisponde al risultato; Ctrl+Z annulla.
 - [ ] Ignora le celle nascoste: con un filtro attivo e con una colonna nascosta le celle non visibili restano intatte.
 - [ ] Ricodifica: importare un file `.sub` di ESK desktop; esportare (su desktop il download potrebbe non partire).
@@ -92,11 +111,16 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Elimina spazi: tutte le opzioni; una formula con spazi con e senza "Mantieni le formule"; Ctrl+Z annulla.
 - [ ] Dividi colonna: delimitatore `;`, più delimitatori (`-` e `--`), Spazio e A capo; inserire colonne sì/no; mantenere originale; sovrascrivere sì/no.
 - [ ] Righe duplicate: evidenziare (un colore, colori diversi), cancellare, eliminare con dati sotto l'intervallo (non devono spostarsi), soglia minima, rapporto.
+- [ ] Dividi foglio in fogli: per valore e ogni N righe; con un filtro attivo; da una tabella; elimina i fogli creati; sostituisci i fogli esistenti.
+- [ ] Dividi foglio in file: lo .zip si scarica (web e desktop); "Apri in Excel"; i file si aprono senza avvisi e con i formati giusti.
+- [ ] Copia celle visibili: da un intervallo filtrato verso un altro foglio e verso righe filtrate; testi come `007` restano testi.
+- [ ] Indice dei fogli: i collegamenti funzionano; rilanciandolo si aggiorna.
+- [ ] Dividi foglio con migliaia di righe non ordinate: tempi accettabili su web (si copia un blocco di righe contigue alla volta).
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-La versione 0.2.0 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero. Restano ipotesi da confermare lì:
-il comportamento dell'apostrofo iniziale scritto da API, le celle visibili con i filtri e i menu del ribbon.
-API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.
+La versione 0.3.0 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice e openpyxl.
+Restano ipotesi da confermare in Excel: il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
+API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio e Copia celle visibili (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.

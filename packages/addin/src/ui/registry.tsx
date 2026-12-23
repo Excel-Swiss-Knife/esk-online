@@ -1,22 +1,27 @@
 /** Elenco degli strumenti: da qui nascono la schermata iniziale, la ricerca e i comandi del ribbon. */
 import type { ReactNode } from "react";
 import type { ToolId } from "../store";
+import { CopyVisibleTool } from "./CopyVisibleTool";
 import { DuplicatesTool } from "./DuplicatesTool";
 import { JoinTool } from "./JoinTool";
 import { RoundTool, ToNumbersTool, ZerosTool } from "./NumberTools";
 import { RecodeTool } from "./RecodeTool";
+import { SheetIndexTool } from "./SheetIndexTool";
+import { SplitSheetTool } from "./SplitSheetTool";
 import { SplitTool } from "./SplitTool";
 import { AccentsTool, AddTextTool, CaseTool, ExtractTool, ReplaceCharsTool } from "./TextTools";
 import { TrimTool } from "./TrimTool";
 
-export type Category = "text" | "numbers" | "rows";
-export const CATEGORIES: Category[] = ["text", "numbers", "rows"];
+export type Category = "text" | "numbers" | "rows" | "sheets";
+export const CATEGORIES: Category[] = ["text", "numbers", "rows", "sheets"];
 
 export interface ToolInfo {
   id: ToolId;
   category: Category;
   /** Parole in più per la ricerca, come la colonna Tag di ESK desktop. */
   keywords: string;
+  /** Versione minima di ExcelApi, se è superiore a quella richiesta dal manifest. */
+  minApi?: string;
   render: () => ReactNode;
 }
 
@@ -35,4 +40,7 @@ export const TOOLS: ToolInfo[] = [
   { id: "joinColumns", category: "rows", keywords: "unisci concatena", render: () => <JoinTool id="joinColumns" axis="columns" /> },
   { id: "joinRows", category: "rows", keywords: "unisci concatena", render: () => <JoinTool id="joinRows" axis="rows" /> },
   { id: "duplicates", category: "rows", keywords: "doppioni univoci", render: () => <DuplicatesTool /> },
+  { id: "copyVisible", category: "rows", minApi: "1.9", keywords: "filtro filtrate nascoste incolla copia", render: () => <CopyVisibleTool /> },
+  { id: "splitSheet", category: "sheets", minApi: "1.9", keywords: "splitta separa file esporta csv zip", render: () => <SplitSheetTool /> },
+  { id: "sheetIndex", category: "sheets", keywords: "elenco sommario collegamenti ipertestuali indice", render: () => <SheetIndexTool /> },
 ];

@@ -47,6 +47,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
       </div>
     );
   }
+  const supported = !tool.minApi || Office.context.requirements.isSetSupported("ExcelApi", tool.minApi);
   return (
     <div className={s.root}>
       <Button className={s.back} appearance="subtle" size="small" onClick={() => setView("home")}>
@@ -56,7 +57,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
         {t(`tool.${tool.id}`)}
       </Text>
       {/* key: ogni strumento riparte pulito quando se ne sceglie un altro */}
-      <div key={tool.id}>{tool.render()}</div>
+      <div key={tool.id}>{supported ? tool.render() : <Text>{t("app.unsupported")}</Text>}</div>
     </div>
   );
 }
