@@ -1,15 +1,20 @@
+/** Righe duplicate e Celle duplicate: stessa maschera, cambiano alcune opzioni. */
 import { useEffect, useState } from "react";
-import { Checkbox, Field, Input, Radio, RadioGroup, SpinButton, Text } from "@fluentui/react-components";
+import { Checkbox, Field, Radio, RadioGroup, SpinButton } from "@fluentui/react-components";
 import type { DuplicateAction, DuplicateRowsReport } from "@esk/core";
-import { listColumns, runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
+import { REPORT_SHEET, runDuplicateCells } from "../excel/cellContents";
+import { runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
 import { t } from "../i18n";
-import { loadOptions, saveOptions } from "../store";
+import { loadOptions, saveOptions, type ToolId } from "../store";
+import { ColumnList, useColumnList } from "./ColumnList";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 
 interface DupFormState extends Omit<DuplicatesRunOptions, "columns" | "minDupes"> {
   useMinDupes: boolean;
   minDupes: number;
   report: boolean;
+  ignoreEmpty: boolean;
+  reportSheet: boolean;
 }
 
 const DEFAULTS: DupFormState = {
@@ -21,118 +26,89 @@ const DEFAULTS: DupFormState = {
   useMinDupes: false,
   minDupes: 1,
   report: true,
+  ignoreEmpty: true,
+  reportSheet: false,
 };
 
-function ReportView({ r, min }: { r: DuplicateRowsReport; min: number }) {
-  if (r.rowsWithDupes === 0) return <>{t("dup.none")}</>;
+type What = "rows" | "cells";
+
+function ReportView({ r, min, what }: { r: DuplicateRowsReport; min: number; what: What }) {
+  const k = what === "cells" ? "dupCells" : "dup";
+  if (r.rowsWithDupes === 0) return <>{t(`${k}.none`)}</>;
   const rows: Array<[string, number]> = [
-    [t("dup.r.totalRows"), r.totalRows],
-    [min > 0 ? t("dup.r.rowsWithMinDupes", { min }) : t("dup.r.rowsWithDupes"), r.rowsWithDupes],
-    [t("dup.r.totalDupeRows"), r.totalDupeRows],
-    [t("dup.r.uniqueRows"), r.uniqueRows],
+    [t(`${k}.r.totalRows`), r.totalRows],
+    [min > 0 ? t(`${k}.r.rowsWithMinDupes`, { min }) : t(`${k}.r.rowsWithDupes`), r.rowsWithDupes],
+    [t(`${k}.r.totalDupeRows`), r.totalDupeRows],
+    [t(`${k}.r.uniqueRows`), r.uniqueRows],
     [t("dup.r.maxDupes"), r.maxDupes],
   ];
   return (
     <div>
       <strong>{t("dup.reportTitle")}</strong>
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          {k}: <strong>{v}</strong>
+      {rows.map(([label, v]) => (
+        <div key={label}>
+          {label}: <strong>{v}</strong>
         </div>
       ))}
     </div>
   );
 }
 
-export function DuplicatesTool() {
+export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
+  const cells = what === "cells";
+  const k = cells ? "dupCells" : "dup";
   const s = useStyles();
   const range = useTargetRange();
   const runner = useRunner();
-  const [o, setO] = useState<DupFormState>(() => loadOptions("duplicates", DEFAULTS));
-  useEffect(() => saveOptions("duplicates", o), [o]);
+  const [o, setO] = useState<DupFormState>(() => loadOptions(id, DEFAULTS));
+  useEffect(() => saveOptions(id, o), [o]);
   const set = (patch: Partial<DupFormState>) => setO((prev) => ({ ...prev, ...patch }));
 
-  const [columns, setColumns] = useState<string[]>([]);
-  const [checked, setChecked] = useState<number[]>([]);
-  const [filter, setFilter] = useState("");
-
-  // Elenco colonne: si ricarica quando cambia l'intervallo o l'opzione intestazioni
-  useEffect(() => {
-    if (!range.target) {
-      setColumns([]);
-      return;
-    }
-    let alive = true;
-    listColumns(range.target, o.hasHeader)
-      .then((names) => {
-        if (!alive) return;
-        setColumns(names);
-        setChecked(names.map((_, i) => i));
-      })
-      .catch(() => alive && setColumns([]));
-    return () => {
-      alive = false;
-    };
-  }, [range.target, o.hasHeader]);
+  const cols = useColumnList(cells ? null : range.target, o.hasHeader);
 
   // "Non fare nulla" mostra sempre il rapporto e mantiene la prima riga, come in VBA
   const isNothing = o.action === "nothing";
   const report = isNothing || o.report;
-  const visible = columns.map((name, i) => ({ name, i })).filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()));
-  const valid = !!range.target && checked.length > 0;
+  const valid = !!range.target && (cells || cols.checked.length > 0);
 
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
-      if (!checked.length) return { kind: "error", text: t("dup.noColumns") };
+      if (!valid) return { kind: "error", text: t("dup.noColumns") };
       const min = o.useMinDupes ? Math.max(1, o.minDupes) : 0;
-      const r = await runDuplicates(range.target, {
-        ...o,
-        keepFirst: isNothing || o.keepFirst,
-        columns: [...checked].sort((a, b) => a - b),
-        minDupes: min,
-      });
-      if (!report) return { kind: "success", text: `${t("common.done")} ${t("common.undoHint")}` };
-      return { kind: r.rowsWithDupes ? "success" : "info", text: <ReportView r={r} min={min} /> };
+      const common = { ...o, keepFirst: isNothing || o.keepFirst, minDupes: min };
+      const r =
+        cells && o.action !== "delete"
+          ? await runDuplicateCells(range.target, { ...common, action: o.action })
+          : await runDuplicates(range.target, { ...common, columns: cols.checked });
+      const sheetNote = cells && o.reportSheet && r.rowsWithDupes > 0 && <div>{t("dupCells.sheetDone", { name: REPORT_SHEET })}</div>;
+      if (!report) return { kind: "success", text: <>{`${t("common.done")} ${t("common.undoHint")}`}{sheetNote}</> };
+      return { kind: r.rowsWithDupes ? "success" : "info", text: <><ReportView r={r} min={min} what={what} />{sheetNote}</> };
     });
 
   return (
     <div className={s.form}>
-      <Description text={t("dup.description")} />
+      <Description text={t(`${k}.description`)} />
       <RangeField label={t("dup.range")} state={range} />
-      <Checkbox label={t("dup.hasHeader")} checked={o.hasHeader} onChange={(_, d) => set({ hasHeader: !!d.checked })} />
+      {cells ? (
+        <Checkbox label={t("common.ignoreEmpty")} checked={o.ignoreEmpty} onChange={(_, d) => set({ ignoreEmpty: !!d.checked })} />
+      ) : (
+        <Checkbox label={t("dup.hasHeader")} checked={o.hasHeader} onChange={(_, d) => set({ hasHeader: !!d.checked })} />
+      )}
+
+      {!cells && <ColumnList label={t("dup.columns")} state={cols} />}
 
       <div className={s.section}>
-        <Text weight="semibold">{t("dup.columns")}</Text>
-        {columns.length > 8 && <Input placeholder={t("dup.filter")} value={filter} onChange={(_, d) => setFilter(d.value)} />}
-        <Checkbox
-          label={t("dup.allNone")}
-          checked={checked.length === columns.length && columns.length > 0 ? true : checked.length ? "mixed" : false}
-          onChange={(_, d) => setChecked(d.checked ? columns.map((_, i) => i) : [])}
-        />
-        <div className={s.list}>
-          {visible.map(({ name, i }) => (
-            <Checkbox
-              key={i}
-              label={name}
-              checked={checked.includes(i)}
-              onChange={(_, d) => setChecked((prev) => (d.checked ? [...prev, i] : prev.filter((x) => x !== i)))}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className={s.section}>
-        <Field label={t("dup.action")}>
+        <Field label={t(`${k}.action`)}>
           <RadioGroup value={o.action} onChange={(_, d) => set({ action: d.value as DuplicateAction })}>
             <Radio value="highlight" label={t("dup.action.highlight")} />
             <Radio value="clear" label={t("dup.action.clear")} />
-            <Radio value="delete" label={t("dup.action.delete")} />
+            {!cells && <Radio value="delete" label={t("dup.action.delete")} />}
             <Radio value="nothing" label={t("dup.action.nothing")} />
           </RadioGroup>
         </Field>
         <Checkbox
-          label={o.action === "highlight" ? t("dup.includeFirst") : t("dup.keepFirst")}
+          label={o.action === "highlight" ? t(`${k}.includeFirst`) : t(`${k}.keepFirst`)}
           disabled={isNothing}
           checked={isNothing || o.keepFirst}
           onChange={(_, d) => set({ keepFirst: !!d.checked })}
@@ -163,6 +139,7 @@ export function DuplicatesTool() {
           />
         </div>
         <Checkbox label={t("dup.report")} disabled={isNothing} checked={report} onChange={(_, d) => set({ report: !!d.checked })} />
+        {cells && <Checkbox label={t("dupCells.reportSheet", { name: REPORT_SHEET })} checked={o.reportSheet} onChange={(_, d) => set({ reportSheet: !!d.checked })} />}
       </div>
 
       <RunBar busy={runner.busy} disabled={!valid} onRun={onRun} outcome={runner.outcome} />

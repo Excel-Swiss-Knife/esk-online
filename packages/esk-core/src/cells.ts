@@ -118,6 +118,21 @@ export function asText(s: string): CellValue {
   return s === "" ? "" : `'${s}`;
 }
 
+/**
+ * Valore di una cella da riscrivere identico in un'altra. L'apostrofo si aggiunge solo ai testi che
+ * Excel trasformerebbe in numero, data, valore logico o formula ("007", "1/2", "mar 24", "VERO").
+ */
+export function literal(v: CellValue): CellValue {
+  if (typeof v !== "string" || v === "") return v;
+  const converts = /^[^\p{L}]/u.test(v) || /^\p{L}{3,10}[\s.\-/]*[\d\s\-/.,:]+$/u.test(v) || /^(true|false|vero|falso)$/i.test(v.trim());
+  return converts ? `'${v}` : v;
+}
+
+/** La cella appare vuota: niente, solo spazi (anche unificatori) o caratteri non stampabili (IsReallyEmpty di VBA). */
+export function looksEmpty(v: CellValue): boolean {
+  return typeof v === "string" && /^[\x00-\x20\xa0]*$/.test(v);
+}
+
 export interface CellChange extends CellWrite {
   before: string;
   after: string;

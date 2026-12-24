@@ -14,3 +14,6 @@ export * from "./splitSheet";
 export * from "./xlsx";
 export * from "./moveFormula";
 export * from "./conditionalFormats";
+export * from "./lines";
+export * from "./fill";
+export * from "./uniqueList";

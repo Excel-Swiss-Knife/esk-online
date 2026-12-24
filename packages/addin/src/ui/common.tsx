@@ -13,7 +13,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { ToolError } from "../excel/errors";
-import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type TargetRange } from "../excel/range";
+import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type SelectionOptions, type TargetRange } from "../excel/range";
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
 
@@ -47,7 +47,7 @@ export const useStyles = makeStyles({
  * Con pinned legge la selezione solo all'apertura e con "Usa selezione", e mostra anche il foglio:
  * serve quando poi l'utente deve selezionare altro, ad esempio la destinazione.
  */
-export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?: boolean; pinned?: boolean } = {}) {
+export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {}) {
   const show = (r: TargetRange) => (opts.pinned ? fullAddress(r) : r.address);
   const [target, setTarget] = useState<TargetRange | null>(null);
   const [text, setText] = useState("");
@@ -77,7 +77,7 @@ export function useTargetRange(opts: { expandSingleCell?: boolean; singleColumn?
   const commitText = useCallback(async () => {
     if (!text.trim()) return;
     try {
-      const r = await rangeFromAddress(text);
+      const r = await rangeFromAddress(text, opts.clip);
       setTarget(r);
       if (r) setText(show(r));
     } catch {

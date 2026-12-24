@@ -16,7 +16,15 @@ export type ToolId =
   | "joinColumns"
   | "joinRows"
   | "duplicates"
+  | "deleteLines"
+  | "deletePartial"
+  | "insertRows"
+  | "insertColumns"
   | "copyVisible"
+  | "fill"
+  | "emptyCells"
+  | "duplicateCells"
+  | "uniqueList"
   | "splitSheet"
   | "sheetIndex";
 
