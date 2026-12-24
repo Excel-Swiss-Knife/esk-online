@@ -72,6 +72,8 @@ Il caricamento resta nella memoria del browser: se si svuota la cache o si cambi
 
 Strumenti e correzioni arrivano da soli: il riquadro è una pagina web e si aggiorna a ogni rilascio.
 Il manifest installato va aggiornato solo quando cambiano menu, icone, testi della barra o indirizzi. In quel caso il riquadro mostra un avviso con il collegamento.
+Su Windows, dopo aver aggiornato il file, si ripete **CARTELLA CONDIVISA → Aggiungi**: Excel tiene una copia dei menu e il riavvio non basta
+([documentazione Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)).
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
 ### 4. Cosa provare

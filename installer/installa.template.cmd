@@ -83,13 +83,13 @@ echo    [3/3]  Lo collego a Excel...
 call :pulisci
 echo.
 echo    ------------------------------------------------------------------------
-echo     {{VERDE}}FATTO!{{NERO}}  Manca un solo passaggio, da fare una volta:
+echo     {{VERDE}}FATTO!{{NERO}}  Manca un solo passaggio, anche dopo un aggiornamento:
 echo.
 echo      1.  Chiudi tutte le finestre di Excel e riaprilo
 echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
 echo      3.  Scegli CARTELLA CONDIVISA, poi {{NAME}} e Aggiungi
 echo.
-echo     La scheda {{NAME}} restera' sempre sulla barra di Excel.
+echo     Poi la scheda {{NAME}} resta sulla barra a ogni riavvio.
 echo    ------------------------------------------------------------------------
 set "ESITO=0"
 goto fine

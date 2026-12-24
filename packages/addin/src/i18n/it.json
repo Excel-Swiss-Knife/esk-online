@@ -18,7 +18,7 @@
   "install.web.upload": "Apri Home → Componenti aggiuntivi → Altre impostazioni → Carica componente aggiuntivo personale e scegli il file scaricato.",
   "install.web.done": "Va ripetuto se cambi browser o ne svuoti la cache.",
   "install.update": "Per aggiornare i menu",
-  "install.update.how": "Su Windows apri di nuovo l'installatore e scegli Aggiorna. Se hai fatto a mano, sostituisci il file nella cartella, riavvia Excel e ripeti l'ultimo passaggio. Sul web carica di nuovo il file. Gli strumenti si aggiornano da soli.",
+  "install.update.how": "Su Windows apri di nuovo l'installatore e scegli Aggiorna (se hai fatto a mano, sostituisci il file nella cartella). Poi riavvia Excel e ripeti il passaggio CARTELLA CONDIVISA → Aggiungi: senza, Excel continua a mostrare i menu vecchi. Sul web carica di nuovo il file. Gli strumenti si aggiornano da soli.",
   "install.copy": "Copia",
   "install.copied": "Copiato",
   "app.tools": "Tutti gli strumenti",
