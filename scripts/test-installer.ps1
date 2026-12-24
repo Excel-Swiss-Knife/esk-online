@@ -52,9 +52,10 @@ try {
 } catch { Add-Content `$log "ERRORE `$_" }
 "@ | Set-Content "$work\prova.ps1" -Encoding utf8BOM
 
-$password = "Esk!" + [guid]::NewGuid().ToString("N").Substring(0, 12)
-net user esk-prova $password /add | Out-Null
-$credential = [pscredential]::new("esk-prova", (ConvertTo-SecureString $password -AsPlainText -Force))
+$password = ConvertTo-SecureString ("Esk!" + [guid]::NewGuid().ToString("N")) -AsPlainText -Force
+New-LocalUser "esk-prova" -Password $password | Out-Null
+Add-LocalGroupMember -Group "Users" -Member "esk-prova"
+$credential = [pscredential]::new("$env:COMPUTERNAME\esk-prova", $password)
 Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File $work\prova.ps1" -Credential $credential -LoadUserProfile -WorkingDirectory $work -Wait
 
 $result = Get-Content "$work\esito.txt"

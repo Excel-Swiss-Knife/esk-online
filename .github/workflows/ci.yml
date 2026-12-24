@@ -39,8 +39,10 @@ jobs:
       - run: ./scripts/build-installers.ps1 installer/build installatori
       - run: ./scripts/test-installer.ps1 installatori/ESK-Online-DEV-Setup.exe
       - run: ./scripts/screenshot-installer.ps1 installatori/ESK-Online-DEV-Setup.exe schermate
+        if: always()
         continue-on-error: true
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: installatori
           path: |
