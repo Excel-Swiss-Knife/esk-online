@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd9</Id>
-  <Version>1.0.3.4</Version>
+  <Version>1.0.4.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online (locale)"/>
@@ -22,7 +22,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/index.html?m=6e6a2a25"/>
+    <SourceLocation DefaultValue="https://localhost:3000/index.html?m=decc6ddd"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -313,11 +313,11 @@
                         <FunctionName>openDuplicates</FunctionName>
                       </Action>
                     </Item>
-                    <Item id="ESK.CopyVisible">
-                      <Label resid="CopyVisible.Label"/>
+                    <Item id="ESK.DeleteLines">
+                      <Label resid="DeleteLines.Label"/>
                       <Supertip>
-                        <Title resid="CopyVisible.Label"/>
-                        <Description resid="CopyVisible.Tooltip"/>
+                        <Title resid="DeleteLines.Label"/>
+                        <Description resid="DeleteLines.Tooltip"/>
                       </Supertip>
                       <Icon>
                         <bt:Image size="16" resid="Menu.Rows.16"/>
@@ -325,10 +325,143 @@
                         <bt:Image size="80" resid="Menu.Rows.80"/>
                       </Icon>
                       <Action xsi:type="ExecuteFunction">
-                        <FunctionName>openCopyVisible</FunctionName>
+                        <FunctionName>openDeleteLines</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.DeletePartial">
+                      <Label resid="DeletePartial.Label"/>
+                      <Supertip>
+                        <Title resid="DeletePartial.Label"/>
+                        <Description resid="DeletePartial.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openDeletePartial</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.InsertRows">
+                      <Label resid="InsertRows.Label"/>
+                      <Supertip>
+                        <Title resid="InsertRows.Label"/>
+                        <Description resid="InsertRows.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openInsertRows</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.InsertColumns">
+                      <Label resid="InsertColumns.Label"/>
+                      <Supertip>
+                        <Title resid="InsertColumns.Label"/>
+                        <Description resid="InsertColumns.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Rows.16"/>
+                        <bt:Image size="32" resid="Menu.Rows.32"/>
+                        <bt:Image size="80" resid="Menu.Rows.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openInsertColumns</FunctionName>
                       </Action>
                     </Item>
                   </Items>
+                </Control>
+                <Control xsi:type="Menu" id="ESK.Menu.Cells">
+                  <Label resid="Menu.Cells.Label"/>
+                  <Supertip>
+                    <Title resid="Menu.Cells.Label"/>
+                    <Description resid="Menu.Cells.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Menu.Cells.16"/>
+                    <bt:Image size="32" resid="Menu.Cells.32"/>
+                    <bt:Image size="80" resid="Menu.Cells.80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="ESK.CopyVisible">
+                      <Label resid="CopyVisible.Label"/>
+                      <Supertip>
+                        <Title resid="CopyVisible.Label"/>
+                        <Description resid="CopyVisible.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Cells.16"/>
+                        <bt:Image size="32" resid="Menu.Cells.32"/>
+                        <bt:Image size="80" resid="Menu.Cells.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openCopyVisible</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.Fill">
+                      <Label resid="Fill.Label"/>
+                      <Supertip>
+                        <Title resid="Fill.Label"/>
+                        <Description resid="Fill.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Cells.16"/>
+                        <bt:Image size="32" resid="Menu.Cells.32"/>
+                        <bt:Image size="80" resid="Menu.Cells.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openFill</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.EmptyCells">
+                      <Label resid="EmptyCells.Label"/>
+                      <Supertip>
+                        <Title resid="EmptyCells.Label"/>
+                        <Description resid="EmptyCells.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Cells.16"/>
+                        <bt:Image size="32" resid="Menu.Cells.32"/>
+                        <bt:Image size="80" resid="Menu.Cells.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openEmptyCells</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.DuplicateCells">
+                      <Label resid="DuplicateCells.Label"/>
+                      <Supertip>
+                        <Title resid="DuplicateCells.Label"/>
+                        <Description resid="DuplicateCells.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Duplicates.16"/>
+                        <bt:Image size="32" resid="Duplicates.32"/>
+                        <bt:Image size="80" resid="Duplicates.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openDuplicateCells</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="ESK.UniqueList">
+                      <Label resid="UniqueList.Label"/>
+                      <Supertip>
+                        <Title resid="UniqueList.Label"/>
+                        <Description resid="UniqueList.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Menu.Cells.16"/>
+                        <bt:Image size="32" resid="Menu.Cells.32"/>
+                        <bt:Image size="80" resid="Menu.Cells.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openUniqueList</FunctionName>
+                      </Action>
+                    </Item></Items>
                 </Control>
                 <Control xsi:type="Menu" id="ESK.Menu.Sheets">
                   <Label resid="Menu.Sheets.Label"/>
@@ -404,12 +537,15 @@
         <bt:Image id="Menu.Rows.16" DefaultValue="https://localhost:3000/assets/menu-rows-16.png"/>
         <bt:Image id="Menu.Rows.32" DefaultValue="https://localhost:3000/assets/menu-rows-32.png"/>
         <bt:Image id="Menu.Rows.80" DefaultValue="https://localhost:3000/assets/menu-rows-80.png"/>
+        <bt:Image id="Menu.Cells.16" DefaultValue="https://localhost:3000/assets/menu-cells-16.png"/>
+        <bt:Image id="Menu.Cells.32" DefaultValue="https://localhost:3000/assets/menu-cells-32.png"/>
+        <bt:Image id="Menu.Cells.80" DefaultValue="https://localhost:3000/assets/menu-cells-80.png"/>
         <bt:Image id="Menu.Sheets.16" DefaultValue="https://localhost:3000/assets/menu-sheets-16.png"/>
         <bt:Image id="Menu.Sheets.32" DefaultValue="https://localhost:3000/assets/menu-sheets-32.png"/>
         <bt:Image id="Menu.Sheets.80" DefaultValue="https://localhost:3000/assets/menu-sheets-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?m=6e6a2a25"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html?m=decc6ddd"/>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
       </bt:Urls>
       <bt:ShortStrings>
@@ -429,11 +565,20 @@
         <bt:String id="ToNumbers.Label" DefaultValue="Numeri testuali ↔ numeri"/>
         <bt:String id="Zeros.Label" DefaultValue="Aggiungi zeri all'inizio"/>
         <bt:String id="Round.Label" DefaultValue="Arrotonda a N decimali"/>
-        <bt:String id="Menu.Rows.Label" DefaultValue="Righe, colonne e celle"/>
+        <bt:String id="Menu.Rows.Label" DefaultValue="Righe e colonne"/>
         <bt:String id="JoinColumns.Label" DefaultValue="Concatena colonne"/>
         <bt:String id="JoinRows.Label" DefaultValue="Concatena righe"/>
         <bt:String id="Duplicates.Label" DefaultValue="Righe duplicate"/>
+        <bt:String id="DeleteLines.Label" DefaultValue="Elimina righe/colonne vuote o nascoste"/>
+        <bt:String id="DeletePartial.Label" DefaultValue="Elimina righe parzialmente vuote"/>
+        <bt:String id="InsertRows.Label" DefaultValue="Inserisci righe"/>
+        <bt:String id="InsertColumns.Label" DefaultValue="Inserisci colonne"/>
+        <bt:String id="Menu.Cells.Label" DefaultValue="Celle"/>
         <bt:String id="CopyVisible.Label" DefaultValue="Copia/incolla celle visibili"/>
+        <bt:String id="Fill.Label" DefaultValue="Riempi celle vuote"/>
+        <bt:String id="EmptyCells.Label" DefaultValue="Svuota celle apparentemente vuote"/>
+        <bt:String id="DuplicateCells.Label" DefaultValue="Celle duplicate"/>
+        <bt:String id="UniqueList.Label" DefaultValue="Elenco univoco"/>
         <bt:String id="Menu.Sheets.Label" DefaultValue="Fogli"/>
         <bt:String id="SplitSheet.Label" DefaultValue="Dividi foglio in più fogli/file"/>
         <bt:String id="SheetIndex.Label" DefaultValue="Indice dei fogli di lavoro"/>
@@ -454,11 +599,20 @@
         <bt:String id="ToNumbers.Tooltip" DefaultValue="Converte numeri testuali in veri numeri o viceversa."/>
         <bt:String id="Zeros.Tooltip" DefaultValue="Aggiunge zeri fino a raggiungere il numero di cifre impostato."/>
         <bt:String id="Round.Tooltip" DefaultValue="Arrotonda i valori, non solo il formato."/>
-        <bt:String id="Menu.Rows.Tooltip" DefaultValue="Unione di righe e colonne, duplicati e celle visibili."/>
+        <bt:String id="Menu.Rows.Tooltip" DefaultValue="Unione, eliminazione e inserimento di righe e colonne, righe duplicate."/>
         <bt:String id="JoinColumns.Tooltip" DefaultValue="Unisce il testo di più colonne, con separatore."/>
         <bt:String id="JoinRows.Tooltip" DefaultValue="Unisce il testo di più righe, con separatore."/>
         <bt:String id="Duplicates.Tooltip" DefaultValue="Conta, colora, svuota o elimina le righe duplicate."/>
+        <bt:String id="DeleteLines.Tooltip" DefaultValue="Elimina righe e colonne vuote, nascoste, oppure le prime N."/>
+        <bt:String id="DeletePartial.Tooltip" DefaultValue="Elimina le righe in cui le colonne scelte sono vuote."/>
+        <bt:String id="InsertRows.Tooltip" DefaultValue="Inserisce righe a intervalli o a ogni cambio di valore, con subtotali."/>
+        <bt:String id="InsertColumns.Tooltip" DefaultValue="Inserisce colonne a intervalli o a ogni cambio di valore, con subtotali."/>
+        <bt:String id="Menu.Cells.Tooltip" DefaultValue="Celle vuote, duplicate e visibili, elenchi di valori."/>
         <bt:String id="CopyVisible.Tooltip" DefaultValue="Copia le sole celle visibili e le incolla saltando quelle nascoste."/>
+        <bt:String id="Fill.Tooltip" DefaultValue="Ripete i valori nelle celle vuote verso il basso o verso destra, o toglie le ripetizioni."/>
+        <bt:String id="EmptyCells.Tooltip" DefaultValue="Svuota le celle che sembrano vuote ma non lo sono."/>
+        <bt:String id="DuplicateCells.Tooltip" DefaultValue="Conta, colora o svuota le celle duplicate."/>
+        <bt:String id="UniqueList.Tooltip" DefaultValue="Crea l'elenco dei valori distinti di un intervallo."/>
         <bt:String id="Menu.Sheets.Tooltip" DefaultValue="Divisione e indice dei fogli di lavoro."/>
         <bt:String id="SplitSheet.Tooltip" DefaultValue="Crea un foglio o un file per ogni valore, oppure ogni N righe."/>
         <bt:String id="SheetIndex.Tooltip" DefaultValue="Elenca i fogli della cartella con collegamenti e informazioni."/>

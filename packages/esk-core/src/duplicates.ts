@@ -59,12 +59,18 @@ export function rowKey(row: CellValue[], columns: number[]): string {
 export function findDuplicateRows(values: Matrix, opts: DuplicateRowsOptions): DuplicateRowsResult {
   const start = opts.hasHeader ? 1 : 0;
   const min = opts.minDupes && opts.minDupes > 0 ? opts.minDupes : 0;
+  const keys: Array<[number, string]> = [];
+  for (let r = start; r < values.length; r++) keys.push([r, rowKey(values[r], opts.columns)]);
+  return groupDuplicates(keys, Math.max(0, values.length - start), min);
+}
+
+/** Raggruppa gli elementi [indice, chiave] con la stessa chiave. Con min > 0 si agisce solo sui gruppi con almeno min duplicati. */
+function groupDuplicates(keys: Array<[index: number, key: string]>, totalRows: number, min: number): DuplicateRowsResult {
   const byKey = new Map<string, number[]>();
-  for (let r = start; r < values.length; r++) {
-    const k = rowKey(values[r], opts.columns);
+  for (const [i, k] of keys) {
     const list = byKey.get(k);
-    if (list) list.push(r);
-    else byKey.set(k, [r]);
+    if (list) list.push(i);
+    else byKey.set(k, [i]);
   }
   const groups: DuplicateGroup[] = [];
   for (const rows of byKey.values()) {
@@ -74,7 +80,6 @@ export function findDuplicateRows(values: Matrix, opts: DuplicateRowsOptions): D
   }
   groups.sort((a, b) => a.first - b.first);
 
-  const totalRows = Math.max(0, values.length - start);
   const totalDupeRows = groups.reduce((n, g) => n + g.dupes.length, 0);
   const qualified = groups.filter((g) => g.qualified);
   return {
@@ -87,6 +92,28 @@ export function findDuplicateRows(values: Matrix, opts: DuplicateRowsOptions): D
       maxDupes: qualified.reduce((m, g) => Math.max(m, g.dupes.length), 0),
     },
   };
+}
+
+export interface DuplicateCellsOptions {
+  ignoreEmpty: boolean;
+  minDupes?: number;
+}
+
+/**
+ * Celle duplicate — porting di frmManageDuplicateCells (ESK 26.1.0). Nei gruppi ogni cella è indicata
+ * dalla sua posizione riga per riga: riga × numero di colonne + colonna.
+ * Come in VBA si distinguono maiuscole e minuscole, e anche il numero 1 dal testo "1".
+ */
+export function findDuplicateCells(values: Matrix, opts: DuplicateCellsOptions, errors?: Matrix<boolean>): DuplicateRowsResult {
+  const cols = values[0]?.length ?? 0;
+  const keys: Array<[number, string]> = [];
+  values.forEach((row, r) =>
+    row.forEach((v, c) => {
+      if (errors?.[r]?.[c] || (opts.ignoreEmpty && v === "")) return;
+      keys.push([r * cols + c, `${typeof v}:${v}`]);
+    }),
+  );
+  return groupDuplicates(keys, values.length * cols, opts.minDupes ?? 0);
 }
 
 /** Righe su cui agire (cancellare o eliminare), in ordine crescente. */
