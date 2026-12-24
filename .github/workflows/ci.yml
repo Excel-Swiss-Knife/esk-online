@@ -24,8 +24,8 @@ jobs:
         run: npm run validate
       - uses: actions/upload-artifact@v4
         with:
-          name: installatore
-          path: dist/installa-esk-online.cmd
+          name: sorgente-installatore
+          path: installer/build
 
   installatore:
     needs: test
@@ -34,6 +34,15 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
-          name: installatore
-          path: dist
-      - run: ./scripts/test-installer.ps1 dist/installa-esk-online.cmd
+          name: sorgente-installatore
+          path: installer/build
+      - run: ./scripts/build-installers.ps1 installer/build installatori
+      - run: ./scripts/test-installer.ps1 installatori/ESK-Online-DEV-Setup.exe
+      - run: ./scripts/screenshot-installer.ps1 installatori/ESK-Online-DEV-Setup.exe schermate
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installatori
+          path: |
+            installatori
+            schermate

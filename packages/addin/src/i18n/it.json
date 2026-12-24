@@ -3,7 +3,7 @@
   "app.outsideOffice": "Questa pagina funziona dentro Excel come componente aggiuntivo. Scegli come installarlo.",
   "app.tools": "Tutti gli strumenti",
   "app.downloadInstaller": "Installa in Excel per Windows",
-  "app.installerHint": "Apri il file scaricato, poi chiudi e riapri Excel. Non servono privilegi di amministratore. Per aggiornare i menu o disinstallare, apri di nuovo lo stesso file.",
+  "app.installerHint": "Chiudi Excel e apri il file scaricato: non servono privilegi di amministratore. Per aggiornare i menu, scarica e installa la nuova versione. Per toglierlo, usa le App installate di Windows.",
   "app.menusOutdated": "Ci sono novità nei menu di ESK Online sulla barra multifunzione. Gli strumenti qui sotto sono già aggiornati.",
   "app.menusUpdate": "Aggiorna i menu",
   "app.version": "Versione {version}",

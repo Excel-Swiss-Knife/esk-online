@@ -15,8 +15,8 @@ export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8
 const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
 
 export const CHANNELS = {
-  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", installer: "installa-esk-online.cmd" },
-  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", installer: "installa-esk-online-dev.cmd" },
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", installer: "ESK-Online-Setup.exe", catalogId: "B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", installer: "ESK-Online-DEV-Setup.exe", catalogId: "B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72" },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
 
@@ -48,12 +48,16 @@ export function renderManifest(name) {
   return render(name, `1.${version}`, manifestRevision(name));
 }
 
-export function renderInstaller(name) {
+/** Valori per installer/installer.iss. */
+export function renderInstallerConfig(name) {
   const c = CHANNELS[name];
-  return readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
-    .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
-    .replaceAll("{{ID}}", c.id)
-    .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
-    .replaceAll("{{FOLDER}}", name)
-    .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
+  const defines = {
+    Name: `ESK Online${c.suffix}`,
+    Version: version,
+    Channel: name,
+    ManifestId: c.id,
+    CatalogId: c.catalogId,
+    OutputName: c.installer.replace(/\.exe$/, ""),
+  };
+  return Object.entries(defines).map(([k, v]) => `#define ${k} "${v}"\r\n`).join("");
 }
