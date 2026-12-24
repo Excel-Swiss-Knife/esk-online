@@ -41,16 +41,6 @@ jobs:
       - run: ./scripts/screenshot-installer.ps1 installatori/ESK-Online-DEV-Setup.exe schermate
         if: always()
         continue-on-error: true
-      - name: Temporaneo, schermate nel log
-        if: always()
-        continue-on-error: true
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          Get-ChildItem schermate/*.png | ForEach-Object {
-            $img = [Drawing.Image]::FromFile($_.FullName); $jpg = "$($_.BaseName).jpg"
-            $img.Save("$pwd/$jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
-            "IMG $jpg"; [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd/$jpg"), "InsertLineBreaks") -split "`r`n" | ForEach-Object { "B64 $_" }
-          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
