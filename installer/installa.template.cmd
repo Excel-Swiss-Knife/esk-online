@@ -31,7 +31,7 @@ if /i "%~1"=="/disinstalla" set "INTERATTIVO=" & goto disinstalla
 
 title {{NAME}} per Excel
 mode con: cols=80 lines=32
-color F2
+color F0
 call :logo
 "%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1
 if errorlevel 1 goto benvenuto
@@ -42,7 +42,7 @@ echo       [A]  Aggiorna
 echo       [R]  Rimuovi
 echo       [E]  Esci
 echo.
-"%SYS%\choice.exe" /c ARE /n /m "   Premi A, R oppure E: "
+"%SYS%\choice.exe" /c ARE /n /m "> Premi A, R oppure E: "
 if errorlevel 3 exit /b 0
 if errorlevel 2 goto disinstalla
 goto installa
@@ -54,7 +54,9 @@ echo     * Non installo programmi, solo un file di configurazione
 echo     * Vale solo per il tuo utente, senza privilegi di amministratore
 echo     * Per rimuoverlo basta riaprire questo file
 echo.
-"%SYS%\choice.exe" /c SN /n /m "   Procedo?  [S] Si'   [N] No : "
+echo    Procedo?   [S] Si'   [N] No
+echo.
+"%SYS%\choice.exe" /c SN /n /m "> Premi S oppure N: "
 if errorlevel 2 exit /b 0
 
 :installa
@@ -81,7 +83,7 @@ echo    [3/3]  Lo collego a Excel...
 call :pulisci
 echo.
 echo    ------------------------------------------------------------------------
-echo     FATTO!  Manca un solo passaggio, da fare una volta:
+echo     {{VERDE}}FATTO!{{NERO}}  Manca un solo passaggio, da fare una volta:
 echo.
 echo      1.  Chiudi tutte le finestre di Excel e riaprilo
 echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
@@ -115,14 +117,14 @@ exit /b 0
 
 :logo
 cls
-echo.
+echo {{VERDE}}
 echo       _____ ____  _  __   ___        _ _
 echo      ^| ____/ ___^|^| ^|/ /  / _ \ _ __ ^| (_)_ __   ___
 echo      ^|  _^| \___ \^| ' /  ^| ^| ^| ^| '_ \^| ^| ^| '_ \ / _ \
 echo      ^| ^|___ ___) ^| . \  ^| ^|_^| ^| ^| ^| ^| ^| ^| ^| ^| ^|  __/
 echo      ^|_____^|____/^|_^|\_\  \___/^|_^| ^|_^|_^|_^|_^| ^|_^|\___^|
 echo.
-echo      {{TAGLINE}}
+echo      {{TAGLINE}}{{NERO}}
 echo    ------------------------------------------------------------------------
 echo.
 exit /b 0

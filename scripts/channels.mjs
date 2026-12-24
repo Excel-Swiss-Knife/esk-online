@@ -59,6 +59,8 @@ export function renderInstaller(name) {
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
     .replaceAll("{{CHANNEL}}", name)
     .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")
+    .replaceAll("{{VERDE}}", "\x1b[32m") // colori ANSI della console
+    .replaceAll("{{NERO}}", "\x1b[30m")
     .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
   if (/[^\x00-\x7f]/.test(text)) throw new Error("installa.template.cmd deve contenere solo caratteri ASCII");
   return text;
