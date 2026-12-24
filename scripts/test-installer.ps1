@@ -17,7 +17,10 @@ Copy-Item $Setup "$work\setup.exe"
 function Assert([bool]`$ok, [string]`$what) { if (-not `$ok) { throw "Fallito: `$what" }; Add-Content `$log "ok - `$what" }
 try {
   # Le variabili arrivano dal processo che ha lanciato lo script: vanno riportate all'utente di prova
-  `$env:LOCALAPPDATA = [Environment]::GetFolderPath("LocalApplicationData")
+  `$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  `$env:USERPROFILE = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\`$sid").ProfileImagePath
+  `$env:LOCALAPPDATA = "`$env:USERPROFILE\AppData\Local"
+  `$env:APPDATA = "`$env:USERPROFILE\AppData\Roaming"
   `$env:TEMP = `$env:TMP = "`$env:LOCALAPPDATA\Temp"
   New-Item `$env:TEMP -ItemType Directory -Force | Out-Null
   `$key = "HKCU:\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs\$catalog"
