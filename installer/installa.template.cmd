@@ -9,8 +9,8 @@ rem      {{MANIFEST_URL}}
 rem   2. lo salva nella cartella %LOCALAPPDATA%\{{NAME}}
 rem   3. indica a Excel quella cartella come catalogo attendibile, nel registro:
 rem      HKCU\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs
-rem  Non installa programmi. Rilanciandolo si aggiorna o si rimuove.
-rem  Senza domande: /installa oppure /disinstalla
+rem  Non installa programmi. Rilanciandolo si ripara o si rimuove.
+rem  Senza domande: /installa, /ripara oppure /disinstalla
 rem ============================================================================
 setlocal EnableExtensions DisableDelayedExpansion
 set "NOME={{NAME}}"
@@ -20,6 +20,7 @@ set "CARTELLA=%LOCALAPPDATA%\{{NAME}}"
 set "WEF=HKCU\Software\Microsoft\Office\16.0\WEF"
 set "CATALOGO={{CATALOG_ID}}"
 set "CHIAVE=%WEF%\TrustedCatalogs\%CATALOGO%"
+set "MEMORIA=%LOCALAPPDATA%\Microsoft\Office\16.0\Wef"
 set "SYS=%SystemRoot%\System32"
 set "VECCHIA=%LOCALAPPDATA%\ExcelSwissKnife"
 set "INTERATTIVO=1"
@@ -27,6 +28,7 @@ rem  Excel accetta solo percorsi di rete: \\localhost\C$ e' il disco C visto da 
 set "RETE=\\localhost\%LOCALAPPDATA:~0,1%$%LOCALAPPDATA:~2%"
 
 if /i "%~1"=="/installa" set "INTERATTIVO=" & goto installa
+if /i "%~1"=="/ripara" set "INTERATTIVO=" & goto controlla
 if /i "%~1"=="/disinstalla" set "INTERATTIVO=" & goto disinstalla
 
 title {{NAME}} per Excel
@@ -38,14 +40,14 @@ if errorlevel 1 goto benvenuto
 
 echo    {{NAME}} e' gia' installato. Che cosa vuoi fare?
 echo.
-echo       [A]  Aggiorna
+echo       [P]  Ripara  (la scheda non compare o ha pulsanti vecchi)
 echo       [R]  Rimuovi
 echo       [E]  Esci
 echo.
-"%SYS%\choice.exe" /c ARE /n /m "> Premi A, R oppure E: "
+"%SYS%\choice.exe" /c PRE /n /m "> Premi P, R oppure E: "
 if errorlevel 3 exit /b 0
 if errorlevel 2 goto disinstalla
-goto installa
+goto ripara
 
 :benvenuto
 echo    Ciao! Aggiungo a Excel la scheda {{NAME}}.
@@ -89,10 +91,34 @@ echo      1.  Chiudi tutte le finestre di Excel e riaprilo
 echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
 echo      3.  Scegli CARTELLA CONDIVISA, poi {{NAME}} e Aggiungi
 echo.
-echo     La scheda {{NAME}} restera' sempre sulla barra di Excel.
+echo     La scheda resta sulla barra di Excel e si aggiorna da sola.
 echo    ------------------------------------------------------------------------
 set "ESITO=0"
 goto fine
+
+:ripara
+call :logo
+echo    Svuoto la memoria dei componenti aggiuntivi di Office e ricollego
+echo    {{NAME}}. I tuoi file non vengono toccati, ma:
+echo.
+echo     * gli altri componenti presi da una cartella condivisa vanno riaggiunti
+echo     * alcuni componenti possono chiederti di accedere di nuovo
+echo     * le ultime opzioni usate negli strumenti tornano quelle iniziali
+echo.
+echo    Salva il lavoro e chiudi Excel, Word, PowerPoint e Outlook.
+echo    Procedo?   [S] Si'   [N] No
+echo.
+"%SYS%\choice.exe" /c SN /n /m "> Premi S oppure N: "
+if errorlevel 2 exit /b 0
+
+:controlla
+for %%P in (EXCEL.EXE WINWORD.EXE POWERPNT.EXE OUTLOOK.EXE) do (
+  "%SYS%\tasklist.exe" /fi "imagename eq %%P" 2>nul | "%SYS%\find.exe" /i "%%P" >nul && goto err_aperti
+)
+rem  Metodo documentato da Microsoft: learn.microsoft.com/office/dev/add-ins/testing/clear-cache
+if exist "%MEMORIA%\" rd /s /q "%MEMORIA%" 2>nul
+if exist "%MEMORIA%\" goto err_memoria
+goto installa
 
 :disinstalla
 if defined INTERATTIVO call :logo
@@ -129,6 +155,17 @@ echo    ------------------------------------------------------------------------
 echo.
 exit /b 0
 
+:err_aperti
+echo.
+echo    C'e' ancora un programma di Office aperto. Chiudi tutte le finestre.
+if not defined INTERATTIVO goto errore
+echo    Poi premi un tasto per riprovare.
+pause >nul
+goto controlla
+:err_memoria
+echo.
+echo    Alcuni file sono ancora in uso. Riavvia il PC e riprova.
+goto errore
 :err_curl
 echo    Serve Windows 10 versione 1803 o successiva.
 goto errore

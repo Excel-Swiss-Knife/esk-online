@@ -1,10 +1,11 @@
 /**
  * Comandi del ribbon. Con il runtime condiviso, i pulsanti eseguono queste funzioni nella
  * stessa pagina del task pane: cambiano la schermata attiva e aprono il riquadro.
- * Il nome nel manifest è "open" + id dello strumento (openTrim, openJoinRows…) e openHome per l'elenco.
+ * Nel manifest: openHome per l'elenco completo e openCategory + categoria (openCategoryText…).
+ * "open" + id dello strumento (openTrim…) serve a chi ha ancora la barra con i menu, fino alla 0.4.0: non toglierli.
  */
 import { setView, type ViewId } from "./store";
-import { TOOLS } from "./ui/registry";
+import { CATEGORIES, TOOLS } from "./ui/registry";
 
 function openView(view: ViewId) {
   return async (event: Office.AddinCommands.Event) => {
@@ -17,7 +18,9 @@ function openView(view: ViewId) {
   };
 }
 
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
+
 export function registerCommands(): void {
-  const views: ViewId[] = ["home", ...TOOLS.map((x) => x.id)];
-  for (const v of views) Office.actions.associate(`open${v[0].toUpperCase()}${v.slice(1)}`, openView(v));
+  for (const v of ["home", ...TOOLS.map((x) => x.id)] as const) Office.actions.associate(`open${capitalize(v)}`, openView(v));
+  for (const c of CATEGORIES) Office.actions.associate(`openCategory${capitalize(c)}`, openView(`category-${c}`));
 }
