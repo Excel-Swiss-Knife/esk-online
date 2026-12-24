@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
-import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
-import { BUILD, menusOutdated } from "../build";
-import { getView, setView, subscribeView, type ViewId } from "../store";
+import { BUILD } from "../build";
+import { getLastList, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
 import { Home } from "./Home";
 import { InstallPage } from "./InstallPage";
-import { TOOLS } from "./registry";
+import { CATEGORIES, TOOLS } from "./registry";
 
 const useStyles = makeStyles({
   root: { padding: tokens.spacingHorizontalM, display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
   back: { alignSelf: "flex-start", marginLeft: "-8px" },
 });
+
+function BackButton({ to }: { to: ListId }) {
+  const category = CATEGORIES.find((c) => to === `category-${c}`);
+  return (
+    <Button className={useStyles().back} appearance="subtle" size="small" onClick={() => setView(to)}>
+      ← {t(category ? `app.cat.${category}` : "app.tools")}
+    </Button>
+  );
+}
 
 export function App({ inExcel }: { inExcel: boolean }) {
   const s = useStyles();
@@ -21,22 +30,15 @@ export function App({ inExcel }: { inExcel: boolean }) {
 
   const tool = TOOLS.find((x) => x.id === view);
   if (!tool) {
+    const category = CATEGORIES.find((c) => view === `category-${c}`);
     return (
       <div className={s.root}>
+        {category && <BackButton to="home" />}
         <Text size={500} weight="semibold">
-          {t("app.title")}
+          {category ? t(`app.cat.${category}`) : t("app.title")}
         </Text>
-        {menusOutdated(location.search) && (
-          <MessageBar intent="info" layout="multiline">
-            <MessageBarBody>
-              {t("app.menusOutdated")}{" "}
-              <Link href={BUILD.site} target="_blank">
-                {t("app.menusUpdate")}
-              </Link>
-            </MessageBarBody>
-          </MessageBar>
-        )}
-        <Home />
+        {/* key: passando da un elenco all'altro la ricerca riparte vuota */}
+        <Home key={view} category={category} />
         <Text size={200}>{t("app.version", { version: BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`) })}</Text>
       </div>
     );
@@ -44,9 +46,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
   const supported = !tool.minApi || Office.context.requirements.isSetSupported("ExcelApi", tool.minApi);
   return (
     <div className={s.root}>
-      <Button className={s.back} appearance="subtle" size="small" onClick={() => setView("home")}>
-        ← {t("app.tools")}
-      </Button>
+      <BackButton to={getLastList()} />
       <Text size={400} weight="semibold">
         {t(`tool.${tool.id}`)}
       </Text>

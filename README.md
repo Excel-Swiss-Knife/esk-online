@@ -42,7 +42,7 @@ Apri **https://excel-swiss-knife.github.io/esk-online/**.
 1. Scarica l'installatore (`installa-esk-online.cmd`), aprilo e segui le istruzioni.
 2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
 
-Per aggiornare i menu o rimuovere ESK Online si apre di nuovo lo stesso file. Il sorgente è `installer/installa.template.cmd`:
+Per riparare o rimuovere ESK Online si apre di nuovo lo stesso file. Il sorgente è `installer/installa.template.cmd`:
 scarica il manifest in `%LOCALAPPDATA%\ESK Online` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
 
 **Excel per Windows, a mano**
@@ -70,10 +70,10 @@ Il caricamento resta nella memoria del browser: se si svuota la cache o si cambi
 
 ### 3. Aggiornamenti
 
-Strumenti e correzioni arrivano da soli: il riquadro è una pagina web e si aggiorna a ogni rilascio.
-Il manifest installato va aggiornato solo quando cambiano menu, icone, testi della barra o indirizzi. In quel caso il riquadro mostra un avviso con il collegamento.
-Su Windows, dopo aver aggiornato il file, si ripete **CARTELLA CONDIVISA → Aggiungi**: Excel tiene una copia dei menu e il riavvio non basta
-([documentazione Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)).
+Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della barra aprono una categoria il cui elenco arriva dal sito.
+**La barra non va cambiata tra una versione e l'altra.** Excel per Windows ne conserva una copia: dopo una modifica al manifest nemmeno riavvio e
+"Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
+Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi.
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
 ### 4. Cosa provare
@@ -114,7 +114,7 @@ I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
 3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts`.
 4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json`, e aggiungila a `ui/registry.tsx` (elenco, ricerca e comando `open<Id>` nascono da lì).
-5. Aggiungi la voce di menu in `manifest/manifest.template.xml`. Chi ha già installato l'add-in vede subito lo strumento nel riquadro; per la voce sul ribbon deve ricaricare il manifest.
+5. Non toccare il manifest: lo strumento compare da solo nell'elenco e nella sua categoria.
 
 ## Licenza
 

@@ -1,6 +1,6 @@
 /** Elenco degli strumenti: da qui nascono la schermata iniziale, la ricerca e i comandi del ribbon. */
 import type { ReactNode } from "react";
-import type { ToolId } from "../store";
+import type { Category, ToolId } from "../store";
 import { CopyVisibleTool } from "./CopyVisibleTool";
 import { DuplicatesTool } from "./DuplicatesTool";
 import { DeleteLinesTool, DeletePartialTool } from "./DeleteTools";
@@ -16,7 +16,6 @@ import { AccentsTool, AddTextTool, CaseTool, ExtractTool, ReplaceCharsTool } fro
 import { TrimTool } from "./TrimTool";
 import { UniqueListTool } from "./UniqueListTool";
 
-export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 export const CATEGORIES: Category[] = ["text", "numbers", "rows", "cells", "sheets"];
 
 export interface ToolInfo {
