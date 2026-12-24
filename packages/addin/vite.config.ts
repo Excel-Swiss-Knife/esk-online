@@ -15,11 +15,11 @@ async function httpsOptions() {
 
 export default defineConfig(async ({ command }) => {
   const channel = command === "serve" ? "local" : currentChannel();
-  const { baseUrl: site, installer = "" } = CHANNELS[channel];
+  const { baseUrl: site } = CHANNELS[channel];
   return {
     base: "./",
     // Letto da src/build.ts
-    define: { __ESK_BUILD__: JSON.stringify({ channel, version, revision: manifestRevision(channel), site, installer }) },
+    define: { __ESK_BUILD__: JSON.stringify({ channel, version, revision: manifestRevision(channel), site }) },
     plugins: [react()],
     server: command === "serve" ? { port: 3000, strictPort: true, https: await httpsOptions() } : undefined,
     build: {

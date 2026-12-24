@@ -17,7 +17,6 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 | `packages/addin` | Task pane React + Fluent UI, comandi del ribbon e adattatore Office.js (`src/excel`). |
 | `packages/addin/src/i18n/it.json` | Tutti i testi dell'interfaccia. Per l'inglese basterà aggiungere `en.json`. |
 | `manifest/` | Modello del manifest e manifest generati (`manifest.xml` per gli utenti, `manifest.local.xml` per lo sviluppo su localhost). |
-| `installer/` | Installatore per Windows (Inno Setup). Si compila su GitHub; `build/` è generata da `npm run manifest`. |
 | `scripts/channels.mjs` | Versioni pubblica, DEV e locale: indirizzi, id e nomi. |
 | `docs/porting-notes.md` | Differenze rispetto a VBA e tempi di porting. |
 
@@ -38,15 +37,16 @@ GitHub Pages a ogni push su `main` o `dev`, all'indirizzo `https://excel-swiss-k
 
 Apri **https://excel-swiss-knife.github.io/esk-online/**.
 
-**Excel per Windows** (senza privilegi di amministratore)
-1. Chiudi Excel, premi **Installa in Excel per Windows** e apri `ESK-Online-Setup.exe`. Il file non è ancora firmato: Windows può chiedere conferma
-   ("Ulteriori informazioni" → "Esegui comunque").
-2. Una volta sola, in Excel: Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
-   La scheda **ESK Online** resta sulla barra multifunzione anche ai riavvii.
+**Excel per Windows** (senza privilegi di amministratore, una volta sola)
+1. Scarica il file di configurazione (il manifest) e mettilo in `C:\Users\Public\Documents\ESK Online`.
+2. In Excel: File → Opzioni → Centro protezione → Impostazioni Centro protezione → Cataloghi di componenti aggiuntivi attendibili: aggiungi
+   `\\localhost\C$\Users\Public\Documents\ESK Online` e spunta **Mostra nel menu**. Riavvia Excel.
+3. Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
 
-Per aggiornare i menu si installa la nuova versione sopra la precedente; per toglierlo: Impostazioni → App installate → ESK Online.
-L'installatore registra una cartella locale come catalogo attendibile di Excel, tramite la condivisione predefinita `C$`: sui PC aziendali che la disattivano
-avvisa e non installa. Microsoft prevede questi cataloghi per le prove, non per la distribuzione definitiva.
+Excel accetta come catalogo solo un percorso di rete: `\\localhost\C$` è la condivisione predefinita di Windows e non serve condividere la cartella.
+Non si usa la chiave di registro `WEF\Developer`: da settembre 2026 la scheda non torna al riavvio
+([office-js#6973](https://github.com/OfficeDev/office-js/issues/6973)). Non si distribuisce un `.exe`: senza firma Chrome lo blocca.
+Microsoft prevede questi cataloghi per le prove, non per la distribuzione definitiva.
 
 **Excel sul web** (funziona anche con un account Microsoft personale)
 1. Scarica il manifest dalla pagina di ESK Online e apri una cartella di lavoro su office.com.

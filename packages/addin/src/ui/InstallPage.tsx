@@ -1,0 +1,94 @@
+import { useState, type ReactNode } from "react";
+import { Button, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { t } from "../i18n";
+import { BUILD } from "../build";
+
+/**
+ * Cartella uguale per tutti, così i passaggi si possono copiare senza conoscere il nome utente.
+ * Excel accetta come catalogo solo un percorso di rete: \\localhost\C$ è la condivisione predefinita di Windows.
+ */
+const FOLDER = "C:\\Users\\Public\\Documents\\ESK Online";
+const CATALOG = `\\\\localhost\\${FOLDER.replace(":", "$")}`;
+
+const useStyles = makeStyles({
+  root: { maxWidth: "680px", margin: "0 auto", padding: "32px 20px", display: "flex", flexDirection: "column", gap: "16px" },
+  steps: { margin: 0, paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "10px", lineHeight: "1.5" },
+  path: { display: "flex", alignItems: "center", gap: "8px", marginTop: "6px", flexWrap: "wrap" },
+  code: {
+    fontFamily: tokens.fontFamilyMonospace,
+    backgroundColor: tokens.colorNeutralBackground3,
+    padding: "4px 8px",
+    borderRadius: tokens.borderRadiusMedium,
+    overflowWrap: "anywhere",
+  },
+  title: { margin: "8px 0 0", fontSize: tokens.fontSizeBase500 },
+});
+
+function CopyPath({ value }: { value: string }) {
+  const s = useStyles();
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className={s.path}>
+      <code className={s.code}>{value}</code>
+      <Button size="small" onClick={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}>
+        {t(copied ? "install.copied" : "install.copy")}
+      </Button>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <>
+      <h2 className={useStyles().title}>{title}</h2>
+      {children}
+    </>
+  );
+}
+
+/** Pagina mostrata quando il sito si apre nel browser invece che dentro Excel. */
+export function InstallPage() {
+  const s = useStyles();
+  const dev = BUILD.channel === "dev";
+  const name = dev ? "ESK Online DEV" : "ESK Online";
+  return (
+    <div className={s.root}>
+      <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
+        {name}
+      </Text>
+      <Text>{t("install.intro")}</Text>
+      <div>
+        {/* Download diretto: il file scaricato è l'XML originale, non la pagina del browser */}
+        <Button appearance="primary" as="a" href="manifest.xml" download={dev ? "esk-online-dev-manifest.xml" : "esk-online-manifest.xml"}>
+          {t("install.download")}
+        </Button>
+      </div>
+      <Section title={t("install.windows")}>
+        <ol className={s.steps}>
+          <li>
+            {t("install.windows.folder")}
+            <CopyPath value={FOLDER} />
+          </li>
+          <li>{t("install.windows.trust")}</li>
+          <li>
+            {t("install.windows.catalog")}
+            <CopyPath value={CATALOG} />
+          </li>
+          <li>{t("install.windows.restart")}</li>
+          <li>{t("install.windows.add", { name })}</li>
+        </ol>
+        <Text>{t("install.windows.done", { name })}</Text>
+      </Section>
+      <Section title={t("install.web")}>
+        <ol className={s.steps}>
+          <li>{t("install.web.open")}</li>
+          <li>{t("install.web.upload")}</li>
+        </ol>
+        <Text>{t("install.web.done")}</Text>
+      </Section>
+      <Section title={t("install.update")}>
+        <Text>{t("install.update.how")}</Text>
+      </Section>
+    </div>
+  );
+}

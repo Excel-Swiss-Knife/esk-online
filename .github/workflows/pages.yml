@@ -54,7 +54,6 @@ jobs:
           npm test
           npm run build
           cp -r dist ../site
-          mkdir -p ../installer && cp -r installer/build/prod ../installer/prod
       # Un errore in dev non deve impedire di pubblicare main
       - name: Costruisce la versione DEV
         if: steps.dev.outputs.exists
@@ -67,58 +66,12 @@ jobs:
           npm test
           npm run build
           cp -r dist ../site/dev
-          cp -r installer/build/dev ../installer/dev
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sito
-          path: site
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sorgente-installatore
-          path: installer
-
-  # Inno Setup gira solo su Windows
-  installatori:
-    needs: build
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
-      - uses: actions/download-artifact@v4
-        with:
-          name: sorgente-installatore
-          path: sorgente
-      - run: ./scripts/build-installers.ps1 sorgente/prod uscita/prod
-      - if: hashFiles('sorgente/dev/installer.iss') != ''
-        continue-on-error: true
-        run: ./scripts/build-installers.ps1 sorgente/dev uscita/dev
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installatori
-          path: uscita
-
-  package:
-    needs: installatori
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: sito
-          path: site
-      - uses: actions/download-artifact@v4
-        with:
-          name: installatori
-          path: installatori
-      - run: |
-          cp installatori/prod/*.exe site/
-          if [ -d installatori/dev ]; then cp installatori/dev/*.exe site/dev/; fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
   deploy:
-    needs: package
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write

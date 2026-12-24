@@ -22,29 +22,3 @@ jobs:
       - name: Valida il manifest con il servizio Microsoft
         continue-on-error: true
         run: npm run validate
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sorgente-installatore
-          path: installer/build
-
-  installatore:
-    needs: test
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          name: sorgente-installatore
-          path: installer/build
-      - run: ./scripts/build-installers.ps1 installer/build installatori
-      - run: ./scripts/test-installer.ps1 installatori/ESK-Online-DEV-Setup.exe
-      - run: ./scripts/screenshot-installer.ps1 installatori/ESK-Online-DEV-Setup.exe schermate
-        if: always()
-        continue-on-error: true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: installatori
-          path: |
-            installatori
-            schermate
