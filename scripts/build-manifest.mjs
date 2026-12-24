@@ -1,8 +1,8 @@
-// Genera i manifest dal modello:
+// Genera dal modello:
 //   manifest/manifest.xml        → versione pubblica
 //   manifest/manifest.local.xml  → https://localhost:3000
-// Se esiste dist/, vi copia manifest e installatore della versione in costruzione (ESK_CHANNEL: prod o dev).
-import { writeFileSync, existsSync } from "node:fs";
+// Se esiste dist/, vi copia il manifest e l'installatore per Windows della versione in costruzione (ESK_CHANNEL: prod o dev).
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CHANNELS, currentChannel, renderInstaller, renderManifest, root } from "./channels.mjs";
 

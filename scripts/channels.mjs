@@ -14,9 +14,10 @@ export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8
 // L'indirizzo pubblico si può cambiare con la variabile ESK_BASE_URL.
 const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
 
+// catalogId e la cartella %LOCALAPPDATA%\<nome> sono gli stessi usati dal pulsante in ESK desktop: non cambiarli.
 export const CHANNELS = {
-  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", installer: "installa-esk-online.cmd" },
-  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", installer: "installa-esk-online-dev.cmd" },
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", catalogId: "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71}", installer: "installa-esk-online.cmd" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", catalogId: "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72}", installer: "installa-esk-online-dev.cmd" },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
 
@@ -48,12 +49,19 @@ export function renderManifest(name) {
   return render(name, `1.${version}`, manifestRevision(name));
 }
 
+/** Installatore per Windows: solo ASCII, perché cmd.exe non legge l'UTF-8. */
 export function renderInstaller(name) {
   const c = CHANNELS[name];
-  return readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
+  const text = readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
     .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
     .replaceAll("{{ID}}", c.id)
+    .replaceAll("{{CATALOG_ID}}", c.catalogId)
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
-    .replaceAll("{{FOLDER}}", name)
+    .replaceAll("{{CHANNEL}}", name)
+    .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")
+    .replaceAll("{{VERDE}}", "\x1b[32m") // colori ANSI della console
+    .replaceAll("{{NERO}}", "\x1b[30m")
     .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
+  if (/[^\x00-\x7f]/.test(text)) throw new Error("installa.template.cmd deve contenere solo caratteri ASCII");
+  return text;
 }

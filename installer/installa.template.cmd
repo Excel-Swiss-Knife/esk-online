@@ -1,115 +1,167 @@
 @echo off
-rem ---------------------------------------------------------------------------
+rem ============================================================================
 rem  {{NAME}} - installazione per Excel su Windows
+rem  Codice sorgente: https://github.com/Excel-Swiss-Knife/esk-online
 rem
-rem  Che cosa fa, solo per l'utente corrente e senza privilegi di amministratore:
-rem   1. scarica il manifest (un file XML di testo) da
+rem  Che cosa fa, solo per il tuo utente e senza privilegi di amministratore:
+rem   1. scarica il file di configurazione di {{NAME}} (testo XML) da
 rem      {{MANIFEST_URL}}
-rem   2. lo salva in %LOCALAPPDATA%\ExcelSwissKnife\{{FOLDER}}
-rem   3. lo indica a Excel nel registro, in
-rem      HKCU\Software\Microsoft\Office\16.0\WEF\Developer
-rem  Rilanciandolo si aggiorna o si disinstalla.
+rem   2. lo salva nella cartella %LOCALAPPDATA%\{{NAME}}
+rem   3. indica a Excel quella cartella come catalogo attendibile, nel registro:
+rem      HKCU\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs
+rem  Non installa programmi. Rilanciandolo si aggiorna o si rimuove.
 rem  Senza domande: /installa oppure /disinstalla
-rem ---------------------------------------------------------------------------
+rem ============================================================================
 setlocal EnableExtensions DisableDelayedExpansion
-title {{NAME}}
+set "NOME={{NAME}}"
 set "ID={{ID}}"
 set "URL={{MANIFEST_URL}}"
-set "BASE=%LOCALAPPDATA%\ExcelSwissKnife"
-set "CARTELLA=%BASE%\{{FOLDER}}"
-set "CHIAVE=HKCU\Software\Microsoft\Office\16.0\WEF\Developer"
+set "CARTELLA=%LOCALAPPDATA%\{{NAME}}"
+set "WEF=HKCU\Software\Microsoft\Office\16.0\WEF"
+set "CATALOGO={{CATALOG_ID}}"
+set "CHIAVE=%WEF%\TrustedCatalogs\%CATALOGO%"
 set "SYS=%SystemRoot%\System32"
-set "ATTENDI=1"
+set "VECCHIA=%LOCALAPPDATA%\ExcelSwissKnife"
+set "INTERATTIVO=1"
+rem  Excel accetta solo percorsi di rete: \\localhost\C$ e' il disco C visto da questo stesso PC
+set "RETE=\\localhost\%LOCALAPPDATA:~0,1%$%LOCALAPPDATA:~2%"
 
-if /i "%~1"=="/installa" set "ATTENDI=" & goto installa
-if /i "%~1"=="/disinstalla" set "ATTENDI=" & goto disinstalla
+if /i "%~1"=="/installa" set "INTERATTIVO=" & goto installa
+if /i "%~1"=="/disinstalla" set "INTERATTIVO=" & goto disinstalla
 
-echo.
-echo  {{NAME}} per Excel
-echo  ------------------------------------------
-"%SYS%\reg.exe" query "%CHIAVE%" /v "%ID%" >nul 2>&1
-if errorlevel 1 goto nuova
+title {{NAME}} per Excel
+mode con: cols=80 lines=32
+color F0
+call :logo
+"%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1
+if errorlevel 1 goto benvenuto
 
-echo  Risulta gia' installato.
+echo    {{NAME}} e' gia' installato. Che cosa vuoi fare?
 echo.
-echo   A = aggiorna
-echo   D = disinstalla
-echo   E = esci
+echo       [A]  Aggiorna
+echo       [R]  Rimuovi
+echo       [E]  Esci
 echo.
-"%SYS%\choice.exe" /c ADE /n /m " Scegli A, D oppure E: "
+"%SYS%\choice.exe" /c ARE /n /m "> Premi A, R oppure E: "
 if errorlevel 3 exit /b 0
 if errorlevel 2 goto disinstalla
 goto installa
 
-:nuova
-echo  Verra' installato solo per il tuo utente di Windows.
+:benvenuto
+echo    Ciao! Aggiungo a Excel la scheda {{NAME}}.
 echo.
-"%SYS%\choice.exe" /c SN /n /m " Procedo? S = si', N = no: "
+echo     * Non installo programmi, solo un file di configurazione
+echo     * Vale solo per il tuo utente, senza privilegi di amministratore
+echo     * Per rimuoverlo basta riaprire questo file
+echo.
+echo    Procedo?   [S] Si'   [N] No
+echo.
+"%SYS%\choice.exe" /c SN /n /m "> Premi S oppure N: "
 if errorlevel 2 exit /b 0
 
 :installa
-echo.
+if defined INTERATTIVO call :logo
 if not exist "%SYS%\curl.exe" goto err_curl
+if not exist "%RETE%\" goto err_rete
+
+echo    [1/3]  Scarico il file di configurazione...
 if not exist "%CARTELLA%\" mkdir "%CARTELLA%"
-if not exist "%CARTELLA%\" goto err_cartella
 pushd "%CARTELLA%" || goto err_cartella
-echo  Scarico il manifest...
 "%SYS%\curl.exe" --fail --silent --show-error --location --proto "=https" --max-time 60 --output manifest.nuovo "%URL%"
 if errorlevel 1 goto err_scarica
-rem  Controlla che sia davvero il manifest, intero, e non per esempio la pagina di un proxy
+
+echo    [2/3]  Controllo che sia integro...
 "%SYS%\findstr.exe" /i /c:"%ID%" manifest.nuovo >nul || goto err_contenuto
 "%SYS%\findstr.exe" /c:"</OfficeApp>" manifest.nuovo >nul || goto err_contenuto
 move /y manifest.nuovo manifest.xml >nul || goto err_scarica
 popd
-"%SYS%\reg.exe" add "%CHIAVE%" /v "%ID%" /t REG_SZ /d "%CARTELLA%\manifest.xml" /f >nul
-if errorlevel 1 goto err_registro
+
+echo    [3/3]  Lo collego a Excel...
+"%SYS%\reg.exe" add "%CHIAVE%" /v Id /t REG_SZ /d "%CATALOGO%" /f >nul || goto err_registro
+"%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\{{NAME}}" /f >nul || goto err_registro
+"%SYS%\reg.exe" add "%CHIAVE%" /v Flags /t REG_DWORD /d 1 /f >nul || goto err_registro
+call :pulisci
 echo.
-echo  Fatto. Chiudi tutte le finestre di Excel e riaprilo:
-echo  sulla barra multifunzione comparira' la scheda {{NAME}}.
+echo    ------------------------------------------------------------------------
+echo     {{VERDE}}FATTO!{{NERO}}  Manca un solo passaggio, da fare una volta:
+echo.
+echo      1.  Chiudi tutte le finestre di Excel e riaprilo
+echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
+echo      3.  Scegli CARTELLA CONDIVISA, poi {{NAME}} e Aggiungi
+echo.
+echo     La scheda {{NAME}} restera' sempre sulla barra di Excel.
+echo    ------------------------------------------------------------------------
 set "ESITO=0"
 goto fine
 
 :disinstalla
-echo.
-"%SYS%\reg.exe" delete "%CHIAVE%\%ID%" /f >nul 2>&1
-"%SYS%\reg.exe" delete "%CHIAVE%" /v "%ID%" /f >nul 2>&1
-"%SYS%\reg.exe" query "%CHIAVE%" /v "%ID%" >nul 2>&1
+if defined INTERATTIVO call :logo
+"%SYS%\reg.exe" delete "%CHIAVE%" /f >nul 2>&1
+"%SYS%\reg.exe" query "%CHIAVE%" >nul 2>&1
 if not errorlevel 1 goto err_registro
 if exist "%CARTELLA%\manifest.xml" del "%CARTELLA%\manifest.xml"
-rem  rd senza /s: toglie le cartelle solo se sono vuote
-rd "%CARTELLA%" 2>nul
-rd "%BASE%" 2>nul
-echo  {{NAME}} e' stato disinstallato. Chiudi e riapri Excel.
+rem  rd senza /s: toglie la cartella solo se e' vuota
+if exist "%CARTELLA%\" rd "%CARTELLA%" 2>nul
+call :pulisci
+echo    {{NAME}} e' stato rimosso. Chiudi e riapri Excel.
 set "ESITO=0"
 goto fine
 
+:pulisci
+rem  Toglie quello che ha lasciato la prima versione di questo file (0.3.2)
+"%SYS%\reg.exe" delete "%WEF%\Developer" /v "%ID%" /f >nul 2>&1
+if exist "%VECCHIA%\{{CHANNEL}}\manifest.xml" del "%VECCHIA%\{{CHANNEL}}\manifest.xml"
+if exist "%VECCHIA%\{{CHANNEL}}\" rd "%VECCHIA%\{{CHANNEL}}" 2>nul
+if exist "%VECCHIA%\" rd "%VECCHIA%" 2>nul
+exit /b 0
+
+:logo
+cls
+echo {{VERDE}}
+echo       _____ ____  _  __   ___        _ _
+echo      ^| ____/ ___^|^| ^|/ /  / _ \ _ __ ^| (_)_ __   ___
+echo      ^|  _^| \___ \^| ' /  ^| ^| ^| ^| '_ \^| ^| ^| '_ \ / _ \
+echo      ^| ^|___ ___) ^| . \  ^| ^|_^| ^| ^| ^| ^| ^| ^| ^| ^| ^|  __/
+echo      ^|_____^|____/^|_^|\_\  \___/^|_^| ^|_^|_^|_^|_^| ^|_^|\___^|
+echo.
+echo      {{TAGLINE}}{{NERO}}
+echo    ------------------------------------------------------------------------
+echo.
+exit /b 0
+
 :err_curl
-echo  Serve Windows 10 versione 1803 o successiva (manca curl.exe).
+echo    Serve Windows 10 versione 1803 o successiva.
+goto errore
+:err_rete
+echo    Questo PC non permette a Excel di leggere la cartella di {{NAME}}
+echo    (condivisione C$ disattivata). E' una regola frequente sui PC aziendali.
+echo    Puoi usare {{NAME}} in Excel sul web.
 goto errore
 :err_cartella
-echo  Non riesco a creare la cartella %CARTELLA%
+echo    Non riesco a creare la cartella %CARTELLA%
 goto errore
 :err_scarica
 if exist manifest.nuovo del manifest.nuovo
 popd
-echo  Non riesco a scaricare il manifest. Controlla la connessione a Internet:
-echo  %URL%
+echo    Non riesco a scaricare il file. Controlla la connessione a Internet:
+echo    %URL%
 goto errore
 :err_contenuto
 if exist manifest.nuovo del manifest.nuovo
 popd
-echo  Il file scaricato non e' il manifest di {{NAME}}: forse la rete lo blocca.
+echo    Il file ricevuto non e' quello di {{NAME}}: forse la rete lo blocca.
 goto errore
 :err_registro
-echo  Windows non permette di modificare il registro.
-echo  Sui PC aziendali puo' essere una regola dell'IT.
+echo    Windows non permette di modificare le impostazioni di Excel.
+echo    Sui PC aziendali puo' essere una regola dell'IT.
 goto errore
 
 :errore
-echo  Operazione non completata.
+echo.
+echo    Operazione non completata.
 set "ESITO=1"
 
 :fine
 echo.
-if defined ATTENDI pause
+if defined INTERATTIVO echo    Premi un tasto per chiudere.& pause >nul
 exit /b %ESITO%

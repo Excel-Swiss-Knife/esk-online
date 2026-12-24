@@ -18,6 +18,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          ESK_CHANNEL: dev
       # Il validatore è un servizio Microsoft: se non risponde non deve bloccare la PR
       - name: Valida il manifest con il servizio Microsoft
         continue-on-error: true
@@ -25,8 +27,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: installatore
-          path: dist/installa-esk-online.cmd
+          path: dist/*.cmd
 
+  # L'installatore va provato su un Windows vero. Scarica il manifest già pubblicato della versione DEV.
   installatore:
     needs: test
     runs-on: windows-latest
@@ -36,4 +39,4 @@ jobs:
         with:
           name: installatore
           path: dist
-      - run: ./scripts/test-installer.ps1 dist/installa-esk-online.cmd
+      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd

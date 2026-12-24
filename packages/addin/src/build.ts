@@ -5,6 +5,7 @@ declare const __ESK_BUILD__: {
   /** Impronta del manifest pubblicato insieme a questa pagina. */
   revision: string;
   site: string;
+  /** Nome del file .cmd pubblicato accanto alla pagina; vuoto nella versione locale. */
   installer: string;
 };
 
