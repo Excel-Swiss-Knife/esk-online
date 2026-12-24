@@ -5,7 +5,6 @@ declare const __ESK_BUILD__: {
   /** Impronta del manifest pubblicato insieme a questa pagina. */
   revision: string;
   site: string;
-  installer: string;
 };
 
 export const BUILD = __ESK_BUILD__;

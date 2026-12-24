@@ -15,8 +15,8 @@ export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8
 const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
 
 export const CHANNELS = {
-  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", installer: "installa-esk-online.cmd" },
-  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", installer: "installa-esk-online-dev.cmd" },
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV" },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
 
@@ -46,14 +46,4 @@ export function manifestRevision(name) {
 export function renderManifest(name) {
   // Office vuole 4 numeri e il validatore Microsoft rifiuta le versioni sotto la 1.0: la 0.3.2 diventa 1.0.3.2
   return render(name, `1.${version}`, manifestRevision(name));
-}
-
-export function renderInstaller(name) {
-  const c = CHANNELS[name];
-  return readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
-    .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
-    .replaceAll("{{ID}}", c.id)
-    .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
-    .replaceAll("{{FOLDER}}", name)
-    .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
 }
