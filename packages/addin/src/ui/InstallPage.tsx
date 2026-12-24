@@ -21,6 +21,7 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusMedium,
     overflowWrap: "anywhere",
   },
+  summary: { cursor: "pointer", marginBottom: "10px" },
   title: { margin: "8px 0 0", fontSize: tokens.fontSizeBase500 },
 });
 
@@ -50,6 +51,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function InstallPage() {
   const s = useStyles();
   const dev = BUILD.channel === "dev";
+  // Download diretto: il file scaricato è l'XML originale, non la pagina del browser
+  const manifestButton = (
+    <Button as="a" href="manifest.xml" download={dev ? "esk-online-dev-manifest.xml" : "esk-online-manifest.xml"}>
+      {t("install.download")}
+    </Button>
+  );
   const name = dev ? "ESK Online DEV" : "ESK Online";
   return (
     <div className={s.root}>
@@ -57,29 +64,39 @@ export function InstallPage() {
         {name}
       </Text>
       <Text>{t("install.intro")}</Text>
-      <div>
-        {/* Download diretto: il file scaricato è l'XML originale, non la pagina del browser */}
-        <Button appearance="primary" as="a" href="manifest.xml" download={dev ? "esk-online-dev-manifest.xml" : "esk-online-manifest.xml"}>
-          {t("install.download")}
-        </Button>
-      </div>
       <Section title={t("install.windows")}>
+        <div>
+          <Button appearance="primary" size="large" as="a" href={BUILD.installer} download={BUILD.installer}>
+            {t("install.windows.download")}
+          </Button>
+        </div>
         <ol className={s.steps}>
-          <li>
-            {t("install.windows.folder")}
-            <CopyPath value={FOLDER} />
-          </li>
-          <li>{t("install.windows.trust")}</li>
-          <li>
-            {t("install.windows.catalog")}
-            <CopyPath value={CATALOG} />
-          </li>
+          <li>{t("install.windows.open")}</li>
           <li>{t("install.windows.restart")}</li>
           <li>{t("install.windows.add", { name })}</li>
         </ol>
         <Text>{t("install.windows.done", { name })}</Text>
+        <Text>{t("install.windows.remove")}</Text>
+        <details>
+          <summary className={s.summary}>{t("install.windows.manual")}</summary>
+          <ol className={s.steps}>
+            <li>
+              {t("install.windows.folder")}
+              <CopyPath value={FOLDER} />
+              <div className={s.path}>{manifestButton}</div>
+            </li>
+            <li>{t("install.windows.trust")}</li>
+            <li>
+              {t("install.windows.catalog")}
+              <CopyPath value={CATALOG} />
+            </li>
+            <li>{t("install.windows.restart")}</li>
+            <li>{t("install.windows.add", { name })}</li>
+          </ol>
+        </details>
       </Section>
       <Section title={t("install.web")}>
+        <div>{manifestButton}</div>
         <ol className={s.steps}>
           <li>{t("install.web.open")}</li>
           <li>{t("install.web.upload")}</li>
