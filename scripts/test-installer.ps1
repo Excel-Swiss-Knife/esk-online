@@ -16,6 +16,10 @@ Copy-Item $Setup "$work\setup.exe"
 `$log = "$work\esito.txt"
 function Assert([bool]`$ok, [string]`$what) { if (-not `$ok) { throw "Fallito: `$what" }; Add-Content `$log "ok - `$what" }
 try {
+  # Le variabili arrivano dal processo che ha lanciato lo script: vanno riportate all'utente di prova
+  `$env:LOCALAPPDATA = [Environment]::GetFolderPath("LocalApplicationData")
+  `$env:TEMP = `$env:TMP = "`$env:LOCALAPPDATA\Temp"
+  New-Item `$env:TEMP -ItemType Directory -Force | Out-Null
   `$key = "HKCU:\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs\$catalog"
   `$dev = "HKCU:\Software\Microsoft\Office\16.0\WEF\Developer"
   `$app = "`$env:LOCALAPPDATA\Programs\$name"
