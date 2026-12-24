@@ -19,7 +19,7 @@ export default defineConfig(async ({ command }) => {
   return {
     base: "./",
     // Letto da src/build.ts
-    define: { __ESK_BUILD__: JSON.stringify({ channel, version, revision: manifestRevision(channel), site }) },
+    define: { __ESK_BUILD__: JSON.stringify({ channel, version, revision: manifestRevision(channel), site, installer: CHANNELS[channel].installer ?? "" }) },
     plugins: [react()],
     server: command === "serve" ? { port: 3000, strictPort: true, https: await httpsOptions() } : undefined,
     build: {

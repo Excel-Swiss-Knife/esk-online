@@ -38,6 +38,13 @@ GitHub Pages a ogni push su `main` o `dev`, all'indirizzo `https://excel-swiss-k
 Apri **https://excel-swiss-knife.github.io/esk-online/**.
 
 **Excel per Windows** (senza privilegi di amministratore, una volta sola)
+1. Scarica l'installatore (`installa-esk-online.cmd`), aprilo e segui le istruzioni.
+2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
+
+Per aggiornare i menu o rimuovere ESK Online si apre di nuovo lo stesso file. Il sorgente è `installer/installa.template.cmd`:
+scarica il manifest in `%LOCALAPPDATA%\ESK Online` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
+
+**Excel per Windows, a mano**
 1. Scarica il file di configurazione (il manifest) e mettilo in `C:\Users\Public\Documents\ESK Online`.
 2. In Excel: File → Opzioni → Centro protezione → Impostazioni Centro protezione → Cataloghi di componenti aggiuntivi attendibili: aggiungi
    `\\localhost\C$\Users\Public\Documents\ESK Online` e spunta **Mostra nel menu**. Riavvia Excel.
