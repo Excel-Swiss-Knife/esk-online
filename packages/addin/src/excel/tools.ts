@@ -40,10 +40,10 @@ export async function runTrim(target: TargetRange, opts: TrimOptions & { ignoreH
 }
 
 /** Esegue uno strumento che trasforma una cella alla volta. Restituisce il numero di celle modificate. */
-export async function runCells(target: TargetRange, transform: CellTransform, ignoreHidden: boolean): Promise<number> {
+export async function runCells(target: TargetRange, transform: CellTransform, ignoreHidden: boolean, includeErrors = false): Promise<number> {
   return Excel.run(async (ctx) => {
     const grid = await loadGrid(ctx, target, ignoreHidden);
-    const writes = planCells(grid, transform);
+    const writes = planCells(grid, transform, includeErrors);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
     return writes.length;
   });

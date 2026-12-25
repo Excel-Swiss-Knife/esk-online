@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd8</Id>
-  <Version>1.0.4.1</Version>
+  <Version>1.0.5.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online"/>

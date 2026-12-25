@@ -24,9 +24,9 @@ const usePreviewStyles = makeStyles({
   },
 });
 
-function Preview({ grid, transform }: { grid: Grid | null; transform: CellTransform }) {
+function Preview({ grid, transform, includeErrors }: { grid: Grid | null; transform: CellTransform; includeErrors?: boolean }) {
   const s = usePreviewStyles();
-  const changes = useMemo(() => (grid ? planCells(grid, transform).slice(0, 5) : []), [grid, transform]);
+  const changes = useMemo(() => (grid ? planCells(grid, transform, includeErrors).slice(0, 5) : []), [grid, transform]);
   if (!grid) return null;
   if (!changes.length) return <Text size={200}>{t("common.previewNone")}</Text>;
   return (
@@ -61,6 +61,8 @@ export interface CellToolProps<O extends object> {
   transform: (o: O) => CellTransform;
   /** Messaggio se le opzioni non permettono di eseguire. */
   problem?: (o: O) => string | undefined;
+  /** Elabora anche le celle con errori, che di norma si saltano. */
+  includeErrors?: boolean;
   children: (o: O, set: (patch: Partial<O>) => void, target: TargetRange | null) => ReactNode;
 }
 
@@ -96,7 +98,7 @@ export function CellTool<O extends object>(props: CellToolProps<O>) {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const n = await runCells(target, transform, o.ignoreHidden);
+      const n = await runCells(target, transform, o.ignoreHidden, props.includeErrors);
       setRuns((x) => x + 1);
       return n === 0
         ? { kind: "info", text: t("common.nothingToDo") }
@@ -114,7 +116,7 @@ export function CellTool<O extends object>(props: CellToolProps<O>) {
 
       <div className={s.section}>
         <Text weight="semibold">{t("common.preview")}</Text>
-        {problem ? <Text size={200}>{problem}</Text> : <Preview grid={grid} transform={transform} />}
+        {problem ? <Text size={200}>{problem}</Text> : <Preview grid={grid} transform={transform} includeErrors={props.includeErrors} />}
       </div>
 
       <RunBar busy={runner.busy} disabled={!!problem || (!o.wholeSheet && !range.target)} onRun={onRun} outcome={runner.outcome} />

@@ -17,3 +17,7 @@ export * from "./conditionalFormats";
 export * from "./lines";
 export * from "./fill";
 export * from "./uniqueList";
+export * from "./rearrange";
+export * from "./randomFill";
+export * from "./formulaTools";
+export * from "./sheetTools";

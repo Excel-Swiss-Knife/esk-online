@@ -15,18 +15,29 @@ export type ToolId =
   | "round"
   | "joinColumns"
   | "joinRows"
+  | "percent"
   | "duplicates"
   | "deleteLines"
   | "deletePartial"
   | "insertRows"
   | "insertColumns"
+  | "mirror"
+  | "randomSort"
   | "copyVisible"
   | "fill"
   | "emptyCells"
   | "duplicateCells"
   | "uniqueList"
+  | "compact"
+  | "shuffle"
+  | "randomFill"
+  | "ifError"
+  | "replaceResult"
   | "splitSheet"
-  | "sheetIndex";
+  | "sheetIndex"
+  | "addSheets"
+  | "sortSheets"
+  | "showSheets";
 
 export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 

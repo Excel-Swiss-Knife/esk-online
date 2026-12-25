@@ -29,6 +29,8 @@ export interface Cell {
   formula?: string;
   isNumber: boolean;
   isDate: boolean;
+  /** Numero con un formato percentuale. */
+  isPercent: boolean;
   isEmpty: boolean;
 }
 
@@ -44,13 +46,19 @@ export type CellResult =
 
 export type CellTransform = (cell: Cell) => CellResult;
 
+/** I codici di un formato numerico, senza testi tra virgolette, caratteri protetti e spazi di allineamento. */
+function formatCodes(format: string): string {
+  return format.replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/_./g, "");
+}
+
+export function isPercentFormat(format: CellValue | undefined): boolean {
+  return typeof format === "string" && formatCodes(format).includes("%");
+}
+
 /** Riconosce i formati di data e ora (in notazione inglese: d, m, y, h, s). */
 export function isDateFormat(format: CellValue | undefined): boolean {
   if (typeof format !== "string" || format === "General" || format === "@") return false;
-  const codes = format
-    .replace(/"[^"]*"/g, "")
-    .replace(/\\./g, "")
-    .replace(/_./g, "")
+  const codes = formatCodes(format)
     .replace(/\[(?!h|m|s)[^\]]*\]/gi, "")
     .replace(/General/gi, "")
     .split(";")[0];
@@ -89,6 +97,7 @@ export function readCell(grid: Grid, r: number, c: number): Cell {
     formula: typeof f === "string" && f.startsWith("=") && f !== value ? f : undefined,
     isNumber,
     isDate,
+    isPercent: isNumber && isPercentFormat(grid.numberFormats?.[r]?.[c]),
     isEmpty: value === "",
   };
 }
@@ -138,13 +147,16 @@ export interface CellChange extends CellWrite {
   after: string;
 }
 
-/** Applica una trasformazione a tutte le celle visibili e senza errori; restituisce solo quelle che cambiano. */
-export function planCells(grid: Grid, transform: CellTransform): CellChange[] {
+/**
+ * Applica una trasformazione a tutte le celle visibili; restituisce solo quelle che cambiano.
+ * @param includeErrors elabora anche le celle con errori, che di norma si saltano
+ */
+export function planCells(grid: Grid, transform: CellTransform, includeErrors = false): CellChange[] {
   const out: CellChange[] = [];
   const dec = grid.decimalSeparator ?? ",";
   for (let row = 0; row < grid.values.length; row++) {
     for (let col = 0; col < grid.values[row].length; col++) {
-      if (grid.errors?.[row]?.[col] || grid.hidden?.(row, col)) continue;
+      if ((!includeErrors && grid.errors?.[row]?.[col]) || grid.hidden?.(row, col)) continue;
       const cell = readCell(grid, row, col);
       const res = transform(cell);
       if (res === undefined) continue;

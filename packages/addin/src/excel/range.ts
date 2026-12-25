@@ -25,11 +25,13 @@ export const SHEET_COLS = 16384;
  * Come restringere l'intervallo scelto:
  * - "used": all'area usata del foglio;
  * - "fromTop": all'area usata, tenendo però le righe e le colonne vuote che la precedono;
- * - "fullLines": solo se comprende righe o colonne intere, altrimenti resta com'è.
+ * - "fullLines": solo se comprende righe o colonne intere, altrimenti resta com'è;
+ * - "none": mai, nemmeno in un foglio vuoto.
  */
-export type Clip = "used" | "fromTop" | "fullLines";
+export type Clip = "used" | "fromTop" | "fullLines" | "none";
 
 function clipRect(rect: Rect, used: Rect, clip: Clip = "used"): Rect | null {
+  if (clip === "none") return rect;
   if (clip === "fullLines" && rect.rows < SHEET_ROWS && rect.cols < SHEET_COLS) return rect;
   return intersect(rect, clip === "fromTop" ? fromTop(used) : used);
 }
@@ -39,6 +41,7 @@ export const fromTop = (r: Rect): Rect => ({ row: 0, col: 0, rows: r.row + r.row
 
 /** Restringe un rettangolo all'area usata del foglio; null se non ci sono dati. */
 async function resizeToUsed(ctx: Excel.RequestContext, sheet: Excel.Worksheet, rect: Rect, clip?: Clip): Promise<Rect | null> {
+  if (clip === "none") return rect;
   const used = sheet.getUsedRangeOrNullObject(true);
   used.load(RECT_PROPS);
   await ctx.sync();
@@ -67,8 +70,8 @@ export async function rangeFromSelection(opts: SelectionOptions & { selectIt?: b
     const used = sheet.getUsedRangeOrNullObject(true);
     used.load(RECT_PROPS);
     await ctx.sync();
-    if (used.isNullObject) return null;
-    const usedRect = toRect(used);
+    if (used.isNullObject && opts.clip !== "none") return null;
+    const usedRect = used.isNullObject ? toRect(sel) : toRect(used);
     let rect: Rect | null = toRect(sel);
     if (opts.expandSingleCell === "sheet" && sel.cellCount === 1) {
       rect = fromTop(usedRect);
