@@ -3,12 +3,12 @@
 Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web, su Windows e su Mac.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: beta 0.4.0.** Contiene 25 strumenti portati da ESK 26.1.0, con ricerca nel riquadro e menu sulla barra multifunzione:
+> **Stato: beta 0.5.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca nel riquadro e menu sulla barra multifunzione:
 > - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
-> - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda
-> - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne
-> - **Celle**: copia/incolla celle visibili, riempi celle vuote (o togli le ripetizioni), svuota celle apparentemente vuote, celle duplicate, elenco univoco
-> - **Fogli**: dividi foglio in più fogli o file, indice dei fogli di lavoro
+> - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda, percentuali in numeri
+> - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale
+> - **Celle**: copia/incolla celle visibili, riempi celle vuote (o togli le ripetizioni), svuota celle apparentemente vuote, celle duplicate, elenco univoco, compatta intervallo, mescola celle, riempi con numeri casuali, aggiungi SE.ERRORE, sostituisci risultato delle formule
+> - **Fogli**: dividi foglio in più fogli o file, indice dei fogli di lavoro, crea fogli da un elenco, ordina i fogli, mostra i fogli nascosti
 
 ## Struttura
 
@@ -110,6 +110,7 @@ I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest
 
 ### Come si porta uno strumento
 
+0. Verifica che cosa offre già Excel recente, su web e desktop, nella documentazione Microsoft attuale. Se lo strumento non aggiunge nulla non si porta; altrimenti annota in `docs/porting-notes.md` che cosa ha in più.
 1. Leggi la maschera e il modulo VBA (estratti con `olevba` dall'asset `.xlam` della release).
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
 3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts`.

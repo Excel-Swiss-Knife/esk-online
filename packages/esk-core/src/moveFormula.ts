@@ -360,6 +360,75 @@ export function moveFormula(formula: string, cell: { row: number; col: number },
   return `=${out.map((x) => x.raw).join("")}`;
 }
 
+export interface RelocateContext {
+  sheet: string;
+  tables: SourceTable[];
+  /** Dove finisce una zona del foglio; null se nessun riferimento può più indicarla. */
+  move: (r: Rect) => Rect | null;
+}
+
+const SHEET_SIZE = { rows: 1048576, cols: 16384 };
+
+function addressRect(address: string): Rect {
+  const [a, b = a] = address.split(":").map(parseEdge);
+  const span = (x: number | undefined, y: number | undefined, size: number) => (x === undefined || y === undefined ? [0, size] : [Math.min(x, y), Math.abs(x - y) + 1]);
+  const [row, rows] = span(a.row, b.row, SHEET_SIZE.rows);
+  const [col, cols] = span(a.col, b.col, SHEET_SIZE.cols);
+  return { row, col, rows, cols };
+}
+
+const sameRect = (a: Rect, b: Rect) => a.row === b.row && a.col === b.col && a.rows === b.rows && a.cols === b.cols;
+
+/**
+ * Riscrive una formula quando le celle dello stesso foglio si scambiano di posto (Specchia, Ordina in modo
+ * casuale…): ogni riferimento segue le celle a cui puntava, come con Taglia e Incolla. null se non è possibile.
+ */
+export function relocateFormula(formula: string, from: { row: number; col: number }, to: { row: number; col: number }, ctx: RelocateContext): string | null {
+  const tokens = tokenize(formula.replace(/^=/, ""));
+  if (!tokens) return null;
+  const out: string[] = [];
+  for (const x of tokens) {
+    if (x.type === "function" && POSITIONAL_FUNCTIONS.has(x.name)) return null;
+    // Riferimenti costruiti (A1:INDICE(…)) e versati (A1#)
+    if (x.type === "op" && (x.raw === ":" || x.raw === "#")) return null;
+    if (x.type === "ref" && (x.sheet === undefined || x.sheet.toLowerCase() === ctx.sheet.toLowerCase())) {
+      const rect = addressRect(x.address);
+      const moved = ctx.move(rect);
+      if (!moved) return null;
+      if (sameRect(rect, moved)) out.push(x.raw);
+      else {
+        const edges = x.address.split(":").map(parseEdge);
+        const last = edges[1] ?? edges[0];
+        const a = edgeText({ ...edges[0], row: moved.row, col: moved.col });
+        const b = edgeText({ ...last, row: moved.row + moved.rows - 1, col: moved.col + moved.cols - 1 });
+        out.push(x.raw.slice(0, x.raw.length - x.address.length) + (edges.length > 1 ? `${a}:${b}` : a));
+      }
+      continue;
+    }
+    if (x.type === "structured") {
+      const inside = (t: SourceTable) => from.row >= t.data.row && from.row < t.data.row + t.data.rows && from.col >= t.data.col && from.col < t.data.col + t.data.cols;
+      const table = ctx.tables.find((t) => (x.table ? t.name.toLowerCase() === x.table.toLowerCase() : inside(t)));
+      if (!table && !x.table) return null;
+      if (table) {
+        const before = resolveStructured(x.spec, table, from.row);
+        const moved = before && ctx.move(addressRect(before));
+        if (!moved) return null;
+        // [@Importo] resta com'è se dalla nuova riga indica proprio la cella spostata
+        const after = resolveStructured(x.spec, table, to.row);
+        if (!after || !sameRect(addressRect(after), moved)) {
+          const edge = (row: number, col: number) => edgeText({ row, col, absRow: false, absCol: false });
+          const a = edge(moved.row, moved.col);
+          const b = edge(moved.row + moved.rows - 1, moved.col + moved.cols - 1);
+          out.push(a === b ? a : `${a}:${b}`);
+          continue;
+        }
+      }
+    }
+    out.push(x.raw);
+  }
+  return `=${out.join("")}`;
+}
+
 /** Zone di arrivo di alcune zone di partenza: ognuna si restringe alle righe e colonne tenute. */
 export function moveRects(rects: Rect[], ctx: Pick<MoveContext, "rows" | "cols" | "origin">): Rect[] {
   const out: Rect[] = [];

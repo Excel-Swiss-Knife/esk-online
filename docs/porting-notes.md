@@ -137,6 +137,49 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Date e numeri mantengono il formato; le formule con risultato vuoto non diventano una voce.
 - Tipo "Numeri" o "Testo": VBA, se c'erano sia costanti sia formule, finiva per considerare tutte le celle.
 
+### Compatta, Specchia, Ordina in modo casuale e Mescola (0.5.0)
+- Le formule seguono i dati: un riferimento a una cella spostata punta alla sua nuova posizione e il risultato non cambia (`relocateFormula`). In VBA Specchia copiava il testo della formula senza adattarla e gli altri tre strumenti la trasformavano in valore.
+- Diventano valori, e il riquadro dice quante sono: le formule con intervalli le cui celle si sparpagliano, con INDIRETTO, SCARTO e CELLA, e tutte se nell'intervallo c'è una matrice dinamica. Le formule fuori dall'intervallo non si adattano.
+- Le funzioni che dipendono dall'ordine (per esempio INDICE con una posizione fissa) possono dare un altro risultato.
+- I bordi restano dove sono; si spostano carattere, riempimento, allineamento e formato numerico. Un riempimento bianco si perde, perché Excel non lo distingue da "nessun riempimento".
+- Le celle vuote con una formula contano come vuote per Compatta, ma non vengono cancellate.
+- Le disposizioni casuali sono tutte ugualmente probabili; il metodo di VBA ne favoriva alcune.
+- Con celle unite nell'intervallo lo strumento si ferma. Manca "Chiudi dopo l'esecuzione".
+- Mescola in un altro punto: se la destinazione contiene dati serve la spunta "Sovrascrivi".
+
+### Riempi con numeri casuali (0.5.0)
+- Gli estremi hanno la stessa probabilità degli altri numeri; in VBA la metà.
+- Se i numeri diversi non bastano per evitare i duplicati lo strumento lo dice prima di scrivere. Massimo 500.000 celle.
+
+### Aggiungi SE.ERRORE e Sostituisci risultato delle formule (0.5.0)
+- Una formula come `=SE.ERRORE(A1;0)+B1` viene racchiusa: VBA la saltava perché inizia con SE.ERRORE.
+- Le due finestre di richiesta sono diventate campi, con l'anteprima. Rilanciare lo strumento con gli stessi valori non racchiude di nuovo le formule.
+
+### Percentuali in numeri (0.5.0)
+- Le formule restano formule (`=(A1/B1)*100`), a scelta; in VBA diventavano valori. Lo stile della cella non torna a "Normale", cambia solo il formato numerico.
+
+### Crea fogli da un elenco, Ordina i fogli, Mostra i fogli nascosti (0.5.0)
+- Crea fogli: i nomi già esistenti si saltano e vengono elencati. Le date diventano il testo che si vede nella cella. Massimo 200 fogli per volta.
+- Ordina i fogli: Office.js non sa quali schede sono selezionate, quindi per ordinarne solo una parte si scelgono il primo e l'ultimo foglio. I numeri seguono il loro valore (Foglio2 prima di Foglio10).
+- Mostra i fogli nascosti: si sceglie quali; spostarli in fondo è una casella, in VBA avveniva sempre.
+
+## Confronto con le funzioni integrate di Excel
+
+Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
+
+| Strumento | In Excel recente | Che cosa aggiunge ESK |
+|---|---|---|
+| Specchia | Solo formule (DATI.ORDINA.PER, SCEGLI.RIGA) o una colonna d'appoggio | Sul posto, a gruppi, con formule e formati |
+| Ordina in modo casuale, Mescola | Formule con MATR.CASUALE, che cambiano a ogni ricalcolo | Sul posto, risultato fisso, con formule e formati |
+| Compatta | Vai a → Celle vuote → Elimina, solo in alto o a sinistra | Quattro direzioni, senza spostare le celle fuori dall'intervallo |
+| Numeri casuali | MATR.CASUALE: si ricalcola e può ripetere i numeri | Numeri fissi, senza duplicati, decimali a scelta |
+| Aggiungi SE.ERRORE | Nessun comando per più formule insieme | Tutto |
+| Sostituisci risultato | Solo per gli zeri: opzione del foglio o formato numerico | Qualsiasi risultato e valore sostitutivo |
+| Percentuali in numeri | Incolla speciale → Moltiplica per 100, poi cambio di formato | Un solo passaggio, solo sulle percentuali |
+| Crea fogli da un elenco | Pagine filtro di una tabella pivot, che copiano la pivot | Fogli vuoti da un elenco |
+| Ordina i fogli | Nessuna funzione trovata | Tutto |
+| Mostra i fogli nascosti | Scopri accetta più fogli in Microsoft 365 | Solo i fogli "molto nascosti" e lo spostamento in fondo |
+
 ## Checklist di prova in Excel
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
@@ -162,11 +205,16 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Riempi celle vuote: in basso, a destra, con righe filtrate; poi "Togli le ripetizioni" riporta allo stato iniziale.
 - [ ] Svuota celle: con celle "fantasma" vere (per esempio `=""` incollato come valore), poi Vai a → Celle vuote le trova.
 - [ ] Celle duplicate con foglio di riepilogo; Elenco univoco in un nuovo foglio e a partire da una cella.
+- [ ] Specchia e Ordina in modo casuale: tabella con formule sulla riga, un totale fuori dall'intervallo e righe colorate; Ctrl+Z annulla anche i formati.
+- [ ] Compatta nelle quattro direzioni; Mescola sul posto e in un altro foglio.
+- [ ] Numeri casuali in un foglio vuoto, senza duplicati e con decimali.
+- [ ] SE.ERRORE su formule con errori; Sostituisci risultato con 0; Percentuali con e senza formule.
+- [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-Le versioni fino alla 0.4.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
-Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
-API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.
+Le versioni 0.4.0 e 0.5.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
+API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).
