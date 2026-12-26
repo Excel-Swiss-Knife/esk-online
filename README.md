@@ -110,6 +110,7 @@ I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest
 
 ### Come si porta uno strumento
 
+0. Verifica che cosa offre già Excel recente, su web e desktop, nella documentazione Microsoft attuale. Se lo strumento non aggiunge nulla non si porta; altrimenti annota in `docs/porting-notes.md` che cosa ha in più.
 1. Leggi la maschera e il modulo VBA (estratti con `olevba` dall'asset `.xlam` della release).
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
 3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts`.

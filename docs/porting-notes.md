@@ -163,6 +163,23 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Ordina i fogli: Office.js non sa quali schede sono selezionate, quindi per ordinarne solo una parte si scelgono il primo e l'ultimo foglio. I numeri seguono il loro valore (Foglio2 prima di Foglio10).
 - Mostra i fogli nascosti: si sceglie quali; spostarli in fondo è una casella, in VBA avveniva sempre.
 
+## Confronto con le funzioni integrate di Excel
+
+Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
+
+| Strumento | In Excel recente | Che cosa aggiunge ESK |
+|---|---|---|
+| Specchia | Solo formule (DATI.ORDINA.PER, SCEGLI.RIGA) o una colonna d'appoggio | Sul posto, a gruppi, con formule e formati |
+| Ordina in modo casuale, Mescola | Formule con MATR.CASUALE, che cambiano a ogni ricalcolo | Sul posto, risultato fisso, con formule e formati |
+| Compatta | Vai a → Celle vuote → Elimina, solo in alto o a sinistra | Quattro direzioni, senza spostare le celle fuori dall'intervallo |
+| Numeri casuali | MATR.CASUALE: si ricalcola e può ripetere i numeri | Numeri fissi, senza duplicati, decimali a scelta |
+| Aggiungi SE.ERRORE | Nessun comando per più formule insieme | Tutto |
+| Sostituisci risultato | Solo per gli zeri: opzione del foglio o formato numerico | Qualsiasi risultato e valore sostitutivo |
+| Percentuali in numeri | Incolla speciale → Moltiplica per 100, poi cambio di formato | Un solo passaggio, solo sulle percentuali |
+| Crea fogli da un elenco | Pagine filtro di una tabella pivot, che copiano la pivot | Fogli vuoti da un elenco |
+| Ordina i fogli | Nessuna funzione trovata | Tutto |
+| Mostra i fogli nascosti | Scopri accetta più fogli in Microsoft 365 | Solo i fogli "molto nascosti" e lo spostamento in fondo |
+
 ## Checklist di prova in Excel
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
