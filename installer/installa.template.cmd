@@ -40,7 +40,7 @@ if errorlevel 1 goto benvenuto
 
 echo    {{NAME}} e' gia' installato. Che cosa vuoi fare?
 echo.
-echo       [P]  Ripara  (la scheda non compare o ha pulsanti vecchi)
+echo       [P]  Ripara  (la scheda non compare o ha voci vecchie)
 echo       [R]  Rimuovi
 echo       [E]  Esci
 echo.
@@ -103,7 +103,7 @@ echo    {{NAME}}. I tuoi file non vengono toccati, ma:
 echo.
 echo     * gli altri componenti presi da una cartella condivisa vanno riaggiunti
 echo     * alcuni componenti possono chiederti di accedere di nuovo
-echo     * le ultime opzioni usate negli strumenti tornano quelle iniziali
+echo     * si azzerano preferiti, ultimi usati e opzioni degli strumenti
 echo.
 echo    Salva il lavoro e chiudi Excel, Word, PowerPoint e Outlook.
 echo    Procedo?   [S] Si'   [N] No
