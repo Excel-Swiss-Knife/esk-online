@@ -16,22 +16,46 @@ export type ToolId =
   | "joinColumns"
   | "joinRows"
   | "duplicates"
+  | "deleteLines"
+  | "deletePartial"
+  | "insertRows"
+  | "insertColumns"
   | "copyVisible"
+  | "fill"
+  | "emptyCells"
+  | "duplicateCells"
+  | "uniqueList"
   | "splitSheet"
   | "sheetIndex";
 
-/** Schermata del riquadro: l'elenco degli strumenti o uno strumento. */
-export type ViewId = "home" | ToolId;
+export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
+
+/** Elenco completo o di una sola categoria. */
+export type ListId = "home" | `category-${Category}`;
+
+/** Schermata del riquadro: un elenco o uno strumento. */
+export type ViewId = ListId | ToolId;
+
+export function isList(view: ViewId): view is ListId {
+  return view === "home" || view.startsWith("category-");
+}
 
 type Listener = (view: ViewId) => void;
 let current: ViewId = "home";
+let lastList: ListId = "home";
 const listeners = new Set<Listener>();
 
 export function getView(): ViewId {
   return current;
 }
 
+/** Elenco da cui si è arrivati allo strumento, per tornare indietro. */
+export function getLastList(): ListId {
+  return lastList;
+}
+
 export function setView(view: ViewId): void {
+  if (isList(view)) lastList = view;
   current = view;
   listeners.forEach((l) => l(view));
 }

@@ -78,7 +78,6 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Stessi criteri di VBA (maiuscole/minuscole distinte, 1 e "1" uguali) ma con una mappa invece del doppio ciclo: molto più veloce su intervalli grandi.
 - Il rapporto finale appare nel riquadro invece che in un MsgBox.
 - Il colore si sceglie con il selettore del browser.
-- Lo strumento "Celle duplicate" (frmManageDuplicateCells) non è nel prototipo.
 
 ### Dividi foglio in più fogli/file (0.3.0)
 - **File separati**: un add-in non può scrivere in una cartella, quindi i file si scaricano (uno per uno o in un unico .zip) oppure si aprono come nuove cartelle da salvare. Excel web non permette nemmeno di leggere il file .xlsx aperto (`getFileAsync` lì dà solo PDF): i file si costruiscono da valori e formati letti con Office.js (`esk-core/src/xlsx.ts`).
@@ -103,11 +102,46 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Manca la colonna "Tipo foglio": Office.js non vede i fogli grafico e i fogli macro.
 - Usa lo stesso foglio `ESK_Sheets` di ESK desktop.
 
+### Elimina righe/colonne vuote o nascoste (0.4.0)
+- Una riga è vuota se lo è in tutto il foglio. In VBA, con "Considera vuote anche le formule", bastava che fosse vuota nell'intervallo e si perdevano i dati ai lati.
+- Si agisce solo dentro l'intervallo; VBA per colonne e righe nascoste partiva sempre dalla prima. Le "prime N" restano quelle del foglio, contate dopo le altre eliminazioni.
+- "Incolla valori prima di eliminare" funziona: in VBA la casella c'era ma non aveva effetto.
+- Con righe o colonne nascoste da eliminare il filtro attivo viene tolto (VBA lo faceva per le colonne). Altrimenti il filtro resta e si elimina una riga alla volta, perché Excel salta le righe nascoste di un blocco.
+- Con una sola cella selezionata si propone tutto il foglio: l'area dati attorno a una cella non contiene mai righe vuote.
+
+### Elimina righe parzialmente vuote (0.4.0)
+- La riga di intestazione non viene mai eliminata.
+
+### Inserisci righe e Inserisci colonne (0.4.0)
+- I subtotali sono formule `SUBTOTAL(9;…)` (SUBTOTALE) invece di valori: si aggiornano e non si sommano tra loro. Le righe filtrate non si contano.
+- Si sommano solo i campi con numeri; VBA scriveva 0 sotto i testi e sommava le date.
+- L'ultimo subtotale "ogni N" va in una riga inserita: VBA lo scriveva sopra ciò che c'era sotto la tabella.
+- "Ripeti la riga superiore" vale anche con "a ogni cambiamento"; in VBA non aveva effetto.
+
+### Riempi celle vuote e Togli le ripetizioni (0.4.0)
+- Riunisce Riempi in basso, Riempi a destra e i due annullamenti di ESK desktop.
+- La domanda sulle formule con risultato vuoto è diventata una casella (VBA controllava solo la prima formula).
+- Anche "Togli le ripetizioni" salta le celle nascoste.
+
+### Svuota celle apparentemente vuote (0.4.0)
+- Le formule si toccano solo con la loro casella: in VBA "solo spazi" svuotava anche quelle con risultato vuoto.
+- Con entrambe le caselle si svuotano anche le celle con spazi e caratteri non stampabili insieme.
+
+### Celle duplicate (0.4.0)
+- Si modificano solo le celle duplicate; VBA riscriveva l'intero intervallo come valori e le altre formule andavano perse.
+- Le celle con errori non si confrontano (in VBA fermavano la procedura).
+- Il riepilogo `ESK_Report` si riscrive e non diventa il foglio attivo.
+
+### Elenco univoco (0.4.0)
+- Se la destinazione contiene dati serve la spunta "Sovrascrivi".
+- Date e numeri mantengono il formato; le formule con risultato vuoto non diventano una voce.
+- Tipo "Numeri" o "Testo": VBA, se c'erano sia costanti sia formule, finiva per considerare tutte le celle.
+
 ## Checklist di prova in Excel
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
-- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe, colonne e celle, Fogli; ogni voce apre lo strumento giusto.
+- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne, Celle, Fogli; ogni voce apre lo strumento giusto.
 - [ ] Per ogni strumento della 0.2.0: l'anteprima corrisponde al risultato; Ctrl+Z annulla.
 - [ ] Ignora le celle nascoste: con un filtro attivo e con una colonna nascosta le celle non visibili restano intatte.
 - [ ] Ricodifica: importare un file `.sub` di ESK desktop; esportare (su desktop il download potrebbe non partire).
@@ -123,11 +157,16 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Copia celle visibili: da un intervallo filtrato verso un altro foglio e verso righe filtrate; testi come `007` restano testi.
 - [ ] Indice dei fogli: i collegamenti funzionano; rilanciandolo si aggiorna.
 - [ ] Dividi foglio con migliaia di righe non ordinate: tempi accettabili su web (si copia un blocco di righe contigue alla volta).
+- [ ] Elimina righe/colonne: vuote; nascoste a mano, raggruppate e filtrate; con "Trasforma prima in valori"; righe vuote con un filtro attivo su altre righe.
+- [ ] Inserisci righe: a ogni cambiamento con subtotali; numero preso da una colonna con riempimento; dentro una tabella di Excel.
+- [ ] Riempi celle vuote: in basso, a destra, con righe filtrate; poi "Togli le ripetizioni" riporta allo stato iniziale.
+- [ ] Svuota celle: con celle "fantasma" vere (per esempio `=""` incollato come valore), poi Vai a → Celle vuote le trova.
+- [ ] Celle duplicate con foglio di riepilogo; Elenco univoco in un nuovo foglio e a partire da una cella.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-La versione 0.3.1 è stata provata con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
-Restano ipotesi da confermare in Excel: il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
-API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio e Copia celle visibili (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.
+Le versioni fino alla 0.4.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
+API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano.

@@ -2,15 +2,13 @@
 import { groupBlocks, isDateFormat, pairRuns, type CellValue } from "@esk/core";
 import { ToolError } from "./errors";
 import { loadGrid, visibleLines } from "./grid";
-import type { CellPosition, TargetRange } from "./range";
+import { SHEET_COLS, SHEET_ROWS, type CellPosition, type TargetRange } from "./range";
 
 export interface CopyVisibleOptions {
   keepFormats: boolean;
   overwrite: boolean;
 }
 
-const SHEET_ROWS = 1048576;
-const SHEET_COLS = 16384;
 const COPIES_PER_SYNC = 300;
 
 /** Le prime `count` righe (o colonne) visibili del foglio a partire da `start`. */

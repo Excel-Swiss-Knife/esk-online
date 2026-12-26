@@ -2,7 +2,6 @@
 //   prod   → sito pubblico, costruito dal ramo main
 //   dev    → stesso sito, sottocartella /dev/, costruito dal ramo dev
 //   local  → https://localhost:3000, per chi sviluppa
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -28,25 +27,15 @@ export function currentChannel() {
   return name;
 }
 
-function render(name, officeVersion, revision) {
+export function renderManifest(name) {
   const c = CHANNELS[name];
+  // Office vuole 4 numeri e il validatore Microsoft rifiuta le versioni sotto la 1.0: la 0.3.2 diventa 1.0.3.2
   return template
     .replace(/<!--[\s\S]*?-->\n/, "")
     .replaceAll("{{BASE_URL}}", c.baseUrl)
     .replaceAll("{{ID}}", c.id)
-    .replaceAll("{{VERSION}}", officeVersion)
-    .replaceAll("{{REVISION}}", revision)
+    .replaceAll("{{VERSION}}", `1.${version}`)
     .replaceAll("{{NAME_SUFFIX}}", c.suffix);
-}
-
-/** Impronta del manifest senza il numero di versione: cambia solo se cambiano menu, testi, icone o indirizzi. */
-export function manifestRevision(name) {
-  return createHash("sha256").update(render(name, "", "")).digest("hex").slice(0, 8);
-}
-
-export function renderManifest(name) {
-  // Office vuole 4 numeri e il validatore Microsoft rifiuta le versioni sotto la 1.0: la 0.3.2 diventa 1.0.3.2
-  return render(name, `1.${version}`, manifestRevision(name));
 }
 
 /** Installatore per Windows: solo ASCII, perché cmd.exe non legge l'UTF-8. */

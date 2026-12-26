@@ -18,22 +18,47 @@ function toRect(range: Excel.Range): Rect {
 
 const RECT_PROPS = "rowIndex,columnIndex,rowCount,columnCount";
 
+export const SHEET_ROWS = 1048576;
+export const SHEET_COLS = 16384;
+
+/**
+ * Come restringere l'intervallo scelto:
+ * - "used": all'area usata del foglio;
+ * - "fromTop": all'area usata, tenendo però le righe e le colonne vuote che la precedono;
+ * - "fullLines": solo se comprende righe o colonne intere, altrimenti resta com'è.
+ */
+export type Clip = "used" | "fromTop" | "fullLines";
+
+function clipRect(rect: Rect, used: Rect, clip: Clip = "used"): Rect | null {
+  if (clip === "fullLines" && rect.rows < SHEET_ROWS && rect.cols < SHEET_COLS) return rect;
+  return intersect(rect, clip === "fromTop" ? fromTop(used) : used);
+}
+
+/** Il rettangolo che va da A1 all'ultima cella di `r`. */
+export const fromTop = (r: Rect): Rect => ({ row: 0, col: 0, rows: r.row + r.rows, cols: r.col + r.cols });
+
 /** Restringe un rettangolo all'area usata del foglio; null se non ci sono dati. */
-async function resizeToUsed(ctx: Excel.RequestContext, sheet: Excel.Worksheet, rect: Rect): Promise<Rect | null> {
+async function resizeToUsed(ctx: Excel.RequestContext, sheet: Excel.Worksheet, rect: Rect, clip?: Clip): Promise<Rect | null> {
   const used = sheet.getUsedRangeOrNullObject(true);
   used.load(RECT_PROPS);
   await ctx.sync();
   if (used.isNullObject) return null;
-  return intersect(rect, toRect(used));
+  return clipRect(rect, toRect(used), clip);
+}
+
+export interface SelectionOptions {
+  expandSingleCell?: boolean | "sheet";
+  singleColumn?: boolean;
+  clip?: Clip;
 }
 
 /**
  * Intervallo a partire dalla selezione corrente.
- * @param expandSingleCell con una sola cella selezionata usa l'area dati attorno
+ * @param expandSingleCell con una sola cella selezionata usa l'area dati attorno ("sheet": tutto il foglio)
  * @param singleColumn dell'area dati attorno tiene solo la colonna della cella (Dividi colonna)
  * @param selectIt seleziona nel foglio l'intervallo trovato, come fa ESK desktop
  */
-export async function rangeFromSelection(opts: { expandSingleCell?: boolean; singleColumn?: boolean; selectIt?: boolean } = {}): Promise<TargetRange | null> {
+export async function rangeFromSelection(opts: SelectionOptions & { selectIt?: boolean } = {}): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
     const sel = ctx.workbook.getSelectedRange();
     sel.load(RECT_PROPS + ",cellCount");
@@ -45,7 +70,9 @@ export async function rangeFromSelection(opts: { expandSingleCell?: boolean; sin
     if (used.isNullObject) return null;
     const usedRect = toRect(used);
     let rect: Rect | null = toRect(sel);
-    if (opts.expandSingleCell !== false && sel.cellCount === 1) {
+    if (opts.expandSingleCell === "sheet" && sel.cellCount === 1) {
+      rect = fromTop(usedRect);
+    } else if (opts.expandSingleCell !== false && sel.cellCount === 1) {
       used.load("values");
       await ctx.sync();
       const r = rect.row - usedRect.row;
@@ -57,7 +84,7 @@ export async function rangeFromSelection(opts: { expandSingleCell?: boolean; sin
           : { row: reg.row + usedRect.row, col: reg.col + usedRect.col, rows: reg.rows, cols: reg.cols };
       }
     }
-    rect = intersect(rect, usedRect);
+    rect = clipRect(rect, usedRect, opts.clip);
     if (!rect) return null;
     if (opts.selectIt) {
       sheet.getRangeByIndexes(rect.row, rect.col, rect.rows, rect.cols).select();
@@ -84,14 +111,14 @@ export function cleanAddress(address: string): string {
 }
 
 /** Intervallo da un indirizzo digitato dall'utente (es. "B2:B50" o "Foglio2!B2:B50"). */
-export async function rangeFromAddress(address: string): Promise<TargetRange | null> {
+export async function rangeFromAddress(address: string, clip?: Clip): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
     const sheet = sheetOf(ctx, address);
     sheet.load("name");
     const rng = sheet.getRange(cleanAddress(address));
     rng.load(RECT_PROPS);
     await ctx.sync();
-    const rect = await resizeToUsed(ctx, sheet, toRect(rng));
+    const rect = await resizeToUsed(ctx, sheet, toRect(rng), clip);
     if (!rect) return null;
     return { ...rect, sheet: sheet.name, address: rectText(rect) };
   });
@@ -127,7 +154,7 @@ export async function selectedCellAddress(): Promise<string> {
 }
 
 /** Area usata dell'intero foglio attivo (opzione "Intero foglio"). */
-export async function usedRangeOfActiveSheet(): Promise<TargetRange | null> {
+export async function usedRangeOfActiveSheet(clip?: Clip): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getActiveWorksheet();
     sheet.load("name");
@@ -135,7 +162,7 @@ export async function usedRangeOfActiveSheet(): Promise<TargetRange | null> {
     used.load(RECT_PROPS);
     await ctx.sync();
     if (used.isNullObject) return null;
-    const rect = toRect(used);
+    const rect = clip === "fromTop" ? fromTop(toRect(used)) : toRect(used);
     return { ...rect, sheet: sheet.name, address: rectText(rect) };
   });
 }

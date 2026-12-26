@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Input, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
-import { setView } from "../store";
+import { setView, type Category } from "../store";
 import { CATEGORIES, TOOLS, type ToolInfo } from "./registry";
 import { useStyles } from "./common";
 
@@ -30,11 +30,12 @@ function matches(tool: ToolInfo, query: string): boolean {
   return fold(query).split(/\s+/).every((w) => hay.includes(w));
 }
 
-export function Home() {
+/** Elenco degli strumenti, tutti o di una categoria. La ricerca guarda sempre in tutti. */
+export function Home({ category }: { category?: Category }) {
   const s = useStyles();
   const hs = useHomeStyles();
   const [query, setQuery] = useState("");
-  const found = TOOLS.filter((x) => matches(x, query));
+  const found = TOOLS.filter((x) => (query.trim() ? matches(x, query) : !category || x.category === category));
   return (
     <div className={s.form}>
       <Input
@@ -51,7 +52,7 @@ export function Home() {
         if (!tools.length) return null;
         return (
           <div key={c} className={s.section}>
-            <Text weight="semibold">{t(`app.cat.${c}`)}</Text>
+            {c !== category && <Text weight="semibold">{t(`app.cat.${c}`)}</Text>}
             {tools.map((x) => (
               <button key={x.id} type="button" className={hs.tool} onClick={() => setView(x.id)}>
                 <Text>{t(`tool.${x.id}`)}</Text>

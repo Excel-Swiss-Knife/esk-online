@@ -53,6 +53,14 @@ try {
   Assert (-not (Get-ItemProperty `$dev)."$manifestId") "la vecchia registrazione e' sparita"
   Assert (-not (Test-Path "`$env:LOCALAPPDATA\ExcelSwissKnife")) "la vecchia cartella e' sparita"
 
+  `$wef = "`$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef"
+  New-Item "`$wef\webview2\prova" -ItemType Directory -Force | Out-Null
+  Set-Content "`$wef\webview2\prova\vecchio.txt" "vecchio"
+  Set-Content "`$wef\..\altro.txt" "altro"
+  Add-Content `$log (& "$work\installa.cmd" /ripara)
+  Assert (`$LASTEXITCODE -eq 0 -and -not (Test-Path `$wef)) "la riparazione svuota la memoria dei componenti"
+  Assert (Test-Path "`$wef\..\altro.txt") "il resto di Office e' intatto"
+  Assert ((Test-Path `$key) -and (Test-Path "`$app\manifest.xml")) "dopo la riparazione e' ancora collegato"
   Add-Content `$log (& "$work\installa.cmd" /disinstalla)
   Assert (`$LASTEXITCODE -eq 0) "rimozione riuscita"
   Assert (-not (Test-Path `$key)) "rimuovendo il catalogo sparisce"
