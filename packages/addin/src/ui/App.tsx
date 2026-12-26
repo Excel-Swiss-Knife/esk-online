@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { getLastList, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
@@ -23,8 +23,8 @@ function BackButton({ to }: { to: ListId }) {
 
 export function App({ inExcel }: { inExcel: boolean }) {
   const s = useStyles();
-  const [view, setLocalView] = useState<ViewId>(getView());
-  useEffect(() => subscribeView(setLocalView), []);
+  const [{ view, notice }, setScreen] = useState<{ view: ViewId; notice: string | null }>({ view: getView(), notice: null });
+  useEffect(() => subscribeView((view, notice) => setScreen({ view, notice })), []);
 
   if (!inExcel) return <InstallPage />;
 
@@ -50,6 +50,11 @@ export function App({ inExcel }: { inExcel: boolean }) {
       <Text size={400} weight="semibold">
         {t(`tool.${tool.id}`)}
       </Text>
+      {notice && (
+        <MessageBar intent="info">
+          <MessageBarBody>{notice}</MessageBarBody>
+        </MessageBar>
+      )}
       {/* key: ogni strumento riparte pulito quando se ne sceglie un altro */}
       <div key={tool.id}>{supported ? tool.render() : <Text>{t("app.unsupported")}</Text>}</div>
     </div>

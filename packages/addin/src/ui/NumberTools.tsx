@@ -9,11 +9,10 @@ import {
   type RoundOptions,
   type TextToNumberOptions,
 } from "@esk/core";
+import { TO_NUMBER_DEFAULTS } from "../excel/quickActions";
 import { t } from "../i18n";
 import { CellTool } from "./CellTool";
 import { NumberField, useStyles } from "./common";
-
-const TO_NUMBER_DEFAULTS: TextToNumberOptions = { direction: "toNumber", decimal: ",", thousands: "." };
 
 export function ToNumbersTool() {
   const s = useStyles();

@@ -163,6 +163,15 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Ordina i fogli: Office.js non sa quali schede sono selezionate, quindi per ordinarne solo una parte si scelgono il primo e l'ultimo foglio. I numeri seguono il loro valore (Foglio2 prima di Foglio10).
 - Mostra i fogli nascosti: si sceglie quali; spostarli in fondo è una casella, in VBA avveniva sempre.
 
+### Clic destro, preferiti e ultimi usati (0.6.0)
+- Un componente può aggiungere **una sola voce** al clic destro sulle celle ([OfficeMenu](https://learn.microsoft.com/en-us/javascript/api/manifest/officemenu)): qui è un menu fisso, senza sottomenu. Non ci sono voci per le schede dei fogli, le intestazioni di riga e colonna e le pivot, che ESK desktop aveva.
+- Su Excel desktop il menu **non compare dentro le tabelle** di Excel, che hanno un clic destro diverso; su Excel web sì ([office-js#6612](https://github.com/OfficeDev/office-js/issues/6612)).
+- Le voci sono quelle del menu Celle di ESK desktop già portate online. Mancano formato numerico, copia come e incolla valori, che online non ci sono ancora.
+- Senza puntini la voce agisce subito sulla selezione (le "CTX" di VBA); con i puntini apre lo strumento. Le voci immediate non chiedono conferma, perché Ctrl+Z annulla, e se non c'è nulla da modificare aprono lo strumento con un avviso.
+- Le voci immediate mantengono le formule (VBA le trasformava in valori) e saltano le celle nascoste, anche nelle conversioni tra testo e numeri. "Testo in numeri" usa gli ultimi separatori scelti nello strumento.
+- Ultimi usati: 5, come "LastRunLimit" ma non configurabile. Conta l'esecuzione, non l'apertura. I preferiti non si ripetono tra gli ultimi usati.
+- Preferiti e ultimi usati stanno nel browser (o nel PC) dell'utente, come le opzioni: valgono per tutti i file ma non passano da un computer all'altro, e "Ripara" li azzera.
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -210,11 +219,13 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Numeri casuali in un foglio vuoto, senza duplicati e con decimali.
 - [ ] SE.ERRORE su formule con errori; Sostituisci risultato con 0; Percentuali con e senza formule.
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
+- [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
+- [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-Le versioni 0.4.0 e 0.5.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Le versioni 0.4.0, 0.5.0 e 0.6.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).

@@ -16,6 +16,7 @@ import { ToolError } from "../excel/errors";
 import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type SelectionOptions, type TargetRange } from "../excel/range";
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
+import { getView, isList, markUsed } from "../store";
 
 export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
@@ -135,10 +136,15 @@ export function useRunner() {
 }
 
 export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome; progress?: string; label?: string }) {
+  const onRun = () => {
+    const view = getView();
+    if (!isList(view)) markUsed(view);
+    props.onRun();
+  };
   return (
     <>
       <div>
-        <Button appearance="primary" disabled={props.busy || props.disabled} onClick={props.onRun}>
+        <Button appearance="primary" disabled={props.busy || props.disabled} onClick={onRun}>
           {props.busy ? <Spinner size="tiny" label={props.progress || t("common.running")} /> : (props.label ?? t("common.run"))}
         </Button>
       </div>

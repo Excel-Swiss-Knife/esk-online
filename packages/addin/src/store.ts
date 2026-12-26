@@ -51,7 +51,7 @@ export function isList(view: ViewId): view is ListId {
   return view === "home" || view.startsWith("category-");
 }
 
-type Listener = (view: ViewId) => void;
+type Listener = (view: ViewId, notice: string | null) => void;
 let current: ViewId = "home";
 let lastList: ListId = "home";
 const listeners = new Set<Listener>();
@@ -65,10 +65,11 @@ export function getLastList(): ListId {
   return lastList;
 }
 
-export function setView(view: ViewId): void {
+/** @param notice messaggio da mostrare sopra lo strumento, per i comandi del clic destro che non hanno potuto lavorare */
+export function setView(view: ViewId, notice: string | null = null): void {
   if (isList(view)) lastList = view;
   current = view;
-  listeners.forEach((l) => l(view));
+  listeners.forEach((l) => l(view, notice));
 }
 
 export function subscribeView(l: Listener): () => void {
@@ -76,23 +77,58 @@ export function subscribeView(l: Listener): () => void {
   return () => listeners.delete(l);
 }
 
-/** La versione DEV sta sullo stesso sito di quella pubblica e ne condivide l'archivio: le opzioni vanno tenute separate. */
-const optionsPrefix = BUILD.channel === "dev" ? "esk-dev.options" : "esk.options";
+/** La versione DEV sta sullo stesso sito di quella pubblica e ne condivide l'archivio: i dati vanno tenuti separati. */
+const storagePrefix = BUILD.channel === "dev" ? "esk-dev" : "esk";
 
-/** Opzioni dell'ultimo utilizzo, come "Ultime" in ESK desktop. Restano nel browser dell'utente. */
-export function loadOptions<T>(tool: ToolId, defaults: T): T {
+function read(key: string): unknown {
   try {
-    const raw = localStorage.getItem(`${optionsPrefix}.${tool}`);
-    return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+    return JSON.parse(localStorage.getItem(`${storagePrefix}.${key}`) ?? "null");
   } catch {
-    return defaults;
+    return null;
   }
 }
 
-export function saveOptions<T>(tool: ToolId, options: T): void {
+function write(key: string, value: unknown): void {
   try {
-    localStorage.setItem(`${optionsPrefix}.${tool}`, JSON.stringify(options));
+    localStorage.setItem(`${storagePrefix}.${key}`, JSON.stringify(value));
   } catch {
     /* archiviazione non disponibile: si ignora */
   }
+}
+
+/** Opzioni dell'ultimo utilizzo, come "Ultime" in ESK desktop. Restano nel browser dell'utente. */
+export function loadOptions<T>(tool: ToolId, defaults: T): T {
+  const saved = read(`options.${tool}`);
+  return saved ? { ...defaults, ...saved } : defaults;
+}
+
+export function saveOptions<T>(tool: ToolId, options: T): void {
+  write(`options.${tool}`, options);
+}
+
+/**
+ * Preferiti e ultimi strumenti usati. Si rileggono a ogni richiesta, perché un'altra cartella di lavoro
+ * aperta ha il suo riquadro ma lo stesso archivio.
+ */
+function loadTools(key: "favorites" | "recents"): ToolId[] {
+  const saved = read(key);
+  return Array.isArray(saved) ? saved : [];
+}
+
+export const loadFavorites = () => loadTools("favorites");
+export const loadRecents = () => loadTools("recents");
+
+/** Aggiunge lo strumento in fondo ai preferiti, o lo toglie. */
+export function toggleFavorite(tool: ToolId): void {
+  const list = loadFavorites();
+  write("favorites", list.includes(tool) ? list.filter((x) => x !== tool) : [...list, tool]);
+}
+
+/** Da chiamare quando uno strumento viene eseguito: lo porta in cima agli ultimi usati. */
+export function markUsed(tool: ToolId): void {
+  write("recents", [tool, ...loadRecents().filter((x) => x !== tool)]);
+}
+
+export function clearRecents(): void {
+  write("recents", []);
 }
