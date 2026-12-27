@@ -13,10 +13,14 @@ export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8
 // L'indirizzo pubblico si può cambiare con la variabile ESK_BASE_URL.
 const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
 
-// catalogId e la cartella %LOCALAPPDATA%\<nome> sono gli stessi usati dal pulsante in ESK desktop: non cambiarli.
+// Excel mostra un solo catalogo di tipo cartella condivisa: tutte le versioni usano questo e la cartella %LOCALAPPDATA%\ESK Online,
+// ognuna con il proprio file. Il pulsante in ESK desktop usa gli stessi valori: non cambiarli.
+const CATALOG_ID = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71}";
+const OLD_DEV_CATALOG_ID = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72}"; // fino alla 0.6.1
+
 export const CHANNELS = {
-  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", catalogId: "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71}", installer: "installa-esk-online.cmd" },
-  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", catalogId: "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72}", installer: "installa-esk-online-dev.cmd" },
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", file: "manifest.xml", installer: "installa-esk-online.cmd" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", file: "manifest-dev.xml", installer: "installa-esk-online-dev.cmd" },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
 
@@ -45,9 +49,12 @@ export function renderInstaller(name) {
   const text = readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
     .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
     .replaceAll("{{ID}}", c.id)
-    .replaceAll("{{CATALOG_ID}}", c.catalogId)
+    .replaceAll("{{CATALOG_ID}}", CATALOG_ID)
+    .replaceAll("{{OLD_DEV_CATALOG_ID}}", OLD_DEV_CATALOG_ID)
+    .replaceAll("{{MANIFEST_FILE}}", c.file)
+    .replaceAll("{{DEV_MANIFEST_FILE}}", CHANNELS.dev.file)
     .replaceAll("{{OTHER_NAME}}", `ESK Online${other.suffix}`)
-    .replaceAll("{{OTHER_CATALOG_ID}}", other.catalogId)
+    .replaceAll("{{OTHER_MANIFEST_FILE}}", other.file)
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
     .replaceAll("{{CHANNEL}}", name)
     .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")

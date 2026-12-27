@@ -24,12 +24,14 @@ jobs:
       - name: Valida il manifest con il servizio Microsoft
         continue-on-error: true
         run: npm run validate
+      # Senza ESK_CHANNEL aggiunge a dist/ anche l'installatore pubblico
+      - run: npm run manifest
       - uses: actions/upload-artifact@v4
         with:
           name: installatore
           path: dist/*.cmd
 
-  # L'installatore va provato su un Windows vero. Scarica il manifest già pubblicato della versione DEV.
+  # L'installatore va provato su un Windows vero. Scarica i manifest già pubblicati.
   installatore:
     needs: test
     runs-on: windows-latest
@@ -39,4 +41,7 @@ jobs:
         with:
           name: installatore
           path: dist
-      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd
+      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd dist/installa-esk-online.cmd
+      - name: TEMPORANEO schermate
+        if: always()
+        run: ./scripts/tmp-shots.ps1
