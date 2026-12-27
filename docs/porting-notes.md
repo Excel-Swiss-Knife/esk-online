@@ -172,12 +172,11 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Ultimi usati: 5, come "LastRunLimit" ma non configurabile. Conta l'esecuzione, non l'apertura. I preferiti non si ripetono tra gli ultimi usati.
 - Preferiti e ultimi usati stanno nel browser (o nel PC) dell'utente, come le opzioni: valgono per tutti i file ma non passano da un computer all'altro, e "Ripara" li azzera.
 
-### Donazioni, contatti e link
+### Donazioni e sito web
 - Il promemoria per le donazioni è un riquadro sotto il risultato di uno strumento, non una finestra: non blocca il lavoro. Compare dopo un numero casuale di esecuzioni riuscite (25-50) e non più di una volta ogni 14 giorni; 180 giorni dopo aver aperto la pagina delle donazioni; mai più con "Non mostrare più". I valori sono in `esk-core/src/reminder.ts`.
 - Il conteggio è un solo numero, resta sul dispositivo e non viene inviato. Contano anche le voci del clic destro, ma il promemoria aspetta il riquadro.
-- Il modulo di contatto è quello del sito (Contact Form 7), aperto in una finestra di Excel con la Dialog API: `modulo.html` serve perché la prima pagina deve stare sul dominio di ESK Online ([Microsoft](https://learn.microsoft.com/office/dev/add-ins/develop/dialog-api-in-office-add-ins)). Non si invia dal riquadro perché il modulo usa reCAPTCHA.
-- In alternativa "Contatti e link" prepara un'email per il programma di posta dell'utente, come il fallback `mailto` di ESK desktop: ESK Online non invia dati. "Copia messaggio" serve a chi non ha un programma di posta. Non si allega un registro degli errori.
-- I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
+- Dei contatti resta solo il sito ufficiale, con un pulsante sulla barra e un collegamento nel riquadro. Form, email precompilata e social sono stati tolti: finestre e programma di posta fanno comparire troppi avvisi di Excel.
+- I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è; se il browser la blocca, il pulsante della barra apre il riquadro con il collegamento ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
 
 ## Confronto con le funzioni integrate di Excel
 
@@ -228,7 +227,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
 - [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
-- [ ] Contatti e link: "Apri il modulo di contatto" apre la finestra con il modulo del sito e un messaggio di prova arriva (web e desktop); "Apri nella posta" apre il programma di posta con il messaggio, "Copia messaggio" funziona, i collegamenti si aprono nel browser (web e desktop).
+- [ ] "Sito web" sulla barra e nel riquadro apre il sito nel browser, e con quali avvisi (web e desktop).
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 

@@ -1,16 +1,24 @@
-/** Indirizzi del progetto, gli stessi di ESK desktop e del sito. */
+/** Indirizzi del progetto, gli stessi di ESK desktop. */
 export const LINKS = {
-  website: "https://www.excelswissknife.com",
+  website: "https://www.excelswissknife.com/",
   donate: "https://www.excelswissknife.com/donate/",
-  contacts: "https://www.excelswissknife.com/contatti/",
-  youtube: "https://www.youtube.com/c/excelswissknife",
-  facebook: "https://www.facebook.com/excelswissknife",
-  instagram: "https://www.instagram.com/excelswissknife",
-  linkedin: "https://www.linkedin.com/company/42119340",
-  github: "https://github.com/Excel-Swiss-Knife/excelswissknife",
 } as const;
-
-export const EMAIL = "info@excelswissknife.com";
 
 /** Su Excel desktop apre il browser dell'utente; su Excel web questa API non c'è e basta una nuova scheda. */
 export const hasBrowserWindow = () => Office.context.requirements.isSetSupported("OpenBrowserWindowApi", "1.1");
+
+/**
+ * Apre un sito da un pulsante della barra di Excel. Restituisce false se il browser ha bloccato la nuova scheda:
+ * su Excel web il clic avviene fuori dalla pagina di ESK Online e può non contare come gesto dell'utente.
+ */
+export function openSite(url: string): boolean {
+  if (hasBrowserWindow()) {
+    Office.context.ui.openBrowserWindow(url);
+    return true;
+  }
+  // Senza "noopener", con cui il risultato è sempre null
+  const tab = window.open(url, "_blank");
+  if (!tab) return false;
+  tab.opener = null;
+  return true;
+}

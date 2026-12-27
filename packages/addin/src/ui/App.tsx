@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { getLastList, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
 import { subscribeReminder, thankReminder } from "../reminder";
 import { LINKS } from "../links";
-import { ContactsPage } from "./ContactsPage";
 import { DonateCard } from "./DonateCard";
 import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
@@ -51,26 +50,15 @@ export function App({ inExcel }: { inExcel: boolean }) {
 
   if (!inExcel) return <InstallPage />;
 
-  if (view === "contacts") {
-    return (
-      <div className={s.root}>
-        <BackButton to="home" />
-        <Text size={500} weight="semibold">
-          {t("app.contacts")}
-        </Text>
-        <ContactsPage />
-      </div>
-    );
-  }
-
+  const message = notice && (
+    <MessageBar intent="info">
+      <MessageBarBody>{notice}</MessageBarBody>
+    </MessageBar>
+  );
   const tool = TOOLS.find((x) => x.id === view);
   if (!tool) {
     const category = CATEGORIES.find((c) => view === `category-${c}`);
-    const contacts = (
-      <Link as="button" onClick={() => setView("contacts")}>
-        {t("app.contacts")}
-      </Link>
-    );
+    const website = <ExternalLink href={LINKS.website}>{t("app.website")}</ExternalLink>;
     return (
       <div className={s.root}>
         {category && <BackButton to="home" />}
@@ -78,13 +66,14 @@ export function App({ inExcel }: { inExcel: boolean }) {
           <Text size={500} weight="semibold">
             {category ? t(`app.cat.${category}`) : t("app.title")}
           </Text>
-          {/* L'elenco è lungo: in fondo i contatti non li troverebbe nessuno */}
-          {!category && contacts}
+          {/* L'elenco è lungo: in fondo il sito non lo troverebbe nessuno */}
+          {!category && website}
         </div>
+        {message}
         {/* key: passando da un elenco all'altro la ricerca riparte vuota */}
         <Home key={view} category={category} />
         <div className={s.footer}>
-          {contacts}
+          {website}
           <ExternalLink href={LINKS.donate} onOpen={thankReminder}>
             {t("donate.button")}
           </ExternalLink>
@@ -100,11 +89,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
       <Text size={400} weight="semibold">
         {t(`tool.${tool.id}`)}
       </Text>
-      {notice && (
-        <MessageBar intent="info">
-          <MessageBarBody>{notice}</MessageBarBody>
-        </MessageBar>
-      )}
+      {message}
       {/* key: ogni strumento riparte pulito quando se ne sceglie un altro */}
       <div key={tool.id}>{supported ? tool.render() : <Text>{t("app.unsupported")}</Text>}</div>
       {reminder && <DonateCard onClose={() => setReminder(false)} />}
