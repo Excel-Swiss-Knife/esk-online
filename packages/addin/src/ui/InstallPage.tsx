@@ -50,19 +50,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Pagina mostrata quando il sito si apre nel browser invece che dentro Excel. */
 export function InstallPage() {
   const s = useStyles();
-  const dev = BUILD.channel === "dev";
+  const { name } = BUILD;
+  const beta = BUILD.channel === "beta";
   // Download diretto: il file scaricato è l'XML originale, non la pagina del browser
   const manifestButton = (
-    <Button as="a" href="manifest.xml" download={dev ? "esk-online-dev-manifest.xml" : "esk-online-manifest.xml"}>
+    <Button as="a" href="manifest.xml" download={`${name.toLowerCase().replaceAll(" ", "-")}-manifest.xml`}>
       {t("install.download")}
     </Button>
   );
-  const name = dev ? "ESK Online DEV" : "ESK Online";
   return (
     <div className={s.root}>
       <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
         {name}
       </Text>
+      {beta && <Text>{t("install.beta.intro")}</Text>}
       <Text>{t("install.intro")}</Text>
       <Section title={t("install.windows")}>
         <div>
@@ -102,10 +103,18 @@ export function InstallPage() {
           <li>{t("install.web.upload")}</li>
         </ol>
         <Text>{t("install.web.done")}</Text>
+        {beta && <Text>{t("install.beta.web")}</Text>}
       </Section>
       <Section title={t("install.update")}>
         <Text>{t("install.update.how")}</Text>
       </Section>
+      {beta && (
+        <Section title={t("install.beta.back")}>
+          <Text>
+            {t("install.beta.back.how")} <a href="../">{t("install.beta.back.link")}</a>
+          </Text>
+        </Section>
+      )}
     </div>
   );
 }

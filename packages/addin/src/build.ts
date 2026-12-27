@@ -1,7 +1,9 @@
 /** Dati fissati alla compilazione (vedi vite.config.ts e scripts/channels.mjs). */
 declare const __ESK_BUILD__: {
-  channel: "prod" | "dev" | "local";
+  channel: "prod" | "beta" | "dev" | "local";
   version: string;
+  /** Nome mostrato in Excel, per esempio "ESK Online BETA". */
+  name: string;
   /** Nome del file .cmd pubblicato accanto alla pagina; vuoto nella versione locale. */
   installer: string;
 };

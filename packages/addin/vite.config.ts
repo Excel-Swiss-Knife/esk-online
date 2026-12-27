@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 // @ts-expect-error: script JavaScript senza tipi, usato anche da build-manifest.mjs
 import { CHANNELS, currentChannel, version } from "../../scripts/channels.mjs";
@@ -13,13 +13,19 @@ async function httpsOptions() {
   }
 }
 
+// Le versioni BETA e DEV stanno su un sito pubblico: almeno non devono comparire nei motori di ricerca.
+const noIndex: Plugin = {
+  name: "esk-noindex",
+  transformIndexHtml: () => [{ tag: "meta", attrs: { name: "robots", content: "noindex, nofollow" }, injectTo: "head" }],
+};
+
 export default defineConfig(async ({ command }) => {
   const channel = command === "serve" ? "local" : currentChannel();
   return {
     base: "./",
     // Letto da src/build.ts
-    define: { __ESK_BUILD__: JSON.stringify({ channel, version, installer: CHANNELS[channel].installer ?? "" }) },
-    plugins: [react()],
+    define: { __ESK_BUILD__: JSON.stringify({ channel, version, name: `ESK Online${CHANNELS[channel].suffix}`, installer: CHANNELS[channel].installer ?? "" }) },
+    plugins: [react(), ...(channel === "prod" ? [] : [noIndex])],
     server: command === "serve" ? { port: 3000, strictPort: true, https: await httpsOptions() } : undefined,
     build: {
       outDir: "../../dist",

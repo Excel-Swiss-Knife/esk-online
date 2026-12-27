@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, dev]
+    branches: [main, beta, dev]
 
 jobs:
   test:
@@ -24,14 +24,19 @@ jobs:
       - name: Valida il manifest con il servizio Microsoft
         continue-on-error: true
         run: npm run validate
-      # Senza ESK_CHANNEL aggiunge a dist/ anche l'installatore pubblico
+      # Aggiunge a dist/ gli installatori BETA e pubblico. I loro manifest servono alla prova su Windows
+      - run: npm run manifest && mv dist/manifest.xml dist/manifest-beta.xml
+        env:
+          ESK_CHANNEL: beta
       - run: npm run manifest
       - uses: actions/upload-artifact@v4
         with:
           name: installatore
-          path: dist/*.cmd
+          path: |
+            dist/*.cmd
+            dist/*.xml
 
-  # L'installatore va provato su un Windows vero. Scarica i manifest già pubblicati.
+  # L'installatore va provato su un Windows vero, con i manifest appena generati.
   installatore:
     needs: test
     runs-on: windows-latest
@@ -41,4 +46,4 @@ jobs:
         with:
           name: installatore
           path: dist
-      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd dist/installa-esk-online.cmd
+      - run: ./scripts/test-installer.ps1 dist
