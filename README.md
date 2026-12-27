@@ -3,7 +3,7 @@
 Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web, su Windows e su Mac.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione, un menu nel clic destro sulle celle e una pagina con contatti e link:
+> **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
 > - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
 > - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda, percentuali in numeri
 > - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale
@@ -75,7 +75,7 @@ Il caricamento resta nella memoria del browser: se si svuota la cache o si cambi
 Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della barra aprono una categoria il cui elenco arriva dal sito.
 **La barra e il menu del clic destro non vanno cambiati tra una versione e l'altra.** Excel per Windows ne conserva una copia: dopo una modifica al manifest nemmeno riavvio e
 "Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
-Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
+Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il pulsante "Sito web" dalla versione successiva alla 0.6.2: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
 ### 4. Cosa provare

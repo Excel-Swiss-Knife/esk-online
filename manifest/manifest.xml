@@ -139,6 +139,30 @@
                   </Action>
                 </Control>
               </Group>
+              <!-- Gruppo a parte: Excel ammette al massimo 6 pulsanti per gruppo -->
+              <Group id="ESK.Group.Site">
+                <Label resid="Group.Site.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Site.16"/>
+                  <bt:Image size="32" resid="Site.32"/>
+                  <bt:Image size="80" resid="Site.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ESK.Site">
+                  <Label resid="Site.Label"/>
+                  <Supertip>
+                    <Title resid="Site.Label"/>
+                    <Description resid="Site.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Site.16"/>
+                    <bt:Image size="32" resid="Site.32"/>
+                    <bt:Image size="80" resid="Site.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openWebsite</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
               <Label resid="Tab.Label"/>
             </CustomTab>
           </ExtensionPoint>
@@ -394,6 +418,9 @@
         <bt:Image id="Category.Sheets.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-16.png"/>
         <bt:Image id="Category.Sheets.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-32.png"/>
         <bt:Image id="Category.Sheets.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-80.png"/>
+        <bt:Image id="Site.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-16.png"/>
+        <bt:Image id="Site.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-32.png"/>
+        <bt:Image id="Site.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
@@ -402,6 +429,8 @@
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Online"/>
         <bt:String id="Group.Tools.Label" DefaultValue="Strumenti"/>
+        <bt:String id="Group.Site.Label" DefaultValue="Informazioni"/>
+        <bt:String id="Site.Label" DefaultValue="Sito web"/>
         <bt:String id="Home.Label" DefaultValue="Tutti gli strumenti"/>
         <bt:String id="Category.Text.Label" DefaultValue="Testo"/>
         <bt:String id="Category.Numbers.Label" DefaultValue="Numeri"/>
@@ -425,6 +454,7 @@
         <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
       </bt:ShortStrings>
       <bt:LongStrings>
+        <bt:String id="Site.Tooltip" DefaultValue="Apre nel browser il sito di Excel Swiss Knife."/>
         <bt:String id="Home.Tooltip" DefaultValue="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
         <bt:String id="Category.Text.Tooltip" DefaultValue="Apre gli strumenti per modificare i testi."/>
         <bt:String id="Category.Numbers.Tooltip" DefaultValue="Apre gli strumenti per convertire e modificare i numeri."/>
