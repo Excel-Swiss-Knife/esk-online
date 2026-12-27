@@ -42,6 +42,3 @@ jobs:
           name: installatore
           path: dist
       - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd dist/installa-esk-online.cmd
-      - name: TEMPORANEO schermate
-        if: always()
-        run: ./scripts/tmp-shots.ps1
