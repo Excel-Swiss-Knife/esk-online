@@ -5,7 +5,7 @@
   "install.windows": "Excel per Windows",
   "install.windows.download": "Scarica l'installatore",
   "install.windows.open": "Apri il file scaricato e segui le istruzioni. È un file di testo: per leggere che cosa fa, aprilo con Blocco note.",
-  "install.windows.remove": "Per rimuovere ESK Online, o per ripararlo se la scheda non compare, apri di nuovo lo stesso file.",
+  "install.windows.remove": "Se la scheda non compare, o se vuoi rimuovere ESK Online, apri di nuovo lo stesso file: ti chiede che cosa fare.",
   "install.windows.manual": "Preferisci farlo a mano?",
   "install.windows.folder": "Crea questa cartella e mettici il file di configurazione:",
   "install.windows.trust": "In Excel apri File → Opzioni → Centro protezione → Impostazioni Centro protezione → Cataloghi di componenti aggiuntivi attendibili.",

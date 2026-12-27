@@ -38,19 +38,24 @@ call :logo
 "%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1
 if errorlevel 1 goto benvenuto
 
-echo    {{NAME}} e' gia' installato. Che cosa vuoi fare?
+echo    {{NAME}} e' gia' collegato a Excel su questo PC.
+echo    Strumenti e correzioni arrivano da soli: non serve reinstallarlo.
+call :altra
 echo.
-echo       [P]  Ripara  (la scheda non compare o ha voci vecchie)
+echo       [A]  Aggiungi di nuovo  (non vedo la scheda in Excel)
+echo       [P]  Ripara             (la scheda ha voci vecchie, o A non basta)
 echo       [R]  Rimuovi
-echo       [E]  Esci
+echo       [E]  Esci senza cambiare nulla
 echo.
-"%SYS%\choice.exe" /c PRE /n /m "> Premi P, R oppure E: "
-if errorlevel 3 exit /b 0
-if errorlevel 2 goto disinstalla
-goto ripara
+"%SYS%\choice.exe" /c APRE /n /m "> Premi A, P, R oppure E: "
+if errorlevel 4 exit /b 0
+if errorlevel 3 goto rimuovi
+if errorlevel 2 goto ripara
+goto installa
 
 :benvenuto
-echo    Ciao! Aggiungo a Excel la scheda {{NAME}}.
+echo    Ciao! {{NAME}} non e' installato: lo aggiungo a Excel.
+call :altra
 echo.
 echo     * Non installo programmi, solo un file di configurazione
 echo     * Vale solo per il tuo utente, senza privilegi di amministratore
@@ -120,6 +125,16 @@ if exist "%MEMORIA%\" rd /s /q "%MEMORIA%" 2>nul
 if exist "%MEMORIA%\" goto err_memoria
 goto installa
 
+:rimuovi
+call :logo
+echo    Sto per RIMUOVERE {{NAME}} da Excel.
+echo    I tuoi file non vengono toccati. Per rimetterlo riapri questo file.
+echo.
+echo    Lo rimuovo?   [S] Si'   [N] No
+echo.
+"%SYS%\choice.exe" /c SN /n /m "> Premi S oppure N: "
+if errorlevel 2 exit /b 0
+
 :disinstalla
 if defined INTERATTIVO call :logo
 "%SYS%\reg.exe" delete "%CHIAVE%" /f >nul 2>&1
@@ -132,6 +147,15 @@ call :pulisci
 echo    {{NAME}} e' stato rimosso. Chiudi e riapri Excel.
 set "ESITO=0"
 goto fine
+
+:altra
+rem  La versione pubblica e quella DEV convivono: hanno cartella, chiave e scheda proprie
+"%SYS%\reg.exe" query "%WEF%\TrustedCatalogs\{{OTHER_CATALOG_ID}}" /v Url >nul 2>&1
+if errorlevel 1 exit /b 0
+echo.
+echo    Su questo PC c'e' anche {{OTHER_NAME}}, che ha una scheda sua:
+echo    qualunque cosa scegli qui, quella resta com'e'.
+exit /b 0
 
 :pulisci
 rem  Toglie quello che ha lasciato la prima versione di questo file (0.3.2)
