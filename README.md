@@ -3,7 +3,7 @@
 Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web, su Windows e su Mac.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
+> **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione, un menu nel clic destro sulle celle e una pagina con contatti e link:
 > - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
 > - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda, percentuali in numeri
 > - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale

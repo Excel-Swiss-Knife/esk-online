@@ -172,6 +172,12 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Ultimi usati: 5, come "LastRunLimit" ma non configurabile. Conta l'esecuzione, non l'apertura. I preferiti non si ripetono tra gli ultimi usati.
 - Preferiti e ultimi usati stanno nel browser (o nel PC) dell'utente, come le opzioni: valgono per tutti i file ma non passano da un computer all'altro, e "Ripara" li azzera.
 
+### Donazioni, contatti e link
+- Il promemoria per le donazioni è un riquadro sotto il risultato di uno strumento, non una finestra: non blocca il lavoro. Compare dopo un numero casuale di esecuzioni riuscite (25-50) e non più di una volta ogni 14 giorni; 180 giorni dopo aver aperto la pagina delle donazioni; mai più con "Non mostrare più". I valori sono in `esk-core/src/reminder.ts`.
+- Il conteggio è un solo numero, resta sul dispositivo e non viene inviato. Contano anche le voci del clic destro, ma il promemoria aspetta il riquadro.
+- "Contatti e link" prepara un'email per il programma di posta dell'utente, come il fallback `mailto` di ESK desktop: ESK Online non invia dati. "Copia messaggio" serve a chi non ha un programma di posta. Non si allega un registro degli errori.
+- I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -221,6 +227,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
 - [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
+- [ ] Contatti e link: "Apri nella posta" apre il programma di posta con il messaggio, "Copia messaggio" funziona, i collegamenti si aprono nel browser (web e desktop).
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
