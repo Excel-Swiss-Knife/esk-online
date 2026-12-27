@@ -10,8 +10,8 @@
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online"/>
   <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
-  <IconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-64.png"/>
+  <IconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-64.png"/>
   <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
   <Hosts>
     <Host Name="Workbook"/>
@@ -376,9 +376,9 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-80.png"/>
+        <bt:Image id="Icon.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-80.png"/>
         <bt:Image id="Category.Text.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-16.png"/>
         <bt:Image id="Category.Text.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-32.png"/>
         <bt:Image id="Category.Text.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-80.png"/>
