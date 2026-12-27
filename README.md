@@ -42,7 +42,9 @@ Apri **https://excel-swiss-knife.github.io/esk-online/**.
 1. Scarica l'installatore (`installa-esk-online.cmd`), aprilo e segui le istruzioni.
 2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
 
-Per riparare o rimuovere ESK Online si apre di nuovo lo stesso file. La versione pubblica e quella DEV sono indipendenti e possono stare insieme. Il sorgente è `installer/installa.template.cmd`:
+Per riparare o rimuovere ESK Online si apre di nuovo lo stesso file. La versione pubblica e quella DEV possono stare insieme:
+usano la stessa cartella e lo stesso catalogo, con due file diversi, perché Excel mostra un solo catalogo di tipo cartella condivisa.
+Il sorgente è `installer/installa.template.cmd`:
 scarica il manifest in `%LOCALAPPDATA%\ESK Online` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
 
 **Excel per Windows, a mano**

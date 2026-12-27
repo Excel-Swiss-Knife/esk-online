@@ -6,7 +6,7 @@ rem
 rem  Che cosa fa, solo per il tuo utente e senza privilegi di amministratore:
 rem   1. scarica il file di configurazione di {{NAME}} (testo XML) da
 rem      {{MANIFEST_URL}}
-rem   2. lo salva nella cartella %LOCALAPPDATA%\{{NAME}}
+rem   2. lo salva nella cartella %LOCALAPPDATA%\ESK Online
 rem   3. indica a Excel quella cartella come catalogo attendibile, nel registro:
 rem      HKCU\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs
 rem  Non installa programmi. Rilanciandolo si ripara o si rimuove.
@@ -16,10 +16,16 @@ setlocal EnableExtensions DisableDelayedExpansion
 set "NOME={{NAME}}"
 set "ID={{ID}}"
 set "URL={{MANIFEST_URL}}"
-set "CARTELLA=%LOCALAPPDATA%\{{NAME}}"
+rem  Excel mostra UN SOLO catalogo di tipo cartella condivisa: la versione pubblica e quella DEV
+rem  stanno percio' nella stessa cartella e nello stesso catalogo, con due file diversi
+set "CARTELLA=%LOCALAPPDATA%\ESK Online"
+set "MANIFESTO={{MANIFEST_FILE}}"
 set "WEF=HKCU\Software\Microsoft\Office\16.0\WEF"
 set "CATALOGO={{CATALOG_ID}}"
 set "CHIAVE=%WEF%\TrustedCatalogs\%CATALOGO%"
+rem  Fino alla 0.6.1 la DEV aveva cartella e catalogo propri
+set "CHIAVEDEV=%WEF%\TrustedCatalogs\{{OLD_DEV_CATALOG_ID}}"
+set "CARTELLADEV=%LOCALAPPDATA%\ESK Online DEV"
 set "MEMORIA=%LOCALAPPDATA%\Microsoft\Office\16.0\Wef"
 set "SYS=%SystemRoot%\System32"
 set "VECCHIA=%LOCALAPPDATA%\ExcelSwissKnife"
@@ -35,8 +41,8 @@ title {{NAME}} per Excel
 mode con: cols=80 lines=32
 color F0
 call :logo
-"%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1
-if errorlevel 1 goto benvenuto
+call :presente "%MANIFESTO%"
+if not defined PRESENTE goto benvenuto
 
 echo    {{NAME}} e' gia' collegato a Excel su questo PC.
 echo    Strumenti e correzioni arrivano da soli: non serve reinstallarlo.
@@ -80,14 +86,16 @@ if errorlevel 1 goto err_scarica
 echo    [2/3]  Controllo che sia integro...
 "%SYS%\findstr.exe" /i /c:"%ID%" manifest.nuovo >nul || goto err_contenuto
 "%SYS%\findstr.exe" /c:"</OfficeApp>" manifest.nuovo >nul || goto err_contenuto
-move /y manifest.nuovo manifest.xml >nul || goto err_scarica
+move /y manifest.nuovo "%MANIFESTO%" >nul || goto err_scarica
 popd
 
 echo    [3/3]  Lo collego a Excel...
 "%SYS%\reg.exe" add "%CHIAVE%" /v Id /t REG_SZ /d "%CATALOGO%" /f >nul || goto err_registro
-"%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\{{NAME}}" /f >nul || goto err_registro
+"%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\ESK Online" /f >nul || goto err_registro
 "%SYS%\reg.exe" add "%CHIAVE%" /v Flags /t REG_DWORD /d 1 /f >nul || goto err_registro
+call :unisci
 call :pulisci
+call :estranei
 echo.
 echo    ------------------------------------------------------------------------
 echo     {{VERDE}}FATTO!{{NERO}}  Manca un solo passaggio, da fare una volta:
@@ -97,6 +105,10 @@ echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
 echo      3.  Scegli CARTELLA CONDIVISA, poi {{NAME}} e Aggiungi
 echo.
 echo     La scheda resta sulla barra di Excel e si aggiorna da sola.
+if defined PRESENTE echo     Se manca la scheda {{OTHER_NAME}}, aggiungila dallo stesso elenco.
+if defined ESTRANEO echo.
+if defined ESTRANEO echo     Attenzione: Excel mostra una sola cartella condivisa e qui ce n'e' un'altra:
+if defined ESTRANEO echo     "%ESTRANEO%"
 echo    ------------------------------------------------------------------------
 set "ESITO=0"
 goto fine
@@ -137,24 +149,60 @@ if errorlevel 2 exit /b 0
 
 :disinstalla
 if defined INTERATTIVO call :logo
+call :unisci
+if exist "%CARTELLA%\%MANIFESTO%" del "%CARTELLA%\%MANIFESTO%"
+rem  Il catalogo resta se serve ancora all'altra versione
+if exist "%CARTELLA%\{{OTHER_MANIFEST_FILE}}" goto rimosso
 "%SYS%\reg.exe" delete "%CHIAVE%" /f >nul 2>&1
 "%SYS%\reg.exe" query "%CHIAVE%" >nul 2>&1
 if not errorlevel 1 goto err_registro
-if exist "%CARTELLA%\manifest.xml" del "%CARTELLA%\manifest.xml"
 rem  rd senza /s: toglie la cartella solo se e' vuota
 if exist "%CARTELLA%\" rd "%CARTELLA%" 2>nul
+:rimosso
 call :pulisci
 echo    {{NAME}} e' stato rimosso. Chiudi e riapri Excel.
 set "ESITO=0"
 goto fine
 
+:presente
+rem  PRESENTE vale 1 se il file indicato e' installato
+set "PRESENTE="
+"%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1 && if exist "%CARTELLA%\%~1" set "PRESENTE=1"
+if not "%~1"=="{{DEV_MANIFEST_FILE}}" exit /b 0
+"%SYS%\reg.exe" query "%CHIAVEDEV%" /v Url >nul 2>&1 && set "PRESENTE=1"
+exit /b 0
+
 :altra
-rem  La versione pubblica e quella DEV convivono: hanno cartella, chiave e scheda proprie
-"%SYS%\reg.exe" query "%WEF%\TrustedCatalogs\{{OTHER_CATALOG_ID}}" /v Url >nul 2>&1
-if errorlevel 1 exit /b 0
+call :presente "{{OTHER_MANIFEST_FILE}}"
+if not defined PRESENTE exit /b 0
 echo.
-echo    Su questo PC c'e' anche {{OTHER_NAME}}, che ha una scheda sua:
-echo    qualunque cosa scegli qui, quella resta com'e'.
+echo    Su questo PC c'e' anche {{OTHER_NAME}}, che ha una scheda sua: non la tolgo.
+exit /b 0
+
+:unisci
+rem  Porta la vecchia installazione DEV nel catalogo comune
+"%SYS%\reg.exe" query "%CHIAVEDEV%" >nul 2>&1 || goto unisci_fine
+if not exist "%CARTELLA%\" mkdir "%CARTELLA%"
+if not exist "%CARTELLA%\{{DEV_MANIFEST_FILE}}" if exist "%CARTELLADEV%\manifest.xml" move /y "%CARTELLADEV%\manifest.xml" "%CARTELLA%\{{DEV_MANIFEST_FILE}}" >nul
+if exist "%CARTELLADEV%\manifest.xml" del "%CARTELLADEV%\manifest.xml"
+if exist "%CARTELLADEV%\" rd "%CARTELLADEV%" 2>nul
+"%SYS%\reg.exe" delete "%CHIAVEDEV%" /f >nul 2>&1
+:unisci_fine
+rem  Serve per il messaggio finale: c'e' anche l'altra versione?
+call :presente "{{OTHER_MANIFEST_FILE}}"
+exit /b 0
+
+:estranei
+rem  Cerca altre cartelle condivise registrate come catalogo (non le tocca)
+set "ESTRANEO="
+for /f "tokens=2,*" %%A in ('%SYS%\reg.exe query "%WEF%\TrustedCatalogs" /s /v Url 2^>nul') do call :estraneo "%%B"
+exit /b 0
+:estraneo
+set "U=%~1"
+if not defined U exit /b 0
+if not "%U:~0,2%"=="\\" exit /b 0
+if /i "%U%"=="%RETE%\ESK Online" exit /b 0
+set "ESTRANEO=%U%"
 exit /b 0
 
 :pulisci
