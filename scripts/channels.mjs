@@ -41,10 +41,13 @@ export function renderManifest(name) {
 /** Installatore per Windows: solo ASCII, perché cmd.exe non legge l'UTF-8. */
 export function renderInstaller(name) {
   const c = CHANNELS[name];
+  const other = CHANNELS[name === "dev" ? "prod" : "dev"];
   const text = readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
     .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
     .replaceAll("{{ID}}", c.id)
     .replaceAll("{{CATALOG_ID}}", c.catalogId)
+    .replaceAll("{{OTHER_NAME}}", `ESK Online${other.suffix}`)
+    .replaceAll("{{OTHER_CATALOG_ID}}", other.catalogId)
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
     .replaceAll("{{CHANNEL}}", name)
     .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")

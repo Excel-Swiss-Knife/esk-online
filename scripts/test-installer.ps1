@@ -34,6 +34,9 @@ try {
   New-Item `$dev -Force | Out-Null
   Set-ItemProperty `$dev -Name "$manifestId" -Value "`$old\manifest.xml"
   Set-ItemProperty `$dev -Name "altro-addin" -Value "C:\altro.xml"
+  `$public = `$key.Replace("2E72", "2E71")
+  New-Item `$public -Force | Out-Null
+  Set-ItemProperty `$public -Name "Url" -Value "\\localhost\C`$\pubblica"
   New-Item `$old -ItemType Directory -Force | Out-Null
   Set-Content "`$old\manifest.xml" "vecchio"
 
@@ -66,6 +69,7 @@ try {
   Assert (-not (Test-Path `$key)) "rimuovendo il catalogo sparisce"
   Assert (-not (Test-Path `$app)) "rimuovendo la cartella sparisce"
   Assert ((Get-ItemProperty `$dev)."altro-addin" -eq "C:\altro.xml") "gli altri add-in sono intatti"
+  Assert ((Get-ItemProperty `$public).Url -eq "\\localhost\C`$\pubblica") "la versione pubblica e' intatta"
   Add-Content `$log "FINE"
 } catch { Add-Content `$log "ERRORE `$_" }
 "@ | Set-Content "$work\prova.ps1" -Encoding utf8BOM
