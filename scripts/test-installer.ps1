@@ -41,8 +41,8 @@ try {
   # Che cosa c'è nel catalogo, letto dal percorso che usa Excel
   function Installed {
     if (-not (Test-Path `$key)) { return "" }
-    `$ids = Get-ChildItem -LiteralPath (Get-ItemProperty `$key).Url | Sort-Object Name | ForEach-Object { ([xml](Get-Content -LiteralPath `$_.FullName -Raw)).OfficeApp.Id }
-    `$ids -join " "
+    `$ids = Get-ChildItem -LiteralPath (Get-ItemProperty `$key).Url | ForEach-Object { ([xml](Get-Content -LiteralPath `$_.FullName -Raw)).OfficeApp.Id }
+    (`$ids | Sort-Object) -join " "
   }
   `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
   Assert (-not `$admin) "l'utente di prova non e' amministratore"
@@ -59,7 +59,7 @@ try {
   Set-Content "`$app DEV\manifest.xml" "<OfficeApp><Id>$devId</Id></OfficeApp>"
 
   Run "pubblica" "/installa"
-  Assert ((Installed) -eq "$devId $publicId") "la pubblica si aggiunge alla vecchia DEV, che passa nel catalogo comune"
+  Assert ((Installed) -eq "$publicId $devId") "la pubblica si aggiunge alla vecchia DEV, che passa nel catalogo comune"
   Assert (-not (Test-Path `$devKey) -and -not (Test-Path "`$app DEV")) "il vecchio catalogo DEV e' sparito"
   Assert (@(Get-ChildItem `$catalogs).Count -eq 1) "c'e' un solo catalogo"
   Assert ((Get-ItemProperty `$key).Id -eq "$catalog" -and (Get-ItemProperty `$key).Flags -eq 1) "il catalogo e' registrato"
@@ -68,13 +68,13 @@ try {
 
   Run "dev" "/installa"
   Run "dev" "/installa"
-  Assert ((Installed) -eq "$devId $publicId") "aggiungendo la DEV la pubblica resta"
+  Assert ((Installed) -eq "$publicId $devId") "aggiungendo la DEV la pubblica resta"
   Assert (-not (Get-ItemProperty `$developer)."$devId") "la vecchia registrazione e' sparita"
   Assert (-not (Test-Path "`$env:LOCALAPPDATA\ExcelSwissKnife")) "la vecchia cartella e' sparita"
 
   Add-Content `$log (& "$work\rotto.cmd" /installa 2>`$null)
   Assert (`$LASTEXITCODE -eq 1) "un download fallito viene segnalato"
-  Assert ((Installed) -eq "$devId $publicId") "un download fallito non cambia nulla"
+  Assert ((Installed) -eq "$publicId $devId") "un download fallito non cambia nulla"
 
   `$wef = "`$env:LOCALAPPDATA\Microsoft\Office\16.0\Wef"
   New-Item "`$wef\webview2\prova" -ItemType Directory -Force | Out-Null
@@ -83,7 +83,7 @@ try {
   Run "dev" "/ripara"
   Assert (-not (Test-Path `$wef)) "la riparazione svuota la memoria dei componenti"
   Assert (Test-Path "`$wef\..\altro.txt") "il resto di Office e' intatto"
-  Assert ((Installed) -eq "$devId $publicId") "dopo la riparazione ci sono ancora entrambe"
+  Assert ((Installed) -eq "$publicId $devId") "dopo la riparazione ci sono ancora entrambe"
 
   Run "dev" "/disinstalla"
   Assert ((Installed) -eq "$publicId") "rimuovendo la DEV resta la pubblica"
