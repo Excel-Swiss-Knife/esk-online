@@ -96,10 +96,10 @@ try {
   Assert ((Installed) -eq "$publicId $devId") "dopo la riparazione ci sono ancora entrambe"
 
   Run "beta" "/installa"
-  Assert ((Installed) -eq "$betaId $devId") "la BETA prende il posto della pubblica e la DEV resta"
+  Assert ((Installed) -eq "$devId $betaId") "la BETA prende il posto della pubblica e la DEV resta"
   Assert (`$output.Contains("scegli Ripara")) "la sostituzione viene segnalata"
   Run "beta" "/installa"
-  Assert ((Installed) -eq "$betaId $devId" -and -not `$output.Contains("scegli Ripara")) "reinstallare la BETA non sostituisce nulla"
+  Assert ((Installed) -eq "$devId $betaId" -and -not `$output.Contains("scegli Ripara")) "reinstallare la BETA non sostituisce nulla"
   Run "pubblica" "/installa"
   Assert ((Installed) -eq "$publicId $devId") "la pubblica prende il posto della BETA"
   Assert (`$output.Contains("scegli Ripara")) "anche il ritorno alla pubblica viene segnalato"
