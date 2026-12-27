@@ -44,11 +44,15 @@ export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 /** Elenco completo o di una sola categoria. */
 export type ListId = "home" | `category-${Category}`;
 
-/** Schermata del riquadro: un elenco o uno strumento. */
-export type ViewId = ListId | ToolId;
+/** Schermata del riquadro: un elenco, la pagina dei contatti o uno strumento. */
+export type ViewId = ListId | "contacts" | ToolId;
 
 export function isList(view: ViewId): view is ListId {
   return view === "home" || view.startsWith("category-");
+}
+
+export function isTool(view: ViewId): view is ToolId {
+  return !isList(view) && view !== "contacts";
 }
 
 type Listener = (view: ViewId, notice: string | null) => void;
@@ -80,7 +84,7 @@ export function subscribeView(l: Listener): () => void {
 /** La versione DEV sta sullo stesso sito di quella pubblica e ne condivide l'archivio: i dati vanno tenuti separati. */
 const storagePrefix = BUILD.channel === "dev" ? "esk-dev" : "esk";
 
-function read(key: string): unknown {
+export function read(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(`${storagePrefix}.${key}`) ?? "null");
   } catch {
@@ -88,7 +92,7 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown): void {
+export function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(`${storagePrefix}.${key}`, JSON.stringify(value));
   } catch {

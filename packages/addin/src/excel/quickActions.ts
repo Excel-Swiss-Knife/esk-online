@@ -4,6 +4,7 @@
  */
 import { caseTransform, textToNumberTransform, type CaseMode, type CellTransform, type TextToNumberOptions } from "@esk/core";
 import { t } from "../i18n";
+import { noteRun } from "../reminder";
 import { loadOptions, markUsed, setView, type ToolId } from "../store";
 import { ToolError } from "./errors";
 import { canSkipHidden } from "./grid";
@@ -49,6 +50,7 @@ export async function runQuickAction(action: QuickAction): Promise<void> {
     const target = await rangeFromSelection({ expandSingleCell: false });
     if (target && (await action.run(target)) > 0) {
       markUsed(action.tool);
+      noteRun(false);
       return;
     }
     notice = t("quick.nothing");

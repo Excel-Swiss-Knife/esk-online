@@ -21,3 +21,4 @@ export * from "./rearrange";
 export * from "./randomFill";
 export * from "./formulaTools";
 export * from "./sheetTools";
+export * from "./reminder";

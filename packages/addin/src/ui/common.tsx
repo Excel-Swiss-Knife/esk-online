@@ -16,7 +16,8 @@ import { ToolError } from "../excel/errors";
 import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type SelectionOptions, type TargetRange } from "../excel/range";
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
-import { getView, isList, markUsed } from "../store";
+import { noteRun } from "../reminder";
+import { getView, isTool, markUsed } from "../store";
 
 export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
@@ -124,7 +125,9 @@ export function useRunner() {
     setBusy(true);
     setOutcome(null);
     try {
-      setOutcome(await fn());
+      const result = await fn();
+      setOutcome(result);
+      if (result?.kind === "success") noteRun(true);
     } catch (e) {
       if (e instanceof ToolError) setOutcome({ kind: "error", text: t(e.key, e.params) });
       else setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
@@ -138,7 +141,7 @@ export function useRunner() {
 export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome; progress?: string; label?: string }) {
   const onRun = () => {
     const view = getView();
-    if (!isList(view)) markUsed(view);
+    if (isTool(view)) markUsed(view);
     props.onRun();
   };
   return (
