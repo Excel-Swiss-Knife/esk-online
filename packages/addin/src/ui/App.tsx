@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { canLeaveBeta, leaveBeta } from "../channel";
@@ -9,6 +9,7 @@ import { LINKS } from "../links";
 import { DonateCard } from "./DonateCard";
 import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
+import { InfoPage } from "./InfoPage";
 import { InstallPage } from "./InstallPage";
 import { CATEGORIES, TOOLS } from "./registry";
 
@@ -56,6 +57,18 @@ export function App({ inExcel }: { inExcel: boolean }) {
       <MessageBarBody>{notice}</MessageBarBody>
     </MessageBar>
   );
+  if (view === "info") {
+    return (
+      <div className={s.root}>
+        <BackButton to={getLastList()} />
+        <Text size={500} weight="semibold">
+          {BUILD.name}
+        </Text>
+        {message}
+        <InfoPage />
+      </div>
+    );
+  }
   const tool = TOOLS.find((x) => x.id === view);
   if (!tool) {
     const category = CATEGORIES.find((c) => view === `category-${c}`);
@@ -78,6 +91,9 @@ export function App({ inExcel }: { inExcel: boolean }) {
           <ExternalLink href={LINKS.donate} onOpen={thankReminder}>
             {t("donate.button")}
           </ExternalLink>
+          <Link as="button" onClick={() => setView("info")}>
+            {t("info.title")}
+          </Link>
         </div>
         <Text size={200}>{t("app.version", { version: BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`) })}</Text>
         {canLeaveBeta() && (

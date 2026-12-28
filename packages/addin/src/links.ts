@@ -2,6 +2,8 @@
 export const LINKS = {
   website: "https://www.excelswissknife.com/",
   donate: "https://www.excelswissknife.com/donate/",
+  contacts: "https://www.excelswissknife.com/contatti/",
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
 } as const;
 
 /** Su Excel desktop apre il browser dell'utente; su Excel web questa API non c'è e basta una nuova scheda. */
