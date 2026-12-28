@@ -75,7 +75,7 @@ Il caricamento resta nella memoria del browser: se si svuota la cache o si cambi
 Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della barra aprono una categoria il cui elenco arriva dal sito.
 **La barra e il menu del clic destro non vanno cambiati tra una versione e l'altra.** Excel per Windows ne conserva una copia: dopo una modifica al manifest nemmeno riavvio e
 "Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
-Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il pulsante "Sito web" dalla versione successiva alla 0.6.2: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
+Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "Excel Swiss Knife" (donazioni, sito web, informazioni) dalla 0.7.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
 ### 4. Cosa provare

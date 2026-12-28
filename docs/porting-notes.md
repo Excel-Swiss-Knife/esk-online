@@ -175,8 +175,9 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 ### Donazioni e sito web
 - Il promemoria per le donazioni è un riquadro sotto il risultato di uno strumento, non una finestra: non blocca il lavoro. Compare dopo un numero casuale di esecuzioni riuscite (25-50) e non più di una volta ogni 14 giorni; 180 giorni dopo aver aperto la pagina delle donazioni; mai più con "Non mostrare più". I valori sono in `esk-core/src/reminder.ts`.
 - Il conteggio è un solo numero, resta sul dispositivo e non viene inviato. Contano anche le voci del clic destro, ma il promemoria aspetta il riquadro.
-- Dei contatti resta solo il sito ufficiale, con un pulsante sulla barra e un collegamento nel riquadro. Form, email precompilata e social sono stati tolti: finestre e programma di posta fanno comparire troppi avvisi di Excel.
-- I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è; se il browser la blocca, il pulsante della barra apre il riquadro con il collegamento ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
+- Sulla barra ci sono Donazioni, Sito web e Informazioni. Le informazioni (versione, data di rilascio, licenza, autore, contatti) stanno nel riquadro, non in una finestra. "Contatti" apre la pagina del sito: niente form in finestra, email precompilata o social, che fanno comparire troppi avvisi di Excel.
+- La data di rilascio è quella dell'ultimo commit del ramo pubblicato: non va scritta a mano.
+- I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è; se il browser la blocca, i pulsanti della barra aprono le informazioni con i collegamenti ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
 
 ## Confronto con le funzioni integrate di Excel
 
@@ -227,7 +228,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
 - [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
-- [ ] "Sito web" sulla barra e nel riquadro apre il sito nel browser, e con quali avvisi (web e desktop).
+- [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 

@@ -17,7 +17,7 @@ import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, 
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
 import { noteRun } from "../reminder";
-import { getView, isList, markUsed } from "../store";
+import { getView, isTool, markUsed } from "../store";
 
 export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
@@ -141,7 +141,7 @@ export function useRunner() {
 export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome; progress?: string; label?: string }) {
   const onRun = () => {
     const view = getView();
-    if (!isList(view)) markUsed(view);
+    if (isTool(view)) markUsed(view);
     props.onRun();
   };
   return (

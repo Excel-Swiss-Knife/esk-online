@@ -4,6 +4,7 @@
 //   beta   → stesso sito, sottocartella /beta/, costruito dal ramo beta: accesso anticipato per chi ha donato
 //   dev    → stesso sito, sottocartella /dev/, costruito dal ramo dev
 //   local  → https://localhost:3000, per chi sviluppa
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -11,6 +12,15 @@ import { dirname, join } from "node:path";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const template = readFileSync(join(root, "manifest/manifest.template.xml"), "utf8");
 export const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+
+/** Data di rilascio (AAAA-MM-GG): quella dell'ultimo commit, che su main è il rilascio. Senza git, oggi. */
+export function releaseDate() {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%cs"], { cwd: root, encoding: "utf8" }).trim();
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
 
 // L'indirizzo pubblico si può cambiare con la variabile ESK_BASE_URL.
 const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");

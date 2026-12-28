@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd9</Id>
-  <Version>1.0.6.3</Version>
+  <Version>1.0.7.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online (locale)"/>
@@ -147,6 +147,21 @@
                   <bt:Image size="32" resid="Site.32"/>
                   <bt:Image size="80" resid="Site.80"/>
                 </Icon>
+                <Control xsi:type="Button" id="ESK.Donate">
+                  <Label resid="Donate.Label"/>
+                  <Supertip>
+                    <Title resid="Donate.Label"/>
+                    <Description resid="Donate.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Donate.16"/>
+                    <bt:Image size="32" resid="Donate.32"/>
+                    <bt:Image size="80" resid="Donate.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openDonate</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="ESK.Site">
                   <Label resid="Site.Label"/>
                   <Supertip>
@@ -160,6 +175,21 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>openWebsite</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="ESK.Info">
+                  <Label resid="Info.Label"/>
+                  <Supertip>
+                    <Title resid="Info.Label"/>
+                    <Description resid="Info.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Info.16"/>
+                    <bt:Image size="32" resid="Info.32"/>
+                    <bt:Image size="80" resid="Info.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openInfo</FunctionName>
                   </Action>
                 </Control>
               </Group>
@@ -421,6 +451,12 @@
         <bt:Image id="Site.16" DefaultValue="https://localhost:3000/assets/menu-site-16.png"/>
         <bt:Image id="Site.32" DefaultValue="https://localhost:3000/assets/menu-site-32.png"/>
         <bt:Image id="Site.80" DefaultValue="https://localhost:3000/assets/menu-site-80.png"/>
+        <bt:Image id="Donate.16" DefaultValue="https://localhost:3000/assets/menu-donate-16.png"/>
+        <bt:Image id="Donate.32" DefaultValue="https://localhost:3000/assets/menu-donate-32.png"/>
+        <bt:Image id="Donate.80" DefaultValue="https://localhost:3000/assets/menu-donate-80.png"/>
+        <bt:Image id="Info.16" DefaultValue="https://localhost:3000/assets/menu-info-16.png"/>
+        <bt:Image id="Info.32" DefaultValue="https://localhost:3000/assets/menu-info-32.png"/>
+        <bt:Image id="Info.80" DefaultValue="https://localhost:3000/assets/menu-info-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html"/>
@@ -429,8 +465,10 @@
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Online (locale)"/>
         <bt:String id="Group.Tools.Label" DefaultValue="Strumenti"/>
-        <bt:String id="Group.Site.Label" DefaultValue="Informazioni"/>
+        <bt:String id="Group.Site.Label" DefaultValue="Excel Swiss Knife"/>
+        <bt:String id="Donate.Label" DefaultValue="Donazioni"/>
         <bt:String id="Site.Label" DefaultValue="Sito web"/>
+        <bt:String id="Info.Label" DefaultValue="Informazioni"/>
         <bt:String id="Home.Label" DefaultValue="Tutti gli strumenti"/>
         <bt:String id="Category.Text.Label" DefaultValue="Testo"/>
         <bt:String id="Category.Numbers.Label" DefaultValue="Numeri"/>
@@ -454,6 +492,8 @@
         <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
       </bt:ShortStrings>
       <bt:LongStrings>
+        <bt:String id="Donate.Tooltip" DefaultValue="Apre nel browser la pagina per sostenere lo sviluppo con un'offerta."/>
+        <bt:String id="Info.Tooltip" DefaultValue="Mostra versione, data di rilascio, licenza, autore e contatti."/>
         <bt:String id="Site.Tooltip" DefaultValue="Apre nel browser il sito di Excel Swiss Knife."/>
         <bt:String id="Home.Tooltip" DefaultValue="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
         <bt:String id="Category.Text.Tooltip" DefaultValue="Apre gli strumenti per modificare i testi."/>

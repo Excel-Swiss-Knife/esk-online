@@ -44,11 +44,15 @@ export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 /** Elenco completo o di una sola categoria. */
 export type ListId = "home" | `category-${Category}`;
 
-/** Schermata del riquadro: un elenco o uno strumento. */
-export type ViewId = ListId | ToolId;
+/** Schermata del riquadro: un elenco, le informazioni sul programma o uno strumento. */
+export type ViewId = ListId | "info" | ToolId;
 
 export function isList(view: ViewId): view is ListId {
   return view === "home" || view.startsWith("category-");
+}
+
+export function isTool(view: ViewId): view is ToolId {
+  return !isList(view) && view !== "info";
 }
 
 type Listener = (view: ViewId, notice: string | null) => void;
