@@ -23,6 +23,7 @@ export function InfoPage() {
     ["info.version", BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`)],
     ["info.date", formatDate(BUILD.date)],
     ["info.author", "Enrico Galli"],
+    ["info.compat", t("info.compat.value")],
   ];
   return (
     <div className={s.form}>
