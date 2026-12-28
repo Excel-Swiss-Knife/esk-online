@@ -18,8 +18,8 @@
   <DefaultLocale>it-IT</DefaultLocale>
   <DisplayName DefaultValue="ESK Online{{NAME_SUFFIX}}"/>
   <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
-  <IconUrl DefaultValue="{{BASE_URL}}assets/esk-online-32.png"/>
-  <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-online-64.png"/>
+  <IconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-64.png"/>
   <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
   <Hosts>
     <Host Name="Workbook"/>
@@ -438,33 +438,33 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="{{BASE_URL}}assets/esk-online-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="{{BASE_URL}}assets/esk-online-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="{{BASE_URL}}assets/esk-online-80.png"/>
-        <bt:Image id="Category.Text.16" DefaultValue="{{BASE_URL}}assets/menu-text-16.png"/>
-        <bt:Image id="Category.Text.32" DefaultValue="{{BASE_URL}}assets/menu-text-32.png"/>
-        <bt:Image id="Category.Text.80" DefaultValue="{{BASE_URL}}assets/menu-text-80.png"/>
-        <bt:Image id="Category.Numbers.16" DefaultValue="{{BASE_URL}}assets/menu-numbers-16.png"/>
-        <bt:Image id="Category.Numbers.32" DefaultValue="{{BASE_URL}}assets/menu-numbers-32.png"/>
-        <bt:Image id="Category.Numbers.80" DefaultValue="{{BASE_URL}}assets/menu-numbers-80.png"/>
-        <bt:Image id="Category.Rows.16" DefaultValue="{{BASE_URL}}assets/menu-rows-16.png"/>
-        <bt:Image id="Category.Rows.32" DefaultValue="{{BASE_URL}}assets/menu-rows-32.png"/>
-        <bt:Image id="Category.Rows.80" DefaultValue="{{BASE_URL}}assets/menu-rows-80.png"/>
-        <bt:Image id="Category.Cells.16" DefaultValue="{{BASE_URL}}assets/menu-cells-16.png"/>
-        <bt:Image id="Category.Cells.32" DefaultValue="{{BASE_URL}}assets/menu-cells-32.png"/>
-        <bt:Image id="Category.Cells.80" DefaultValue="{{BASE_URL}}assets/menu-cells-80.png"/>
-        <bt:Image id="Category.Sheets.16" DefaultValue="{{BASE_URL}}assets/menu-sheets-16.png"/>
-        <bt:Image id="Category.Sheets.32" DefaultValue="{{BASE_URL}}assets/menu-sheets-32.png"/>
-        <bt:Image id="Category.Sheets.80" DefaultValue="{{BASE_URL}}assets/menu-sheets-80.png"/>
-        <bt:Image id="Site.16" DefaultValue="{{BASE_URL}}assets/menu-site-16.png"/>
-        <bt:Image id="Site.32" DefaultValue="{{BASE_URL}}assets/menu-site-32.png"/>
-        <bt:Image id="Site.80" DefaultValue="{{BASE_URL}}assets/menu-site-80.png"/>
-        <bt:Image id="Donate.16" DefaultValue="{{BASE_URL}}assets/menu-donate-16.png"/>
-        <bt:Image id="Donate.32" DefaultValue="{{BASE_URL}}assets/menu-donate-32.png"/>
-        <bt:Image id="Donate.80" DefaultValue="{{BASE_URL}}assets/menu-donate-80.png"/>
-        <bt:Image id="Info.16" DefaultValue="{{BASE_URL}}assets/menu-info-16.png"/>
-        <bt:Image id="Info.32" DefaultValue="{{BASE_URL}}assets/menu-info-32.png"/>
-        <bt:Image id="Info.80" DefaultValue="{{BASE_URL}}assets/menu-info-80.png"/>
+        <bt:Image id="Icon.16" DefaultValue="{{BASE_URL}}assets/esk-online-blue-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="{{BASE_URL}}assets/esk-online-blue-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="{{BASE_URL}}assets/esk-online-blue-80.png"/>
+        <bt:Image id="Category.Text.16" DefaultValue="{{BASE_URL}}assets/menu-text-blue-16.png"/>
+        <bt:Image id="Category.Text.32" DefaultValue="{{BASE_URL}}assets/menu-text-blue-32.png"/>
+        <bt:Image id="Category.Text.80" DefaultValue="{{BASE_URL}}assets/menu-text-blue-80.png"/>
+        <bt:Image id="Category.Numbers.16" DefaultValue="{{BASE_URL}}assets/menu-numbers-blue-16.png"/>
+        <bt:Image id="Category.Numbers.32" DefaultValue="{{BASE_URL}}assets/menu-numbers-blue-32.png"/>
+        <bt:Image id="Category.Numbers.80" DefaultValue="{{BASE_URL}}assets/menu-numbers-blue-80.png"/>
+        <bt:Image id="Category.Rows.16" DefaultValue="{{BASE_URL}}assets/menu-rows-blue-16.png"/>
+        <bt:Image id="Category.Rows.32" DefaultValue="{{BASE_URL}}assets/menu-rows-blue-32.png"/>
+        <bt:Image id="Category.Rows.80" DefaultValue="{{BASE_URL}}assets/menu-rows-blue-80.png"/>
+        <bt:Image id="Category.Cells.16" DefaultValue="{{BASE_URL}}assets/menu-cells-blue-16.png"/>
+        <bt:Image id="Category.Cells.32" DefaultValue="{{BASE_URL}}assets/menu-cells-blue-32.png"/>
+        <bt:Image id="Category.Cells.80" DefaultValue="{{BASE_URL}}assets/menu-cells-blue-80.png"/>
+        <bt:Image id="Category.Sheets.16" DefaultValue="{{BASE_URL}}assets/menu-sheets-blue-16.png"/>
+        <bt:Image id="Category.Sheets.32" DefaultValue="{{BASE_URL}}assets/menu-sheets-blue-32.png"/>
+        <bt:Image id="Category.Sheets.80" DefaultValue="{{BASE_URL}}assets/menu-sheets-blue-80.png"/>
+        <bt:Image id="Site.16" DefaultValue="{{BASE_URL}}assets/menu-site-blue-16.png"/>
+        <bt:Image id="Site.32" DefaultValue="{{BASE_URL}}assets/menu-site-blue-32.png"/>
+        <bt:Image id="Site.80" DefaultValue="{{BASE_URL}}assets/menu-site-blue-80.png"/>
+        <bt:Image id="Donate.16" DefaultValue="{{BASE_URL}}assets/menu-donate-blue-16.png"/>
+        <bt:Image id="Donate.32" DefaultValue="{{BASE_URL}}assets/menu-donate-blue-32.png"/>
+        <bt:Image id="Donate.80" DefaultValue="{{BASE_URL}}assets/menu-donate-blue-80.png"/>
+        <bt:Image id="Info.16" DefaultValue="{{BASE_URL}}assets/menu-info-blue-16.png"/>
+        <bt:Image id="Info.32" DefaultValue="{{BASE_URL}}assets/menu-info-blue-32.png"/>
+        <bt:Image id="Info.80" DefaultValue="{{BASE_URL}}assets/menu-info-blue-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}index.html"/>
