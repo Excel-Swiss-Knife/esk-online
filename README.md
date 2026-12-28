@@ -96,7 +96,7 @@ Il percorso è sempre `dev` → `beta` → `main`:
 
 1. **Sviluppo**: ogni modifica parte da `dev` e ci torna con una PR. Dopo il merge si prova in Excel con **ESK Online DEV**.
 2. **Beta**: quando un gruppo di novità è provato, su `dev` si aumenta la versione in `package.json` e si lancia `npm run manifest`, poi si apre una PR da `dev` a `beta`.
-3. **Rilascio pubblico**: si apre una PR da `beta` a `main`. Contiene solo ciò che chi usa la BETA ha già provato.
+3. **Rilascio pubblico**, ogni tre mesi: si apre una PR da `beta` a `main`. Contiene solo ciò che chi usa la BETA ha già provato.
 
 Le PR di rilascio si uniscono con **Create a merge commit** (non squash, altrimenti i rami divergono).
 Una correzione urgente alla versione pubblica parte da `main` e ci torna con una PR; subito dopo si riporta `main` in `beta` e `beta` in `dev`.
