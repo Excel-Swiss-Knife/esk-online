@@ -87,10 +87,15 @@ Vedi la checklist in [docs/porting-notes.md](docs/porting-notes.md#checklist-di-
 | Ramo | Contenuto | Indirizzo | In Excel |
 |---|---|---|---|
 | `main` | Solo versioni rilasciate | `https://excel-swiss-knife.github.io/esk-online/` | ESK Online |
-| `beta` | Novità pronte, in accesso anticipato per chi ha donato | comunicato a chi ha donato | ESK Online BETA |
+| `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://excel-swiss-knife.github.io/esk-online/beta/` | ESK Online, con il codice |
 | `dev` | Sviluppo in corso | `https://excel-swiss-knife.github.io/esk-online/dev/` | ESK Online DEV |
 
-La DEV si può installare insieme alle altre. ESK Online e ESK Online BETA invece si sostituiscono: gli installatori scrivono lo stesso file nel catalogo di Excel.
+ESK Online e ESK Online DEV hanno id diversi e si possono installare insieme.
+
+La **BETA** non si installa: Excel conserva i componenti già aggiunti, quindi un secondo componente lascerebbe due schede. Chi ha donato riceve un codice e lo scrive
+nella casella di ricerca del riquadro. Da quel momento la versione installata carica il programma pubblicato in `/beta/`; un pulsante in fondo all'elenco riporta alla versione normale.
+Il codice funziona anche nella DEV. In `packages/addin/src/channel.ts` c'è solo la sua impronta SHA-256: per cambiarlo si sostituisce quella. La barra di Excel resta quella
+della versione installata, quindi le modifiche al manifest non si possono provare in BETA.
 
 Il percorso è sempre `dev` → `beta` → `main`:
 
@@ -101,8 +106,8 @@ Il percorso è sempre `dev` → `beta` → `main`:
 Le PR di rilascio si uniscono con **Create a merge commit** (non squash, altrimenti i rami divergono).
 Una correzione urgente alla versione pubblica parte da `main` e ci torna con una PR; subito dopo si riporta `main` in `beta` e `beta` in `dev`.
 
-La BETA non contiene funzioni esclusive e non è protetta: il repository e il sito sono pubblici, quindi chi ne conosce l'indirizzo può installarla. La pagina non è
-collegata da nessuna parte e chiede ai motori di ricerca di non elencarla.
+La BETA non contiene funzioni esclusive e non è protetta: il repository e il sito sono pubblici, quindi il codice è un invito, non una
+serratura, e chi lo riceve può passarlo ad altri. La pagina non è collegata da nessuna parte e chiede ai motori di ricerca di non elencarla.
 
 ## Sviluppo
 

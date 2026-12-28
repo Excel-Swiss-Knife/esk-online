@@ -16,10 +16,8 @@ setlocal EnableExtensions DisableDelayedExpansion
 set "NOME={{NAME}}"
 set "ID={{ID}}"
 set "URL={{MANIFEST_URL}}"
-rem  La versione che usa lo stesso file: installando questa, quella viene sostituita (vuoto per la DEV)
-set "IDGEMELLA={{TWIN_ID}}"
-rem  Excel mostra UN SOLO catalogo di tipo cartella condivisa: tutte le versioni stanno percio'
-rem  nella stessa cartella e nello stesso catalogo. La DEV ha un file suo, le altre si sostituiscono
+rem  Excel mostra UN SOLO catalogo di tipo cartella condivisa: la versione pubblica e quella DEV
+rem  stanno percio' nella stessa cartella e nello stesso catalogo, con due file diversi
 set "CARTELLA=%LOCALAPPDATA%\ESK Online"
 set "MANIFESTO={{MANIFEST_FILE}}"
 set "WEF=HKCU\Software\Microsoft\Office\16.0\WEF"
@@ -45,8 +43,6 @@ color F0
 call :logo
 call :presente "%MANIFESTO%"
 if not defined PRESENTE goto benvenuto
-call :gemella
-if defined GEMELLA goto scambio
 
 echo    {{NAME}} e' gia' collegato a Excel su questo PC.
 echo    Strumenti e correzioni arrivano da soli: non serve reinstallarlo.
@@ -61,20 +57,6 @@ echo.
 if errorlevel 4 exit /b 0
 if errorlevel 3 goto rimuovi
 if errorlevel 2 goto ripara
-goto installa
-
-:scambio
-echo    Su questo PC c'e' {{TWIN_NAME}}.
-echo    {{NAME}} prende il suo posto: in Excel ne resta una sola.
-call :altra
-echo.
-echo     * I tuoi file non vengono toccati
-echo     * Per tornare a {{TWIN_NAME}} basta riaprire il suo installatore
-echo.
-echo    Procedo?   [S] Si'   [N] No
-echo.
-"%SYS%\choice.exe" /c SN /n /m "> Premi S oppure N: "
-if errorlevel 2 exit /b 0
 goto installa
 
 :benvenuto
@@ -104,8 +86,6 @@ if errorlevel 1 goto err_scarica
 echo    [2/3]  Controllo che sia integro...
 "%SYS%\findstr.exe" /i /c:"%ID%" manifest.nuovo >nul || goto err_contenuto
 "%SYS%\findstr.exe" /c:"</OfficeApp>" manifest.nuovo >nul || goto err_contenuto
-rem  Va controllato prima di sovrascrivere il file
-call :gemella
 move /y manifest.nuovo "%MANIFESTO%" >nul || goto err_scarica
 popd
 
@@ -125,8 +105,6 @@ echo      2.  Home ^> Componenti aggiuntivi ^> Altri componenti aggiuntivi
 echo      3.  Scegli CARTELLA CONDIVISA, poi {{NAME}} e Aggiungi
 echo.
 echo     La scheda resta sulla barra di Excel e si aggiorna da sola.
-if defined GEMELLA echo     {{TWIN_NAME}} non c'e' piu'. Se dopo il riavvio vedi ancora la sua
-if defined GEMELLA echo     scheda, riapri questo file e scegli Ripara.
 if defined PRESENTE echo     Se manca la scheda {{OTHER_NAME}}, aggiungila dallo stesso elenco.
 if defined ESTRANEO echo.
 if defined ESTRANEO echo     Attenzione: Excel mostra una sola cartella condivisa e qui ce n'e' un'altra:
@@ -192,13 +170,6 @@ set "PRESENTE="
 "%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1 && if exist "%CARTELLA%\%~1" set "PRESENTE=1"
 if not "%~1"=="{{DEV_MANIFEST_FILE}}" exit /b 0
 "%SYS%\reg.exe" query "%CHIAVEDEV%" /v Url >nul 2>&1 && set "PRESENTE=1"
-exit /b 0
-
-:gemella
-rem  GEMELLA vale 1 se il file installato e' quello della versione da sostituire
-set "GEMELLA="
-if not defined IDGEMELLA exit /b 0
-"%SYS%\findstr.exe" /i /c:"%IDGEMELLA%" "%CARTELLA%\%MANIFESTO%" >nul 2>&1 && set "GEMELLA=1"
 exit /b 0
 
 :altra

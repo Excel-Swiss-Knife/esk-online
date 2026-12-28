@@ -19,13 +19,23 @@ const noIndex: Plugin = {
   transformIndexHtml: () => [{ tag: "meta", attrs: { name: "robots", content: "noindex, nofollow" }, injectTo: "head" }],
 };
 
+// La BETA viene caricata dalle versioni installate (src/channel.ts), che devono trovarla sempre allo stesso indirizzo.
+const betaProgram: Plugin = {
+  name: "esk-beta-program",
+  generateBundle(_, bundle) {
+    const main = Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith("/src/main.tsx"));
+    if (!main) this.error("Non trovo il programma principale da esporre in app.js");
+    this.emitFile({ type: "asset", fileName: "app.js", source: `import "./${main.fileName}";\n` });
+  },
+};
+
 export default defineConfig(async ({ command }) => {
   const channel = command === "serve" ? "local" : currentChannel();
   return {
     base: "./",
     // Letto da src/build.ts
-    define: { __ESK_BUILD__: JSON.stringify({ channel, version, name: `ESK Online${CHANNELS[channel].suffix}`, installer: CHANNELS[channel].installer ?? "" }) },
-    plugins: [react(), ...(channel === "prod" ? [] : [noIndex])],
+    define: { __ESK_BUILD__: JSON.stringify({ channel, version, name: `ESK Online${CHANNELS[channel].suffix}`, betaUrl: CHANNELS.beta.baseUrl, installer: CHANNELS[channel].installer ?? "" }) },
+    plugins: [react(), ...(channel === "prod" ? [] : [noIndex]), ...(channel === "beta" ? [betaProgram] : [])],
     server: command === "serve" ? { port: 3000, strictPort: true, https: await httpsOptions() } : undefined,
     build: {
       outDir: "../../dist",
