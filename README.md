@@ -1,8 +1,8 @@
-# ESK Online
+# ESK Neo
 
-Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web e in Excel per Windows.
+L'evoluzione di Excel Swiss Knife (si chiamava ESK Online fino alla 0.9.0), come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web e in Excel per Windows.
 
-| Excel | ESK Online | Stato |
+| Excel | ESK Neo | Stato |
 |---|---|---|
 | Sul web | Sì | Provato |
 | Windows, abbonamento Microsoft 365 | Sì, dalla versione 2002 (inizio 2020) | Provato |
@@ -13,7 +13,7 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 
 Il limite è il runtime condiviso ([SharedRuntime 1.1](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/common/shared-runtime-requirement-sets)), non i singoli strumenti:
 il più esigente usa ExcelApi 1.13 ed [Excel 2021 arriva alla 1.14](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/excel/excel-api-requirement-sets).
-Il manifest lo richiede, quindi Excel non propone ESK Online dove il runtime condiviso manca.
+Il manifest lo richiede, quindi Excel non propone ESK Neo dove il runtime condiviso manca.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
 > **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
@@ -53,19 +53,19 @@ GitHub Pages a ogni push su `main`, `beta` o `dev`, all'indirizzo `https://excel
 Apri **https://excel-swiss-knife.github.io/esk-online/**.
 
 **Excel per Windows** (senza privilegi di amministratore, una volta sola)
-1. Scarica l'installatore (`installa-esk-online.cmd`), aprilo e segui le istruzioni.
-2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
+1. Scarica l'installatore (`installa-esk-neo.cmd`), aprilo e segui le istruzioni.
+2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
 
-Per riparare o rimuovere ESK Online si apre di nuovo lo stesso file. La versione pubblica e quella DEV possono stare insieme:
+Per riparare o rimuovere ESK Neo si apre di nuovo lo stesso file. La versione pubblica e quella DEV possono stare insieme:
 usano la stessa cartella e lo stesso catalogo, con due file diversi, perché Excel mostra un solo catalogo di tipo cartella condivisa.
-In inglese si chiama `install-esk-online.cmd`. Il sorgente è `installer/installa.template.cmd`:
-scarica il manifest in `%LOCALAPPDATA%\ESK Online` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
+In inglese si chiama `install-esk-neo.cmd`. Il sorgente è `installer/installa.template.cmd`:
+scarica il manifest in `%LOCALAPPDATA%\ESK Neo` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
 
 **Excel per Windows, a mano**
-1. Scarica il file di configurazione (il manifest) e mettilo in `C:\Users\Public\Documents\ESK Online`.
+1. Scarica il file di configurazione (il manifest) e mettilo in `C:\Users\Public\Documents\ESK Neo`.
 2. In Excel: File → Opzioni → Centro protezione → Impostazioni Centro protezione → Cataloghi di componenti aggiuntivi attendibili: aggiungi
-   `\\localhost\C$\Users\Public\Documents\ESK Online` e spunta **Mostra nel menu**. Riavvia Excel.
-3. Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Online → Aggiungi.
+   `\\localhost\C$\Users\Public\Documents\ESK Neo` e spunta **Mostra nel menu**. Riavvia Excel.
+3. Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
 
 Excel accetta come catalogo solo un percorso di rete: `\\localhost\C$` è la condivisione predefinita di Windows e non serve condividere la cartella.
 Non si usa la chiave di registro `WEF\Developer`: da settembre 2026 la scheda non torna al riavvio
@@ -73,23 +73,24 @@ Non si usa la chiave di registro `WEF\Developer`: da settembre 2026 la scheda no
 Microsoft prevede questi cataloghi per le prove, non per la distribuzione definitiva.
 
 **Excel sul web** (funziona anche con un account Microsoft personale)
-1. Scarica il manifest dalla pagina di ESK Online e apri una cartella di lavoro su office.com.
+1. Scarica il manifest dalla pagina di ESK Neo e apri una cartella di lavoro su office.com.
 2. Home → Componenti aggiuntivi → Altre impostazioni (More Settings).
 3. Nella finestra Componenti aggiuntivi di Office: **Carica componente aggiuntivo personale** (Upload My Add-in) → Sfoglia → scegli `manifest.xml` → Carica.
-4. Compare la scheda **ESK Online** sulla barra multifunzione.
+4. Compare la scheda **ESK Neo** sulla barra multifunzione.
 
 Il caricamento resta nella memoria del browser: se si svuota la cache o si cambia browser va ripetuto.
 
 **Excel per Mac**
 1. Copia `manifest.xml` in `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef` (crea la cartella `wef` se manca).
-2. Riavvia Excel → Home → Componenti aggiuntivi → I miei componenti aggiuntivi → ESK Online.
+2. Riavvia Excel → Home → Componenti aggiuntivi → I miei componenti aggiuntivi → ESK Neo.
 
 ### 3. Aggiornamenti
 
 Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della barra aprono una categoria il cui elenco arriva dal sito.
 **La barra e il menu del clic destro non vanno cambiati tra una versione e l'altra.** Excel per Windows ne conserva una copia: dopo una modifica al manifest nemmeno riavvio e
 "Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
-Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "Excel Swiss Knife" (donazioni, sito web, informazioni) dalla 0.7.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
+Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "ESK Neo" (donazioni, sito web, informazioni) dalla 0.7.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo.
+Il nome, la descrizione e i testi della barra stanno anch'essi nel manifest: chi aveva la versione chiamata ESK Online deve scaricare il nuovo installatore, usare **Ripara** e poi Aggiungi.
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
 ### 4. Cosa provare
@@ -100,11 +101,11 @@ Vedi la checklist in [docs/porting-notes.md](docs/porting-notes.md#checklist-di-
 
 | Ramo | Contenuto | Indirizzo | In Excel |
 |---|---|---|---|
-| `main` | Solo versioni rilasciate | `https://excel-swiss-knife.github.io/esk-online/` | ESK Online |
-| `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://excel-swiss-knife.github.io/esk-online/beta/` | ESK Online, con il codice |
-| `dev` | Sviluppo in corso | `https://excel-swiss-knife.github.io/esk-online/dev/` | ESK Online DEV |
+| `main` | Solo versioni rilasciate | `https://excel-swiss-knife.github.io/esk-online/` | ESK Neo |
+| `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://excel-swiss-knife.github.io/esk-online/beta/` | ESK Neo, con il codice |
+| `dev` | Sviluppo in corso | `https://excel-swiss-knife.github.io/esk-online/dev/` | ESK Neo DEV |
 
-ESK Online e ESK Online DEV hanno id diversi e si possono installare insieme.
+ESK Neo e ESK Neo DEV hanno id diversi e si possono installare insieme.
 
 La **BETA** non si installa: Excel conserva i componenti già aggiunti, quindi un secondo componente lascerebbe due schede. Chi ha donato riceve un codice e lo scrive
 nella casella di ricerca del riquadro. Da quel momento la versione installata carica il programma pubblicato in `/beta/`; un pulsante in fondo all'elenco riporta alla versione normale.
@@ -113,7 +114,7 @@ della versione installata, quindi le modifiche al manifest non si possono provar
 
 Il percorso è sempre `dev` → `beta` → `main`:
 
-1. **Sviluppo**: ogni modifica parte da `dev` e ci torna con una PR. Dopo il merge si prova in Excel con **ESK Online DEV**.
+1. **Sviluppo**: ogni modifica parte da `dev` e ci torna con una PR. Dopo il merge si prova in Excel con **ESK Neo DEV**.
 2. **Beta**: quando un gruppo di novità è provato, su `dev` si aumenta la versione in `package.json` e si lancia `npm run manifest`, poi si apre una PR da `dev` a `beta`.
 3. **Rilascio pubblico**, ogni tre mesi: si apre una PR da `beta` a `main`. Contiene solo ciò che chi usa la BETA ha già provato.
 
@@ -135,12 +136,18 @@ npm run dev         # task pane su https://localhost:3000 (installa i certificat
 npm run build       # sito in dist/ e manifest generati
 ```
 
-Per provare la versione locale carica `manifest/manifest.local.xml` (scheda "ESK Online (locale)", id diverso, convive con quella pubblicata).
+Per provare la versione locale carica `manifest/manifest.local.xml` (scheda "ESK Neo (locale)", id diverso, convive con quella pubblicata).
 I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest`: non modificarli a mano.
+
+### Cambiare indirizzo
+
+Nome e indirizzo del programma sono in `scripts/channels.mjs` (`NAME` e `site`), quelli del sito in `packages/addin/src/links.ts`. L'indirizzo è scritto nel manifest di chi ha installato:
+va cambiato prima del lancio, perché dopo ognuno dovrebbe rifare l'installazione. Restano da cambiare a mano gli indirizzi citati qui, `ONLINE_MANIFEST_URL` in ESK desktop e, su GitHub Pages, il dominio personalizzato.
+Rinominare il repository cambia l'indirizzo di GitHub Pages: va fatto insieme, non prima.
 
 ### Lingue
 
-ESK Online è in italiano per chi usa Excel in italiano, in inglese per tutti gli altri. Nelle Informazioni si può scegliere l'altra lingua per il riquadro.
+ESK Neo è in italiano per chi usa Excel in italiano, in inglese per tutti gli altri. Nelle Informazioni si può scegliere l'altra lingua per il riquadro.
 
 - **Riquadro**: `it.json` ed `en.json` hanno le stesse chiavi. Se ne manca una in `en.json`, `npm run typecheck` fallisce: ogni testo nuovo va scritto subito nelle due lingue.
 - **Barra e clic destro**: nel modello del manifest, `DefaultValue` in inglese e `Override` in italiano. Seguono sempre la lingua di Excel.

@@ -1,8 +1,8 @@
 {
-  "name": "esk-online",
-  "version": "0.9.0",
+  "name": "esk-neo",
+  "version": "0.10.0",
   "private": true,
-  "description": "Excel Swiss Knife Online: Office Add-in per Excel web, Windows e Mac",
+  "description": "ESK Neo: Office Add-in per Excel web, Windows e Mac",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "workspaces": [

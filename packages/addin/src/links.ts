@@ -21,7 +21,7 @@ export const hasBrowserWindow = () => Office.context.requirements.isSetSupported
 
 /**
  * Apre un sito da un pulsante della barra di Excel. Restituisce false se il browser ha bloccato la nuova scheda:
- * su Excel web il clic avviene fuori dalla pagina di ESK Online e può non contare come gesto dell'utente.
+ * su Excel web il clic avviene fuori dalla pagina di ESK Neo e può non contare come gesto dell'utente.
  */
 export function openSite(url: string): boolean {
   if (hasBrowserWindow()) {

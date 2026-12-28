@@ -4,7 +4,7 @@ declare const __ESK_BUILD__: {
   version: string;
   /** Data di rilascio, "AAAA-MM-GG": quella dell'ultima modifica del ramo pubblicato. */
   date: string;
-  /** Nome mostrato in Excel, per esempio "ESK Online BETA". */
+  /** Nome mostrato in Excel, per esempio "ESK Neo BETA". */
   name: string;
   /** Indirizzo della BETA, che le altre versioni possono caricare al proprio posto (vedi channel.ts). */
   betaUrl: string;

@@ -2,7 +2,7 @@
   "name": "@esk/addin",
   "version": "0.1.0",
   "private": true,
-  "description": "Office Add-in ESK Online: ribbon, task pane e adattatore Office.js",
+  "description": "Office Add-in ESK Neo: ribbon, task pane e adattatore Office.js",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {

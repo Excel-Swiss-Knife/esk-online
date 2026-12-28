@@ -3,7 +3,7 @@
   "sorgente": "Codice sorgente:",
   "che_cosa": "Che cosa fa, solo per il tuo utente e senza privilegi di amministratore:",
   "fa_1": "1. scarica il file di configurazione di {{NAME}} (testo XML) da",
-  "fa_2": "2. lo salva nella cartella %LOCALAPPDATA%\\ESK Online",
+  "fa_2": "2. lo salva nella cartella %LOCALAPPDATA%\\ESK Neo",
   "fa_3": "3. indica a Excel quella cartella come catalogo attendibile, nel registro:",
   "non_installa": "Non installa programmi. Rilanciandolo si ripara o si rimuove.",
   "senza_domande": "Senza domande: /installa, /ripara oppure /disinstalla",

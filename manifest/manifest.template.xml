@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Manifest di ESK Online (formato XML "solo componente aggiuntivo").
+  Manifest di ESK Neo (formato XML "solo componente aggiuntivo").
   NON modificare manifest.xml o manifest.local.xml: si generano da questo file con `npm run manifest`.
   {{BASE_URL}} è l'indirizzo dove è pubblicato il sito dell'add-in, {{ID}} e {{NAME_SUFFIX}} distinguono le versioni (vedi scripts/channels.mjs).
   LA BARRA E IL MENU DEL CLIC DESTRO NON VANNO CAMBIATI: Excel per Windows conserva una copia di pulsanti e testi e non la rinnova quando cambia il manifest.
@@ -15,11 +15,11 @@
            xsi:type="TaskPaneApp">
   <Id>{{ID}}</Id>
   <Version>{{VERSION}}</Version>
-  <ProviderName>Excel Swiss Knife</ProviderName>
+  <ProviderName>Enrico Galli</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ESK Online{{NAME_SUFFIX}}"/>
-  <Description DefaultValue="Excel Swiss Knife Online: tools to transform your data in Excel.">
-    <Override Locale="it-IT" Value="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
+  <DisplayName DefaultValue="ESK Neo{{NAME_SUFFIX}}"/>
+  <Description DefaultValue="ESK Neo: tools to transform your data in Excel.">
+    <Override Locale="it-IT" Value="ESK Neo: strumenti per trasformare i dati in Excel."/>
   </Description>
   <IconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-32.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-64.png"/>
@@ -27,7 +27,7 @@
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
-  <!-- Il runtime condiviso c'è da Excel 2021 e Microsoft 365 versione 2002: negli Excel che non lo hanno ESK Online non viene proposto -->
+  <!-- Il runtime condiviso c'è da Excel 2021 e Microsoft 365 versione 2002: negli Excel che non lo hanno ESK Neo non viene proposto -->
   <Requirements>
     <Sets DefaultMinVersion="1.1">
       <Set Name="SharedRuntime" MinVersion="1.1"/>
@@ -476,11 +476,11 @@
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Tab.Label" DefaultValue="ESK Online{{NAME_SUFFIX}}"/>
+        <bt:String id="Tab.Label" DefaultValue="ESK Neo{{NAME_SUFFIX}}"/>
         <bt:String id="Group.Tools.Label" DefaultValue="Tools">
           <bt:Override Locale="it-IT" Value="Strumenti"/>
         </bt:String>
-        <bt:String id="Group.Site.Label" DefaultValue="Excel Swiss Knife"/>
+        <bt:String id="Group.Site.Label" DefaultValue="ESK Neo"/>
         <bt:String id="Donate.Label" DefaultValue="Donate">
           <bt:Override Locale="it-IT" Value="Donazioni"/>
         </bt:String>
@@ -550,8 +550,8 @@
         <bt:String id="Ctx.Home.Label" DefaultValue="All tools...">
           <bt:Override Locale="it-IT" Value="Tutti gli strumenti..."/>
         </bt:String>
-        <bt:String id="GetStarted.Title" DefaultValue="ESK Online is ready">
-          <bt:Override Locale="it-IT" Value="ESK Online è pronto"/>
+        <bt:String id="GetStarted.Title" DefaultValue="ESK Neo is ready">
+          <bt:Override Locale="it-IT" Value="ESK Neo è pronto"/>
         </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
@@ -561,8 +561,8 @@
         <bt:String id="Info.Tooltip" DefaultValue="Shows version, release date, license, author, contact links and language.">
           <bt:Override Locale="it-IT" Value="Mostra versione, data di rilascio, licenza, autore, contatti e lingua."/>
         </bt:String>
-        <bt:String id="Site.Tooltip" DefaultValue="Opens the Excel Swiss Knife website in your browser.">
-          <bt:Override Locale="it-IT" Value="Apre nel browser il sito di Excel Swiss Knife."/>
+        <bt:String id="Site.Tooltip" DefaultValue="Opens the ESK Neo website in your browser.">
+          <bt:Override Locale="it-IT" Value="Apre nel browser il sito di ESK Neo."/>
         </bt:String>
         <bt:String id="Home.Tooltip" DefaultValue="Find the tool you need and run it from the side pane.">
           <bt:Override Locale="it-IT" Value="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
@@ -582,8 +582,8 @@
         <bt:String id="Category.Sheets.Tooltip" DefaultValue="Opens the tools for worksheets.">
           <bt:Override Locale="it-IT" Value="Apre gli strumenti per i fogli di lavoro."/>
         </bt:String>
-        <bt:String id="Ctx.Tooltip" DefaultValue="Excel Swiss Knife tools for the selected cells.">
-          <bt:Override Locale="it-IT" Value="Strumenti di Excel Swiss Knife per le celle selezionate."/>
+        <bt:String id="Ctx.Tooltip" DefaultValue="ESK Neo tools for the selected cells.">
+          <bt:Override Locale="it-IT" Value="Strumenti di ESK Neo per le celle selezionate."/>
         </bt:String>
         <bt:String id="Ctx.Open.Tooltip" DefaultValue="Opens the tool in the side pane.">
           <bt:Override Locale="it-IT" Value="Apre lo strumento nel riquadro laterale."/>
@@ -609,8 +609,8 @@
         <bt:String id="Ctx.Home.Tooltip" DefaultValue="Opens the pane with favorites, recently used tools and the full list.">
           <bt:Override Locale="it-IT" Value="Apre il riquadro con preferiti, ultimi usati ed elenco completo."/>
         </bt:String>
-        <bt:String id="GetStarted.Description" DefaultValue="Open the ESK Online tab on the ribbon to get started.">
-          <bt:Override Locale="it-IT" Value="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
+        <bt:String id="GetStarted.Description" DefaultValue="Open the ESK Neo tab on the ribbon to get started.">
+          <bt:Override Locale="it-IT" Value="Apri la scheda ESK Neo sulla barra multifunzione per iniziare."/>
         </bt:String>
       </bt:LongStrings>
     </Resources>
