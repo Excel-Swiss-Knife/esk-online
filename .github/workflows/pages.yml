@@ -1,7 +1,8 @@
-# Pubblica su GitHub Pages un solo sito con due versioni dell'add-in:
+# Pubblica su GitHub Pages un solo sito con tre versioni dell'add-in:
 #   /       dal ramo main (pubblica)
+#   /beta/  dal ramo beta, se esiste (accesso anticipato per chi ha donato)
 #   /dev/   dal ramo dev, se esiste (di prova)
-# Parte a ogni push su main e quando la CI di un push su dev è riuscita. In questo secondo caso usa workflow_run,
+# Parte a ogni push su main e quando la CI di un push su beta o dev è riuscita. In questo secondo caso usa workflow_run,
 # che gira a nome di main: l'ambiente github-pages accetta pubblicazioni solo da main.
 # Richiede una volta: Settings → Pages → Source: "GitHub Actions".
 name: Pubblica su GitHub Pages
@@ -12,13 +13,13 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [dev]
+    branches: [beta, dev]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Le esecuzioni che non pubblicano (CI fallita, PR da un ramo dev) stanno in un gruppo proprio: non devono annullare le altre
+# Le esecuzioni che non pubblicano (CI fallita, PR da beta o dev) stanno in un gruppo proprio: non devono annullare le altre
 concurrency:
   group: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && 'pages' || github.run_id }}
   cancel-in-progress: true
@@ -32,13 +33,20 @@ jobs:
         with:
           ref: main
           path: main
-      - name: Cerca il ramo dev
-        id: dev
+      - name: Cerca i rami beta e dev
+        id: rami
         working-directory: main
         run: |
-          if [ -n "$(git ls-remote --heads origin refs/heads/dev)" ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+          for ramo in beta dev; do
+            if [ -n "$(git ls-remote --heads origin "refs/heads/$ramo")" ]; then echo "$ramo=true" >> "$GITHUB_OUTPUT"; fi
+          done
       - uses: actions/checkout@v5
-        if: steps.dev.outputs.exists
+        if: steps.rami.outputs.beta
+        with:
+          ref: beta
+          path: beta
+      - uses: actions/checkout@v5
+        if: steps.rami.outputs.dev
         with:
           ref: dev
           path: dev
@@ -54,9 +62,20 @@ jobs:
           npm test
           npm run build
           cp -r dist ../site
+      # Se la BETA non si costruisce ci si ferma: pubblicando senza /beta/ smetterebbe di funzionare a chi la usa
+      - name: Costruisce la versione BETA
+        if: steps.rami.outputs.beta
+        working-directory: beta
+        env:
+          ESK_CHANNEL: beta
+        run: |
+          npm ci
+          npm test
+          npm run build
+          cp -r dist ../site/beta
       # Un errore in dev non deve impedire di pubblicare main
       - name: Costruisce la versione DEV
-        if: steps.dev.outputs.exists
+        if: steps.rami.outputs.dev
         continue-on-error: true
         working-directory: dev
         env:

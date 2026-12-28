@@ -18,7 +18,7 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 | `packages/addin` | Task pane React + Fluent UI, comandi del ribbon e adattatore Office.js (`src/excel`). |
 | `packages/addin/src/i18n/it.json` | Tutti i testi dell'interfaccia. Per l'inglese basterà aggiungere `en.json`. |
 | `manifest/` | Modello del manifest e manifest generati (`manifest.xml` per gli utenti, `manifest.local.xml` per lo sviluppo su localhost). |
-| `scripts/channels.mjs` | Versioni pubblica, DEV e locale: indirizzi, id e nomi. |
+| `scripts/channels.mjs` | Versioni pubblica, BETA, DEV e locale: indirizzi, id e nomi. |
 | `docs/porting-notes.md` | Differenze rispetto a VBA e tempi di porting. |
 
 ## Provarlo in Excel
@@ -26,7 +26,7 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 ### 1. Pubblicare il sito (una volta sola)
 
 Il task pane è una pagina web: deve stare su un sito HTTPS. Il workflow `.github/workflows/pages.yml` lo pubblica su
-GitHub Pages a ogni push su `main` o `dev`, all'indirizzo `https://excel-swiss-knife.github.io/esk-online/`.
+GitHub Pages a ogni push su `main`, `beta` o `dev`, all'indirizzo `https://excel-swiss-knife.github.io/esk-online/`.
 
 1. GitHub Pages su un repository **privato** richiede un piano a pagamento dell'organizzazione. Con il piano gratuito il repository deve essere pubblico
    (Settings → General → Danger Zone → Change visibility). ESK è GPL, quindi pubblico è coerente con ESK desktop.
@@ -87,13 +87,22 @@ Vedi la checklist in [docs/porting-notes.md](docs/porting-notes.md#checklist-di-
 | Ramo | Contenuto | Indirizzo | In Excel |
 |---|---|---|---|
 | `main` | Solo versioni rilasciate | `https://excel-swiss-knife.github.io/esk-online/` | ESK Online |
+| `beta` | Novità pronte, in accesso anticipato per chi ha donato | comunicato a chi ha donato | ESK Online BETA |
 | `dev` | Sviluppo in corso | `https://excel-swiss-knife.github.io/esk-online/dev/` | ESK Online DEV |
 
-Le due versioni hanno id diversi e si possono installare insieme.
+La DEV si può installare insieme alle altre. ESK Online e ESK Online BETA invece si sostituiscono: gli installatori scrivono lo stesso file nel catalogo di Excel.
 
-1. Ogni modifica parte da `dev` e ci torna con una PR. Dopo il merge si prova in Excel con **ESK Online DEV**.
-2. Per rilasciare: su `dev` si aumenta la versione in `package.json` e si lancia `npm run manifest`, poi si apre una PR da `dev` a `main`
-   e la si unisce con **Create a merge commit** (non squash, altrimenti i due rami divergono).
+Il percorso è sempre `dev` → `beta` → `main`:
+
+1. **Sviluppo**: ogni modifica parte da `dev` e ci torna con una PR. Dopo il merge si prova in Excel con **ESK Online DEV**.
+2. **Beta**: quando un gruppo di novità è provato, su `dev` si aumenta la versione in `package.json` e si lancia `npm run manifest`, poi si apre una PR da `dev` a `beta`.
+3. **Rilascio pubblico**, ogni tre mesi: si apre una PR da `beta` a `main`. Contiene solo ciò che chi usa la BETA ha già provato.
+
+Le PR di rilascio si uniscono con **Create a merge commit** (non squash, altrimenti i rami divergono).
+Una correzione urgente alla versione pubblica parte da `main` e ci torna con una PR; subito dopo si riporta `main` in `beta` e `beta` in `dev`.
+
+La BETA non contiene funzioni esclusive e non è protetta: il repository e il sito sono pubblici, quindi chi ne conosce l'indirizzo può installarla. La pagina non è
+collegata da nessuna parte e chiede ai motori di ricerca di non elencarla.
 
 ## Sviluppo
 

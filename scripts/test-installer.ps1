@@ -1,17 +1,27 @@
 # Prova l'installatore su un Windows vero (CI), da un utente standard creato apposta e senza privilegi di amministratore:
-# installa la versione pubblica e la DEV una dopo l'altra, prova un download fallito, controlla che il catalogo sia leggibile dal percorso
-# che userà Excel, ripara e rimuove. Le due versioni devono stare sempre nello stesso catalogo, senza disturbarsi.
-param([Parameter(Mandatory)][string]$Dev, [Parameter(Mandatory)][string]$Public)
+# installa la versione pubblica, la DEV e la BETA una dopo l'altra, prova un download fallito, controlla che il catalogo sia leggibile dal percorso
+# che userà Excel, ripara e rimuove. Stanno tutte nello stesso catalogo: la DEV convive con le altre,
+# la pubblica e la BETA si sostituiscono. $Dist è la cartella con gli installatori e il manifest della BETA.
+param([Parameter(Mandatory)][string]$Dist)
 $ErrorActionPreference = "Stop"
 $devId = "4969434b-5a1c-476f-90e1-fb490688dfda"
 $publicId = "4969434b-5a1c-476f-90e1-fb490688dfd8"
+$betaId = "4969434b-5a1c-476f-90e1-fb490688dfdb"
 $catalog = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71}"
 $work = "C:\esk-prova"
 
 New-Item $work -ItemType Directory -Force | Out-Null
 icacls $work /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null
+$Dev = "$Dist\installa-esk-online-dev.cmd"
 Copy-Item $Dev "$work\dev.cmd"
-Copy-Item $Public "$work\pubblica.cmd"
+Copy-Item "$Dist\installa-esk-online.cmd" "$work\pubblica.cmd"
+# La BETA potrebbe non essere ancora pubblicata: il suo manifest si legge dal disco invece che dal sito
+Copy-Item "$Dist\manifest-beta.xml" "$work\beta.xml"
+$beta = Get-Content "$Dist\installa-esk-online-beta.cmd" -Raw
+$betaUrl = [regex]::Match($beta, 'set "URL=([^"]+)"').Groups[1].Value
+if (-not $betaUrl.EndsWith("/beta/manifest.xml")) { throw "Indirizzo della BETA inatteso: $betaUrl" }
+$beta.Replace("set `"URL=$betaUrl`"", 'set "URL=file:///C:/esk-prova/beta.xml"').Replace('--proto "=https"', '--proto "=https,file"') |
+  Set-Content "$work\beta.cmd" -NoNewline -Encoding ascii
 (Get-Content $Dev -Raw).Replace("/manifest.xml", "/non-esiste.xml") | Set-Content "$work\rotto.cmd" -NoNewline -Encoding ascii
 
 @"
@@ -84,6 +94,15 @@ try {
   Assert (-not (Test-Path `$wef)) "la riparazione svuota la memoria dei componenti"
   Assert (Test-Path "`$wef\..\altro.txt") "il resto di Office e' intatto"
   Assert ((Installed) -eq "$publicId $devId") "dopo la riparazione ci sono ancora entrambe"
+
+  Run "beta" "/installa"
+  Assert ((Installed) -eq "$devId $betaId") "la BETA prende il posto della pubblica e la DEV resta"
+  Assert (`$output.Contains("scegli Ripara")) "la sostituzione viene segnalata"
+  Run "beta" "/installa"
+  Assert ((Installed) -eq "$devId $betaId" -and -not `$output.Contains("scegli Ripara")) "reinstallare la BETA non sostituisce nulla"
+  Run "pubblica" "/installa"
+  Assert ((Installed) -eq "$publicId $devId") "la pubblica prende il posto della BETA"
+  Assert (`$output.Contains("scegli Ripara")) "anche il ritorno alla pubblica viene segnalato"
 
   Run "dev" "/disinstalla"
   Assert ((Installed) -eq "$publicId") "rimuovendo la DEV resta la pubblica"
