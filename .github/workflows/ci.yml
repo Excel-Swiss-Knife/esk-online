@@ -28,14 +28,14 @@ jobs:
       - name: Valida il manifest con il servizio Microsoft
         continue-on-error: true
         run: npm run validate
-      # Senza ESK_CHANNEL aggiunge a dist/ anche l'installatore pubblico
+      # Senza ESK_CHANNEL aggiunge a dist/ anche gli installatori pubblici
       - run: npm run manifest
       - uses: actions/upload-artifact@v4
         with:
           name: installatore
           path: dist/*.cmd
 
-  # L'installatore va provato su un Windows vero. Scarica i manifest già pubblicati.
+  # L'installatore va provato su un Windows vero: la DEV in italiano, la pubblica in inglese. Scarica i manifest già pubblicati.
   installatore:
     needs: test
     runs-on: windows-latest
@@ -45,4 +45,4 @@ jobs:
         with:
           name: installatore
           path: dist
-      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd dist/installa-esk-online.cmd
+      - run: ./scripts/test-installer.ps1 dist/installa-esk-online-dev.cmd dist/install-esk-online.cmd

@@ -1,10 +1,20 @@
-/** Indirizzi del progetto, gli stessi di ESK desktop. */
+import { getLanguage } from "./i18n";
+
+const site = (path: string) => `https://www.excelswissknife.com/${getLanguage() === "it" ? "" : "en/"}${path}`;
+
+/** Indirizzi del progetto, gli stessi di ESK desktop. Il sito ha la versione inglese in /en/, con gli stessi nomi di pagina. */
 export const LINKS = {
-  website: "https://www.excelswissknife.com/",
-  donate: "https://www.excelswissknife.com/donate/",
-  contacts: "https://www.excelswissknife.com/contatti/",
+  get website() {
+    return site("");
+  },
+  get donate() {
+    return site("donate/");
+  },
+  get contacts() {
+    return site("contatti/");
+  },
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
-} as const;
+};
 
 /** Su Excel desktop apre il browser dell'utente; su Excel web questa API non c'è e basta una nuova scheda. */
 export const hasBrowserWindow = () => Office.context.requirements.isSetSupported("OpenBrowserWindowApi", "1.1");

@@ -16,7 +16,7 @@ async function getDecimalSeparator(ctx: Excel.RequestContext): Promise<string> {
     decimalSeparator = nf.numberDecimalSeparator;
   } else {
     // Excel meno recenti (es. 2019): si usa la lingua dei contenuti di Office
-    decimalSeparator = (1.5).toLocaleString(Office.context.contentLanguage || "it-IT").charAt(1);
+    decimalSeparator = (1.5).toLocaleString(Office.context.contentLanguage || navigator.language).charAt(1);
   }
   return decimalSeparator;
 }

@@ -25,9 +25,9 @@ function openView(view: ViewId, notice: string | null = null) {
 }
 
 /** Pulsanti della barra che aprono un sito. Se il browser blocca la nuova scheda si aprono le informazioni, che hanno gli stessi collegamenti. */
-function openLink(url: string, onOpen?: () => void) {
+function openLink(page: "website" | "donate", onOpen?: () => void) {
   return async (event: Office.AddinCommands.Event) => {
-    if (!openSite(url)) return openView("info", t("app.blocked"))(event);
+    if (!openSite(LINKS[page])) return openView("info", t("app.blocked"))(event);
     onOpen?.();
     event.completed();
   };
@@ -39,8 +39,8 @@ export function registerCommands(): void {
   for (const v of ["home", ...TOOLS.map((x) => x.id)] as const) Office.actions.associate(`open${capitalize(v)}`, openView(v));
   for (const c of CATEGORIES) Office.actions.associate(`openCategory${capitalize(c)}`, openView(`category-${c}`));
   Office.actions.associate("openInfo", openView("info"));
-  Office.actions.associate("openWebsite", openLink(LINKS.website));
-  Office.actions.associate("openDonate", openLink(LINKS.donate, thankReminder));
+  Office.actions.associate("openWebsite", openLink("website"));
+  Office.actions.associate("openDonate", openLink("donate", thankReminder));
   for (const a of QUICK_ACTIONS) {
     Office.actions.associate(a.name, (event: Office.AddinCommands.Event) => runQuickAction(a).finally(() => event.completed()));
   }

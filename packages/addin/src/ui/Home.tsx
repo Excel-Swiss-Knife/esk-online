@@ -37,7 +37,7 @@ const useHomeStyles = makeStyles({
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 function matches(tool: ToolInfo, query: string): boolean {
-  const hay = fold(`${t(`tool.${tool.id}`)} ${t(`short.${tool.id}`)} ${tool.keywords}`);
+  const hay = fold(`${t(`tool.${tool.id}`)} ${t(`short.${tool.id}`)} ${t(`keywords.${tool.id}`)}`);
   return fold(query).split(/\s+/).every((w) => hay.includes(w));
 }
 

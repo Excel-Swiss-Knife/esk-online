@@ -14,7 +14,7 @@ import {
   type OutputFile,
   type SheetsOptions,
 } from "../excel/splitSheet";
-import { t } from "../i18n";
+import { t, usesDecimalComma } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 
@@ -101,7 +101,7 @@ export function SplitSheetTool() {
   const s = useStyles();
   const range = useTargetRange();
   const runner = useRunner();
-  const [o, setO] = useState<FormState>(() => loadOptions("splitSheet", DEFAULTS));
+  const [o, setO] = useState<FormState>(() => loadOptions("splitSheet", { ...DEFAULTS, separator: usesDecimalComma() ? ";" : "," }));
   // La scelta di sostituire fogli esistenti si fa ogni volta
   useEffect(() => saveOptions("splitSheet", { ...o, overwrite: false }), [o]);
   const set = (patch: Partial<FormState>) => setO((prev) => ({ ...prev, ...patch }));

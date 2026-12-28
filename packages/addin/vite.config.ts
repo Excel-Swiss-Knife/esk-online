@@ -34,7 +34,7 @@ export default defineConfig(async ({ command }) => {
   return {
     base: "./",
     // Letto da src/build.ts
-    define: { __ESK_BUILD__: JSON.stringify({ channel, version, date: releaseDate(), name: `ESK Online${CHANNELS[channel].suffix}`, betaUrl: CHANNELS.beta.baseUrl, installer: CHANNELS[channel].installer ?? "" }) },
+    define: { __ESK_BUILD__: JSON.stringify({ channel, version, date: releaseDate(), name: `ESK Online${CHANNELS[channel].suffix}`, betaUrl: CHANNELS.beta.baseUrl, installers: CHANNELS[channel].installers }) },
     plugins: [react(), ...(channel === "prod" ? [] : [noIndex]), ...(channel === "beta" ? [betaProgram] : [])],
     server: command === "serve" ? { port: 3000, strictPort: true, https: await httpsOptions() } : undefined,
     build: {

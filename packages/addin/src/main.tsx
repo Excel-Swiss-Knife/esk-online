@@ -1,8 +1,9 @@
+import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components";
 import { App } from "./ui/App";
 import { registerCommands } from "./commands";
-import { setLanguage } from "./i18n";
+import { getLanguage, startLanguage, subscribeLanguage } from "./i18n";
 
 function isDarkTheme(): boolean {
   const bg = Office.context?.officeTheme?.bodyBackgroundColor;
@@ -12,14 +13,19 @@ function isDarkTheme(): boolean {
   return lum < 128;
 }
 
+/** Quando cambia la lingua si ricostruisce tutto: i testi si leggono con t(), che non è uno stato di React. */
+function Localized({ inExcel }: { inExcel: boolean }) {
+  const lang = useSyncExternalStore(subscribeLanguage, getLanguage);
+  return <App key={lang} inExcel={inExcel} />;
+}
+
 Office.onReady((info) => {
   const inExcel = info.host === Office.HostType.Excel;
+  startLanguage(inExcel);
   if (inExcel) registerCommands();
-  // Per ora solo italiano; la lingua di Office sceglierà il dizionario quando ci sarà en.json.
-  setLanguage("it");
   createRoot(document.getElementById("root")!).render(
     <FluentProvider theme={inExcel && isDarkTheme() ? webDarkTheme : webLightTheme} style={{ minHeight: "100vh" }}>
-      <App inExcel={inExcel} />
+      <Localized inExcel={inExcel} />
     </FluentProvider>,
   );
 });

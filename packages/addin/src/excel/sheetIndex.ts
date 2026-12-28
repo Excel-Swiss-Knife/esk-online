@@ -5,7 +5,6 @@ import { checkStructure } from "./errors";
 
 /** Stesso nome di ESK desktop: l'indice creato con uno si aggiorna con l'altro. */
 export const INDEX_SHEET = "ESK_Sheets";
-const TABLE_NAME = "IndiceFogli";
 const SHEETS_PER_SYNC = 50;
 
 /** Crea o aggiorna il foglio indice, in testa alla cartella. Restituisce il numero di fogli elencati. */
@@ -60,7 +59,7 @@ export async function createSheetIndex(): Promise<number> {
     table.style = "TableStyleMedium21";
     await ctx.sync();
     try {
-      table.name = TABLE_NAME;
+      table.name = t("index.table");
       await ctx.sync();
     } catch {
       /* nome già usato altrove nella cartella: resta quello assegnato da Excel */

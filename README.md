@@ -16,7 +16,8 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 |---|---|
 | `packages/esk-core` | Logica degli strumenti su array in memoria, senza Excel. Testata con Vitest. |
 | `packages/addin` | Task pane React + Fluent UI, comandi del ribbon e adattatore Office.js (`src/excel`). |
-| `packages/addin/src/i18n/it.json` | Tutti i testi dell'interfaccia. Per l'inglese basterà aggiungere `en.json`. |
+| `packages/addin/src/i18n` | Tutti i testi dell'interfaccia, in italiano (`it.json`) e in inglese (`en.json`). |
+| `installer/` | Modello dell'installatore per Windows e i suoi testi (`it.json`, `en.json`). |
 | `manifest/` | Modello del manifest e manifest generati (`manifest.xml` per gli utenti, `manifest.local.xml` per lo sviluppo su localhost). |
 | `scripts/channels.mjs` | Versioni pubblica, BETA, DEV e locale: indirizzi, id e nomi. |
 | `docs/porting-notes.md` | Differenze rispetto a VBA e tempi di porting. |
@@ -44,7 +45,7 @@ Apri **https://excel-swiss-knife.github.io/esk-online/**.
 
 Per riparare o rimuovere ESK Online si apre di nuovo lo stesso file. La versione pubblica e quella DEV possono stare insieme:
 usano la stessa cartella e lo stesso catalogo, con due file diversi, perché Excel mostra un solo catalogo di tipo cartella condivisa.
-Il sorgente è `installer/installa.template.cmd`:
+In inglese si chiama `install-esk-online.cmd`. Il sorgente è `installer/installa.template.cmd`:
 scarica il manifest in `%LOCALAPPDATA%\ESK Online` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
 
 **Excel per Windows, a mano**
@@ -124,13 +125,23 @@ npm run build       # sito in dist/ e manifest generati
 Per provare la versione locale carica `manifest/manifest.local.xml` (scheda "ESK Online (locale)", id diverso, convive con quella pubblicata).
 I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest`: non modificarli a mano.
 
+### Lingue
+
+ESK Online è in italiano per chi usa Excel in italiano, in inglese per tutti gli altri. Nelle Informazioni si può scegliere l'altra lingua per il riquadro.
+
+- **Riquadro**: `it.json` ed `en.json` hanno le stesse chiavi. Se ne manca una in `en.json`, `npm run typecheck` fallisce: ogni testo nuovo va scritto subito nelle due lingue.
+- **Barra e clic destro**: nel modello del manifest, `DefaultValue` in inglese e `Override` in italiano. Seguono sempre la lingua di Excel.
+- **Installatore**: due file, uno per lingua. La pagina di installazione propone quello giusto e si apre in inglese con `?lang=en`.
+- **Termini inglesi**: dove esistono si usano quelli di ESK desktop (fogli `menu_lng`, `userforms_lng` e `cnst_lng` dell'.xlam), per i comandi di Excel quelli dell'interfaccia inglese di Microsoft.
+- **Sito**: i collegamenti aprono le pagine sotto `/en/` quando il riquadro è in inglese.
+
 ### Come si porta uno strumento
 
 0. Verifica che cosa offre già Excel recente, su web e desktop, nella documentazione Microsoft attuale. Se lo strumento non aggiunge nulla non si porta; altrimenti annota in `docs/porting-notes.md` che cosa ha in più.
 1. Leggi la maschera e il modulo VBA (estratti con `olevba` dall'asset `.xlam` della release).
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
 3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts` e, se serve l'anteprima, una funzione in `esk-core/src/preview.ts` da mostrare con `PreviewPanel`.
-4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json`, e aggiungila a `ui/registry.tsx` (elenco, ricerca e comando `open<Id>` nascono da lì).
+4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json` e `en.json`, e aggiungila a `ui/registry.tsx` (elenco, ricerca e comando `open<Id>` nascono da lì).
 5. Non toccare il manifest: lo strumento compare da solo nell'elenco e nella sua categoria.
 
 ## Licenza

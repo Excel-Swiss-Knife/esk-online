@@ -3,7 +3,7 @@
  * "CTX" di ESK desktop. Le celle nascoste si saltano sempre e le formule non diventano mai valori.
  */
 import { caseTransform, textToNumberTransform, type CaseMode, type CellTransform, type TextToNumberOptions } from "@esk/core";
-import { t } from "../i18n";
+import { t, usesDecimalComma } from "../i18n";
 import { noteRun } from "../reminder";
 import { loadOptions, markUsed, setView, type ToolId } from "../store";
 import { ToolError } from "./errors";
@@ -19,14 +19,17 @@ interface QuickAction {
   run: (target: TargetRange) => Promise<number>;
 }
 
-export const TO_NUMBER_DEFAULTS: TextToNumberOptions = { direction: "toNumber", decimal: ",", thousands: "." };
+export function toNumberDefaults(): TextToNumberOptions {
+  const [decimal, thousands] = usesDecimalComma() ? [",", "."] : [".", ","];
+  return { direction: "toNumber", decimal, thousands };
+}
 
 const changeCase = (mode: CaseMode) => (target: TargetRange) =>
   runCells(target, caseTransform({ mode, afterPunctuation: false, keepFormulas: true }), true);
 
 /** I separatori sono gli ultimi scelti in "Numeri testuali ↔ numeri". */
 const convert = (direction: TextToNumberOptions["direction"]) => (target: TargetRange) => {
-  const transform = textToNumberTransform({ ...loadOptions("toNumbers", TO_NUMBER_DEFAULTS), direction });
+  const transform = textToNumberTransform({ ...loadOptions("toNumbers", toNumberDefaults()), direction });
   const constantsOnly: CellTransform = (cell) => (cell.formula ? undefined : transform(cell));
   return runCells(target, constantsOnly, true);
 };
