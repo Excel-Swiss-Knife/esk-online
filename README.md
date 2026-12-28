@@ -5,7 +5,7 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 | Excel | ESK Online | Stato |
 |---|---|---|
 | Sul web | Sì | Provato |
-| Windows, abbonamento Microsoft 365 | Sì, dalla versione 2002 (inizio 2020) | Desktop Windows provato (edizione da annotare) |
+| Windows, abbonamento Microsoft 365 | Sì, dalla versione 2002 (inizio 2020) | Provato |
 | Windows, acquisto unico 2021 e 2024 (anche LTSC) | Sì | Documentato da Microsoft, non provato |
 | Mac | Previsto da Microsoft (16.35 o successiva), solo a mano | Mai provato: per ora si consiglia Excel sul web |
 | Windows, 2019 e precedenti | Non supportato | Le edizioni a volume non hanno il runtime condiviso; Microsoft non le supporta più |
