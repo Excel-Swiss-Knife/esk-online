@@ -179,6 +179,13 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - La data di rilascio è quella dell'ultimo commit del ramo pubblicato: non va scritta a mano.
 - I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è; se il browser la blocca, i pulsanti della barra aprono le informazioni con i collegamenti ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
 
+### Anteprima dal vivo (0.8.0)
+- In ESK desktop non c'è. Elimina spazi e gli strumenti cella per cella mostrano le celle che cambiano, prima e dopo; Dividi colonna le colonne che si otterranno; Righe duplicate i gruppi trovati, con l'originale seguito dai duplicati.
+- I calcoli sono in `esk-core/src/preview.ts` e usano le stesse funzioni dell'esecuzione. Ogni funzione `build…Preview` restituisce una `PreviewTable`, che `ui/Preview.tsx` disegna sempre allo stesso modo: per un altro strumento basta una nuova funzione.
+- L'intervallo si legge una volta e a ogni opzione si ricalcola in memoria. Si rilegge quando cambia la selezione o il contenuto del foglio (`worksheets.onChanged`, ExcelApi 1.9; dove manca, solo dopo l'esecuzione).
+- Si leggono al massimo 20.000 celle (5.000 righe in Dividi colonna): oltre, l'anteprima e i suoi conteggi riguardano le prime righe e il riquadro lo dice. In elenco ci sono al massimo 50 righe e 12 colonne.
+- Righe duplicate: i colori oltre i 13 di base non cambiano più a ogni esecuzione, così l'anteprima mostra quelli veri.
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -229,11 +236,12 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
+- [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-Le versioni 0.4.0, 0.5.0 e 0.6.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Le versioni 0.4.0, 0.5.0, 0.6.0 e 0.8.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).

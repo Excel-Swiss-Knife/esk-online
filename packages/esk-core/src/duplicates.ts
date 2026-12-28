@@ -161,6 +161,17 @@ export function randomColor(rnd: () => number = Math.random): string {
   return `#${ch()}${ch()}${ch()}`.toUpperCase();
 }
 
+/** Numeri pseudo-casuali sempre uguali (mulberry32): l'anteprima deve mostrare gli stessi colori dell'esecuzione. */
+function fixedRandom(seed = 1): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export interface HighlightPlan {
   row: number;
   color: string;
@@ -168,13 +179,15 @@ export interface HighlightPlan {
 
 /**
  * Colori da applicare. Con keepFirst ("Compresa la prima riga") si colora anche l'originale.
- * Con differentColors ogni gruppo ha il suo colore: prima i colori base, poi casuali.
+ * Con differentColors ogni gruppo ha il suo colore: prima i colori base, poi altri scelti a caso
+ * ma uguali a ogni esecuzione.
  */
 export function planHighlight(
   result: DuplicateRowsResult,
   opts: { keepFirst: boolean; differentColors: boolean; color: string; rnd?: () => number },
 ): HighlightPlan[] {
   const plan: HighlightPlan[] = [];
+  const rnd = opts.rnd ?? fixedRandom();
   let used = 0;
   for (const g of result.groups) {
     if (!g.qualified) continue;
@@ -182,7 +195,7 @@ export function planHighlight(
       ? opts.color
       : used < BASE_COLORS.length
         ? BASE_COLORS[used]
-        : randomColor(opts.rnd);
+        : randomColor(rnd);
     used++;
     if (opts.keepFirst) plan.push({ row: g.first, color });
     for (const d of g.dupes) plan.push({ row: d, color });

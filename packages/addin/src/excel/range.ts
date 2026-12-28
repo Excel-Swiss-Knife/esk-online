@@ -190,3 +190,23 @@ export function onSelectionChanged(handler: () => void): () => void {
     selectionListeners.delete(handler);
   };
 }
+
+const changeListeners = new Set<() => void>();
+let changeHandlerAdded = false;
+
+/** Avvisa quando cambia il contenuto di un foglio, anche con Ctrl+Z. Dove manca ExcelApi 1.9 non avvisa mai. */
+export function onContentChanged(handler: () => void): () => void {
+  changeListeners.add(handler);
+  if (!changeHandlerAdded && Office.context.requirements.isSetSupported("ExcelApi", "1.9")) {
+    changeHandlerAdded = true;
+    Excel.run(async (ctx) => {
+      ctx.workbook.worksheets.onChanged.add(async () => changeListeners.forEach((l) => l()));
+      await ctx.sync();
+    }).catch(() => {
+      changeHandlerAdded = false;
+    });
+  }
+  return () => {
+    changeListeners.delete(handler);
+  };
+}

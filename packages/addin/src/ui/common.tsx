@@ -23,7 +23,7 @@ export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
   row: { display: "flex", gap: tokens.spacingHorizontalS, alignItems: "flex-end", "& > button": { flexShrink: 0, whiteSpace: "nowrap" } },
   // Senza questi limiti il campo non si restringe e i pulsanti escono dal riquadro
-  grow: { flexGrow: 1, minWidth: 0, "& .fui-Input, & input": { minWidth: 0, width: "100%" } },
+  grow: { flexGrow: 1, minWidth: 0, "& .fui-Input, & .fui-Dropdown, & input": { minWidth: 0, width: "100%" } },
   section: {
     display: "flex",
     flexDirection: "column",

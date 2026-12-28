@@ -1,13 +1,14 @@
 /** Righe duplicate e Celle duplicate: stessa maschera, cambiano alcune opzioni. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Radio, RadioGroup, SpinButton } from "@fluentui/react-components";
-import type { DuplicateAction, DuplicateRowsReport } from "@esk/core";
+import { buildDuplicateRowsPreview, type DuplicateAction, type DuplicateRowsReport } from "@esk/core";
 import { REPORT_SHEET, runDuplicateCells } from "../excel/cellContents";
 import { runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
 import { t } from "../i18n";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { ColumnList, useColumnList } from "./ColumnList";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, usePreviewData } from "./Preview";
 
 interface DupFormState extends Omit<DuplicatesRunOptions, "columns" | "minDupes"> {
   useMinDupes: boolean;
@@ -71,16 +72,25 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
   const report = isNothing || o.report;
   const valid = !!range.target && (cells || cols.checked.length > 0);
 
+  const min = o.useMinDupes ? Math.max(1, o.minDupes) : 0;
+  const common = { ...o, keepFirst: isNothing || o.keepFirst, minDupes: min };
+
+  const { data, refresh } = usePreviewData(cells ? null : range.target);
+  const preview = useMemo(
+    () => (data && cols.checked.length ? buildDuplicateRowsPreview(data.grid, { ...common, columns: cols.checked }, data.target) : null),
+    [data, o, cols.checked],
+  );
+  const groups = preview?.report.rowsWithDupes ?? 0;
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       if (!valid) return { kind: "error", text: t("dup.noColumns") };
-      const min = o.useMinDupes ? Math.max(1, o.minDupes) : 0;
-      const common = { ...o, keepFirst: isNothing || o.keepFirst, minDupes: min };
       const r =
         cells && o.action !== "delete"
           ? await runDuplicateCells(range.target, { ...common, action: o.action })
           : await runDuplicates(range.target, { ...common, columns: cols.checked });
+      refresh();
       const sheetNote = cells && o.reportSheet && r.rowsWithDupes > 0 && <div>{t("dupCells.sheetDone", { name: REPORT_SHEET })}</div>;
       if (!report) return { kind: "success", text: <>{`${t("common.done")} ${t("common.undoHint")}`}{sheetNote}</> };
       return { kind: r.rowsWithDupes ? "success" : "info", text: <><ReportView r={r} min={min} what={what} />{sheetNote}</> };
@@ -141,6 +151,15 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
         <Checkbox label={t("dup.report")} disabled={isNothing} checked={report} onChange={(_, d) => set({ report: !!d.checked })} />
         {cells && <Checkbox label={t("dupCells.reportSheet", { name: REPORT_SHEET })} checked={o.reportSheet} onChange={(_, d) => set({ reportSheet: !!d.checked })} />}
       </div>
+
+      {!cells && (
+        <PreviewPanel
+          data={data}
+          table={preview?.table}
+          summary={[groups ? t(`dup.preview.${o.action}`, { count: preview!.affected, groups }) : t("dup.none"), ...(preview?.empty ? [t("dup.preview.empty", { count: preview.empty })] : [])]}
+          problem={cols.columns.length && !cols.checked.length ? t("dup.noColumns") : undefined}
+        />
+      )}
 
       <RunBar busy={runner.busy} disabled={!valid} onRun={onRun} outcome={runner.outcome} />
     </div>
