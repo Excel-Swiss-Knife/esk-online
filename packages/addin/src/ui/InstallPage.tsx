@@ -51,7 +51,24 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function InstallPage() {
   const s = useStyles();
   const { name } = BUILD;
-  const beta = BUILD.channel === "beta";
+  if (BUILD.channel === "beta") {
+    return (
+      <div className={s.root}>
+        <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
+          {name}
+        </Text>
+        <Text>{t("install.beta.intro")}</Text>
+        <ol className={s.steps}>
+          <li>
+            {t("install.beta.install")} <a href="../">{t("install.beta.link")}</a>
+          </li>
+          <li>{t("install.beta.code")}</li>
+          <li>{t("install.beta.enter")}</li>
+        </ol>
+        <Text>{t("install.beta.back")}</Text>
+      </div>
+    );
+  }
   // Download diretto: il file scaricato è l'XML originale, non la pagina del browser
   const manifestButton = (
     <Button as="a" href="manifest.xml" download={`${name.toLowerCase().replaceAll(" ", "-")}-manifest.xml`}>
@@ -63,7 +80,6 @@ export function InstallPage() {
       <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
         {name}
       </Text>
-      {beta && <Text>{t("install.beta.intro")}</Text>}
       <Text>{t("install.intro")}</Text>
       <Section title={t("install.windows")}>
         <div>
@@ -103,18 +119,10 @@ export function InstallPage() {
           <li>{t("install.web.upload")}</li>
         </ol>
         <Text>{t("install.web.done")}</Text>
-        {beta && <Text>{t("install.beta.web")}</Text>}
       </Section>
       <Section title={t("install.update")}>
         <Text>{t("install.update.how")}</Text>
       </Section>
-      {beta && (
-        <Section title={t("install.beta.back")}>
-          <Text>
-            {t("install.beta.back.how")} <a href="../">{t("install.beta.back.link")}</a>
-          </Text>
-        </Section>
-      )}
     </div>
   );
 }

@@ -79,7 +79,7 @@ export function subscribeView(l: Listener): () => void {
 
 /**
  * Tutte le versioni stanno sullo stesso sito e condividono l'archivio. I dati della DEV vanno tenuti separati;
- * la BETA prende il posto della pubblica (e viceversa) e ne eredita preferiti e opzioni.
+ * la BETA prende il posto della pubblica e ne eredita preferiti e opzioni.
  */
 const storagePrefix = BUILD.channel === "dev" ? "esk-dev" : "esk";
 

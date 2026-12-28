@@ -4,7 +4,9 @@ declare const __ESK_BUILD__: {
   version: string;
   /** Nome mostrato in Excel, per esempio "ESK Online BETA". */
   name: string;
-  /** Nome del file .cmd pubblicato accanto alla pagina; vuoto nella versione locale. */
+  /** Indirizzo della BETA, che le altre versioni possono caricare al proprio posto (vedi channel.ts). */
+  betaUrl: string;
+  /** Nome del file .cmd pubblicato accanto alla pagina; vuoto nelle versioni BETA e locale. */
   installer: string;
 };
 

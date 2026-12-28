@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Input, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { clearRecents, loadFavorites, loadRecents, setView, toggleFavorite, type Category, type ToolId } from "../store";
+import { isBetaCode } from "../channel";
+import { BetaOffer } from "./BetaOffer";
 import { CATEGORIES, TOOLS, type ToolInfo } from "./registry";
 import { useStyles } from "./common";
 
@@ -54,6 +56,14 @@ export function Home({ category }: { category?: Category }) {
   const s = useStyles();
   const hs = useHomeStyles();
   const [query, setQuery] = useState("");
+  const [betaCode, setBetaCode] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void isBetaCode(query).then((ok) => current && setBetaCode(ok));
+    return () => {
+      current = false;
+    };
+  }, [query]);
   const [favorites, setFavorites] = useState(loadFavorites);
   const [recents, setRecents] = useState(loadRecents);
   const found = TOOLS.filter((x) => (query.trim() ? matches(x, query) : !category || x.category === category));
@@ -101,7 +111,7 @@ export function Home({ category }: { category?: Category }) {
         onChange={(_, d) => setQuery(d.value)}
         onKeyDown={(e) => e.key === "Enter" && found.length > 0 && setView(found[0].id)}
       />
-      {!found.length && <Text>{t("app.noTools")}</Text>}
+      {!found.length && (betaCode ? <BetaOffer /> : <Text>{t("app.noTools")}</Text>)}
       {showOwn && (
         <div className={s.section}>
           <Text weight="semibold">{t("app.favorites")}</Text>

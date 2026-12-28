@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { BUILD } from "../build";
+import { canLeaveBeta, leaveBeta } from "../channel";
 import { getLastList, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
 import { subscribeReminder, thankReminder } from "../reminder";
 import { LINKS } from "../links";
@@ -79,6 +80,11 @@ export function App({ inExcel }: { inExcel: boolean }) {
           </ExternalLink>
         </div>
         <Text size={200}>{t("app.version", { version: BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`) })}</Text>
+        {canLeaveBeta() && (
+          <Button className={s.back} appearance="subtle" size="small" onClick={leaveBeta}>
+            {t("beta.leave")}
+          </Button>
+        )}
       </div>
     );
   }

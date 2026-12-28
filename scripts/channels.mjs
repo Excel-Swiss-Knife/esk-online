@@ -1,5 +1,5 @@
-// Le versioni di ESK Online e il loro manifest. Ognuna ha id e nome propri.
-// La DEV convive con le altre; la pubblica e la BETA usano lo stesso file nel catalogo di Excel, quindi installandone una si toglie l'altra.
+// Le versioni di ESK Online e il loro manifest. Pubblica e DEV hanno id e nome propri, così convivono in Excel.
+// La BETA non si installa: chi ha il codice la attiva dalla versione che ha già (vedi packages/addin/src/channel.ts).
 //   prod   → sito pubblico, costruito dal ramo main
 //   beta   → stesso sito, sottocartella /beta/, costruito dal ramo beta: accesso anticipato per chi ha donato
 //   dev    → stesso sito, sottocartella /dev/, costruito dal ramo dev
@@ -22,7 +22,7 @@ const OLD_DEV_CATALOG_ID = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72}"; // fino all
 
 export const CHANNELS = {
   prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", file: "manifest.xml", installer: "installa-esk-online.cmd" },
-  beta: { baseUrl: `${site}beta/`, id: "4969434b-5a1c-476f-90e1-fb490688dfdb", suffix: " BETA", file: "manifest.xml", installer: "installa-esk-online-beta.cmd" },
+  beta: { baseUrl: `${site}beta/`, suffix: " BETA" },
   dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", file: "manifest-dev.xml", installer: "installa-esk-online-dev.cmd" },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
@@ -49,8 +49,6 @@ export function renderManifest(name) {
 export function renderInstaller(name) {
   const c = CHANNELS[name];
   const other = CHANNELS[name === "dev" ? "prod" : "dev"];
-  // La versione che usa lo stesso file e viene quindi sostituita; la DEV non sostituisce nessuno
-  const twin = { prod: CHANNELS.beta, beta: CHANNELS.prod }[name];
   const text = readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
     .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
     .replaceAll("{{ID}}", c.id)
@@ -60,8 +58,6 @@ export function renderInstaller(name) {
     .replaceAll("{{DEV_MANIFEST_FILE}}", CHANNELS.dev.file)
     .replaceAll("{{OTHER_NAME}}", `ESK Online${other.suffix}`)
     .replaceAll("{{OTHER_MANIFEST_FILE}}", other.file)
-    .replaceAll("{{TWIN_NAME}}", twin ? `ESK Online${twin.suffix}` : "")
-    .replaceAll("{{TWIN_ID}}", twin?.id ?? "")
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
     .replaceAll("{{CHANNEL}}", name)
     .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")
