@@ -129,7 +129,7 @@ I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest
 0. Verifica che cosa offre già Excel recente, su web e desktop, nella documentazione Microsoft attuale. Se lo strumento non aggiunge nulla non si porta; altrimenti annota in `docs/porting-notes.md` che cosa ha in più.
 1. Leggi la maschera e il modulo VBA (estratti con `olevba` dall'asset `.xlam` della release).
 2. Scrivi la logica in `packages/esk-core/src` come funzioni pure su matrici, con i test che riproducono i casi VBA.
-3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts`.
+3. Se lo strumento trasforma una cella alla volta, la logica è una `CellTransform` e la maschera usa `CellTool` (intervallo, anteprima, celle nascoste ed esecuzione sono già pronti). Altrimenti scrivi l'adattatore in `packages/addin/src/excel/tools.ts` e, se serve l'anteprima, una funzione in `esk-core/src/preview.ts` da mostrare con `PreviewPanel`.
 4. Scrivi la maschera in `packages/addin/src/ui`, con i testi in `it.json`, e aggiungila a `ui/registry.tsx` (elenco, ricerca e comando `open<Id>` nascono da lì).
 5. Non toccare il manifest: lo strumento compare da solo nell'elenco e nella sua categoria.
 

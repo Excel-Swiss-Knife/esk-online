@@ -1,5 +1,5 @@
 /** Lettura di un intervallo nella forma usata da @esk/core (Grid). */
-import { visibleIndexes, type Grid } from "@esk/core";
+import { visibleIndexes, type Grid, type Matrix, type Rect } from "@esk/core";
 import { getRange, type TargetRange } from "./range";
 
 /** Celle lette per richiesta: ogni cella porta 5 proprietà e su Excel web una risposta non può superare ~5 MB. */
@@ -93,11 +93,37 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
   };
 }
 
-/** Prime righe dell'intervallo, per l'anteprima. */
-export async function loadPreview(target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
-  const cols = Math.min(target.cols, 20);
-  const rows = Math.min(target.rows, 100);
-  return Excel.run((ctx) => loadGrid(ctx, { ...target, rows, cols }, ignoreHidden));
+/** Dati letti per l'anteprima: tutto l'intervallo, o le prime righe se è troppo grande. */
+export interface PreviewData {
+  grid: Grid;
+  target: TargetRange;
+  /** Righe lette, se non sono tutte. */
+  onlyRows?: number;
+}
+
+/** @param maxCells celle da leggere al massimo; le colonne si leggono sempre tutte */
+export async function loadPreview(target: TargetRange, ignoreHidden: boolean, maxCells = CELLS_PER_READ): Promise<PreviewData> {
+  const read = async (limit: number): Promise<PreviewData> => {
+    const rows = Math.min(target.rows, Math.max(1, Math.floor(limit / target.cols)));
+    const grid = await Excel.run((ctx) => loadGrid(ctx, { ...target, rows }, ignoreHidden));
+    return { grid, target, ...(rows < target.rows ? { onlyRows: rows } : {}) };
+  };
+  try {
+    return await read(maxCells);
+  } catch {
+    // Con testi molto lunghi Excel web può rifiutare la risposta: si riprova con meno righe
+    return read(1000);
+  }
+}
+
+/** Valori attuali di un'area, per l'anteprima. */
+export async function loadValues(sheet: string, area: Rect): Promise<Matrix> {
+  return Excel.run(async (ctx) => {
+    const rng = ctx.workbook.worksheets.getItem(sheet).getRangeByIndexes(area.row, area.col, area.rows, area.cols);
+    rng.load("values");
+    await ctx.sync();
+    return rng.values;
+  });
 }
 
 /** Tutto l'intervallo, senza scrivere nulla. */

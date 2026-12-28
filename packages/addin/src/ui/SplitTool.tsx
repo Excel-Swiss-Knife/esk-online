@@ -1,13 +1,45 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Dropdown, Field, Input, Option, Text } from "@fluentui/react-components";
-import { encodeDelimiterForList, SPECIAL_TOKENS, type SpecialTokenKind, type SplitOptions } from "@esk/core";
+import { buildSplitPreview, encodeDelimiterForList, planSplitPreview, SPECIAL_TOKENS, type Matrix, type SpecialTokenKind, type SplitOptions } from "@esk/core";
+import { loadValues, type PreviewData } from "../excel/grid";
 import { runSplit } from "../excel/tools";
 import { t, type TextKey } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, usePreviewData } from "./Preview";
 
 const DEFAULTS: SplitOptions = { delimiters: [], deleteDelims: true, keepOriginal: false, insertCols: true, overwrite: false };
 const SPECIALS: SpecialTokenKind[] = ["space", "tab", "crlf"];
+
+/** Righe lette per l'anteprima: con i pezzi a destra si legge anche l'area di destinazione. */
+const PREVIEW_CELLS = 5000;
+
+/** Anteprima della divisione. Se non si inseriscono colonne serve sapere che cosa c'è già nella destinazione. */
+function useSplitPreview(data: PreviewData | null, o: SplitOptions) {
+  const plan = useMemo(() => (data && data.target.cols === 1 && o.delimiters.length ? planSplitPreview(data.grid, o) : null), [data, o]);
+  const [existing, setExisting] = useState<{ data: PreviewData; offset: number; cols: number; values: Matrix } | null>(null);
+  const offset = plan?.targetColOffset ?? 0;
+  const cols = plan?.tokensMax ?? 0;
+  const needed = !!plan && !o.insertCols && offset + cols > 1;
+  const ready = existing?.data === data && existing?.offset === offset && existing.cols === cols;
+
+  useEffect(() => {
+    if (!data || !needed || ready) return;
+    let alive = true;
+    const { target, grid } = data;
+    loadValues(target.sheet, { row: target.row, col: target.col + offset, rows: grid.values.length, cols })
+      .then((values) => alive && setExisting({ data, offset, cols, values }))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [data, needed, ready, offset, cols]);
+
+  return useMemo(
+    () => (data && plan && (!needed || ready) ? buildSplitPreview(data.grid, plan, o, data.target, needed ? existing?.values : undefined) : null),
+    [data, plan, o, needed, ready, existing],
+  );
+}
 
 export function SplitTool() {
   const s = useStyles();
@@ -34,10 +66,22 @@ export function SplitTool() {
   const oneColumn = range.target?.cols === 1;
   const valid = !!range.target && oneColumn && o.delimiters.length > 0;
 
+  const { data, refresh } = usePreviewData(range.target, { maxCells: PREVIEW_CELLS });
+  const preview = useSplitPreview(data, o);
+  const summary: string[] = [];
+  if (preview) {
+    const p = preview;
+    summary.push(p.cols > 1 ? t("split.preview.cols", { cols: p.cols, first: p.firstCol, last: p.lastCol }) : t("split.preview.noSplit"));
+    if (p.insertedCols) summary.push(t(p.insertedCols === 1 ? "split.preview.inserted1" : "split.preview.inserted", { count: p.insertedCols }));
+    if (p.overwritten) summary.push(t("split.preview.overwritten", { count: p.overwritten }));
+    if (p.skipped) summary.push(t("split.preview.skipped", { count: p.skipped }));
+  }
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target || !oneColumn) return { kind: "error", text: t("split.oneColumn") };
       const r = await runSplit(range.target, o);
+      refresh();
       const parts = [t("split.result", { cols: r.cols, rows: r.rows })];
       if (r.insertedCols) parts.push(t("split.inserted", { count: r.insertedCols }));
       parts.push(t("common.undoHint"));
@@ -119,7 +163,13 @@ export function SplitTool() {
         />
       </div>
 
-      {!o.delimiters.length && <Text size={200}>{t("split.noDelimiters")}</Text>}
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={summary}
+        warning={!!preview && preview.overwritten + preview.skipped > 0}
+        problem={o.delimiters.length ? undefined : t("split.noDelimiters")}
+      />
       <RunBar busy={runner.busy} disabled={!valid} onRun={onRun} outcome={runner.outcome} />
     </div>
   );
