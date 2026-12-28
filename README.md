@@ -13,6 +13,7 @@ Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in E
 
 Il limite è il runtime condiviso ([SharedRuntime 1.1](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/common/shared-runtime-requirement-sets)), non i singoli strumenti:
 il più esigente usa ExcelApi 1.13 ed [Excel 2021 arriva alla 1.14](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/excel/excel-api-requirement-sets).
+Il manifest lo richiede, quindi Excel non propone ESK Online dove il runtime condiviso manca.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
 > **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
