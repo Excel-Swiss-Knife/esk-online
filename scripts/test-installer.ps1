@@ -1,5 +1,5 @@
 # Prova l'installatore su un Windows vero (CI), da un utente standard creato apposta e senza privilegi di amministratore:
-# installa la versione pubblica e la DEV una dopo l'altra, prova un download fallito, controlla che il catalogo sia leggibile dal percorso
+# installa la versione pubblica (installatore in inglese) e la DEV (in italiano) una dopo l'altra, prova un download fallito, controlla che il catalogo sia leggibile dal percorso
 # che userà Excel, ripara e rimuove. Le due versioni devono stare sempre nello stesso catalogo, senza disturbarsi.
 param([Parameter(Mandatory)][string]$Dev, [Parameter(Mandatory)][string]$Public)
 $ErrorActionPreference = "Stop"
@@ -64,7 +64,7 @@ try {
   Assert (@(Get-ChildItem `$catalogs).Count -eq 1) "c'e' un solo catalogo"
   Assert ((Get-ItemProperty `$key).Id -eq "$catalog" -and (Get-ItemProperty `$key).Flags -eq 1) "il catalogo e' registrato"
   Assert ((Get-ItemProperty `$key).Url.StartsWith("\\")) "il catalogo e' un percorso di rete"
-  Assert (-not `$output.Contains("Attenzione")) "nessun avviso su altre cartelle"
+  Assert (`$output -notmatch "Attenzione|Warning") "nessun avviso su altre cartelle"
 
   Run "dev" "/installa"
   Run "dev" "/installa"

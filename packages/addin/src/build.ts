@@ -8,8 +8,8 @@ declare const __ESK_BUILD__: {
   name: string;
   /** Indirizzo della BETA, che le altre versioni possono caricare al proprio posto (vedi channel.ts). */
   betaUrl: string;
-  /** Nome del file .cmd pubblicato accanto alla pagina; vuoto nelle versioni BETA e locale. */
-  installer: string;
+  /** Nomi dei file .cmd pubblicati accanto alla pagina, uno per lingua; mancano nelle versioni BETA e locale. */
+  installers?: Record<"it" | "en", string>;
 };
 
 export const BUILD = __ESK_BUILD__;

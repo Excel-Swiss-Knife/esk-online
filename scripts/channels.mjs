@@ -31,9 +31,9 @@ const CATALOG_ID = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E71}";
 const OLD_DEV_CATALOG_ID = "{B1E5C0A4-7D0B-4C55-9E0E-3A6F5D1C2E72}"; // fino alla 0.6.1
 
 export const CHANNELS = {
-  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", file: "manifest.xml", installer: "installa-esk-online.cmd" },
+  prod: { baseUrl: site, id: "4969434b-5a1c-476f-90e1-fb490688dfd8", suffix: "", file: "manifest.xml", installers: { it: "installa-esk-online.cmd", en: "install-esk-online.cmd" } },
   beta: { baseUrl: `${site}beta/`, suffix: " BETA" },
-  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", file: "manifest-dev.xml", installer: "installa-esk-online-dev.cmd" },
+  dev: { baseUrl: `${site}dev/`, id: "4969434b-5a1c-476f-90e1-fb490688dfda", suffix: " DEV", file: "manifest-dev.xml", installers: { it: "installa-esk-online-dev.cmd", en: "install-esk-online-dev.cmd" } },
   local: { baseUrl: "https://localhost:3000/", id: "4969434b-5a1c-476f-90e1-fb490688dfd9", suffix: " (locale)" },
 };
 
@@ -55,11 +55,17 @@ export function renderManifest(name) {
     .replaceAll("{{NAME_SUFFIX}}", c.suffix);
 }
 
-/** Installatore per Windows: solo ASCII, perché cmd.exe non legge l'UTF-8. */
-export function renderInstaller(name) {
+/** Installatore per Windows, in italiano o in inglese: solo ASCII, perché cmd.exe non legge l'UTF-8. */
+export function renderInstaller(name, lang) {
+  const texts = JSON.parse(readFileSync(join(root, `installer/${lang}.json`), "utf8"));
   const c = CHANNELS[name];
   const other = CHANNELS[name === "dev" ? "prod" : "dev"];
   const text = readFileSync(join(root, "installer/installa.template.cmd"), "utf8")
+    // I testi per primi: contengono a loro volta altri segnaposto
+    .replace(/\{\{T:(\w+)\}\}/g, (_, key) => {
+      if (!(key in texts)) throw new Error(`installer/${lang}.json: manca "${key}"`);
+      return texts[key];
+    })
     .replaceAll("{{NAME}}", `ESK Online${c.suffix}`)
     .replaceAll("{{ID}}", c.id)
     .replaceAll("{{CATALOG_ID}}", CATALOG_ID)
@@ -70,10 +76,10 @@ export function renderInstaller(name) {
     .replaceAll("{{OTHER_MANIFEST_FILE}}", other.file)
     .replaceAll("{{MANIFEST_URL}}", `${c.baseUrl}manifest.xml`)
     .replaceAll("{{CHANNEL}}", name)
-    .replaceAll("{{TAGLINE}}", c.suffix ? `Il coltellino svizzero per Excel -${c.suffix}` : "Il coltellino svizzero per Excel")
+    .replaceAll("{{TAGLINE}}", texts.slogan + (c.suffix && ` -${c.suffix}`))
     .replaceAll("{{VERDE}}", "\x1b[32m") // colori ANSI della console
     .replaceAll("{{NERO}}", "\x1b[30m")
     .replace(/\r?\n/g, "\r\n"); // cmd.exe vuole CRLF
-  if (/[^\x00-\x7f]/.test(text)) throw new Error("installa.template.cmd deve contenere solo caratteri ASCII");
+  if (/[^\x00-\x7f]/.test(text)) throw new Error("installa.template.cmd e i suoi testi devono contenere solo caratteri ASCII");
   return text;
 }

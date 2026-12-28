@@ -5,11 +5,13 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd9</Id>
-  <Version>1.0.8.0</Version>
+  <Version>1.0.9.0</Version>
   <ProviderName>Excel Swiss Knife</ProviderName>
-  <DefaultLocale>it-IT</DefaultLocale>
+  <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ESK Online (locale)"/>
-  <Description DefaultValue="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
+  <Description DefaultValue="Excel Swiss Knife Online: tools to transform your data in Excel.">
+    <Override Locale="it-IT" Value="Excel Swiss Knife Online: strumenti per trasformare i dati in Excel."/>
+  </Description>
   <IconUrl DefaultValue="https://localhost:3000/assets/esk-online-blue-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/esk-online-blue-64.png"/>
   <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
@@ -464,53 +466,141 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Online (locale)"/>
-        <bt:String id="Group.Tools.Label" DefaultValue="Strumenti"/>
+        <bt:String id="Group.Tools.Label" DefaultValue="Tools">
+          <bt:Override Locale="it-IT" Value="Strumenti"/>
+        </bt:String>
         <bt:String id="Group.Site.Label" DefaultValue="Excel Swiss Knife"/>
-        <bt:String id="Donate.Label" DefaultValue="Donazioni"/>
-        <bt:String id="Site.Label" DefaultValue="Sito web"/>
-        <bt:String id="Info.Label" DefaultValue="Informazioni"/>
-        <bt:String id="Home.Label" DefaultValue="Tutti gli strumenti"/>
-        <bt:String id="Category.Text.Label" DefaultValue="Testo"/>
-        <bt:String id="Category.Numbers.Label" DefaultValue="Numeri"/>
-        <bt:String id="Category.Rows.Label" DefaultValue="Righe e colonne"/>
-        <bt:String id="Category.Cells.Label" DefaultValue="Celle"/>
-        <bt:String id="Category.Sheets.Label" DefaultValue="Fogli"/>
-        <bt:String id="Ctx.Upper.Label" DefaultValue="MAIUSCOLO"/>
-        <bt:String id="Ctx.Lower.Label" DefaultValue="minuscolo"/>
-        <bt:String id="Ctx.Proper.Label" DefaultValue="Iniziali Maiuscole"/>
-        <bt:String id="Ctx.Trim.Label" DefaultValue="Elimina spazi"/>
-        <bt:String id="Ctx.ToNumber.Label" DefaultValue="Testo in numeri"/>
-        <bt:String id="Ctx.ToText.Label" DefaultValue="Numeri in testo"/>
-        <bt:String id="Ctx.Zeros.Label" DefaultValue="Aggiungi zeri all'inizio..."/>
-        <bt:String id="Ctx.AddText.Label" DefaultValue="Aggiungi testo..."/>
-        <bt:String id="Ctx.Extract.Label" DefaultValue="Estrai caratteri..."/>
-        <bt:String id="Ctx.CopyVisible.Label" DefaultValue="Copia/incolla celle visibili..."/>
-        <bt:String id="Ctx.Fill.Label" DefaultValue="Riempi celle vuote..."/>
-        <bt:String id="Ctx.JoinColumns.Label" DefaultValue="Concatena colonne..."/>
-        <bt:String id="Ctx.JoinRows.Label" DefaultValue="Concatena righe..."/>
-        <bt:String id="Ctx.Home.Label" DefaultValue="Tutti gli strumenti..."/>
-        <bt:String id="GetStarted.Title" DefaultValue="ESK Online è pronto"/>
+        <bt:String id="Donate.Label" DefaultValue="Donate">
+          <bt:Override Locale="it-IT" Value="Donazioni"/>
+        </bt:String>
+        <bt:String id="Site.Label" DefaultValue="Website">
+          <bt:Override Locale="it-IT" Value="Sito web"/>
+        </bt:String>
+        <bt:String id="Info.Label" DefaultValue="About">
+          <bt:Override Locale="it-IT" Value="Informazioni"/>
+        </bt:String>
+        <bt:String id="Home.Label" DefaultValue="All tools">
+          <bt:Override Locale="it-IT" Value="Tutti gli strumenti"/>
+        </bt:String>
+        <bt:String id="Category.Text.Label" DefaultValue="Text">
+          <bt:Override Locale="it-IT" Value="Testo"/>
+        </bt:String>
+        <bt:String id="Category.Numbers.Label" DefaultValue="Numbers">
+          <bt:Override Locale="it-IT" Value="Numeri"/>
+        </bt:String>
+        <bt:String id="Category.Rows.Label" DefaultValue="Rows and columns">
+          <bt:Override Locale="it-IT" Value="Righe e colonne"/>
+        </bt:String>
+        <bt:String id="Category.Cells.Label" DefaultValue="Cells">
+          <bt:Override Locale="it-IT" Value="Celle"/>
+        </bt:String>
+        <bt:String id="Category.Sheets.Label" DefaultValue="Sheets">
+          <bt:Override Locale="it-IT" Value="Fogli"/>
+        </bt:String>
+        <bt:String id="Ctx.Upper.Label" DefaultValue="UPPERCASE">
+          <bt:Override Locale="it-IT" Value="MAIUSCOLO"/>
+        </bt:String>
+        <bt:String id="Ctx.Lower.Label" DefaultValue="lowercase">
+          <bt:Override Locale="it-IT" Value="minuscolo"/>
+        </bt:String>
+        <bt:String id="Ctx.Proper.Label" DefaultValue="First Letter Of Each Word">
+          <bt:Override Locale="it-IT" Value="Iniziali Maiuscole"/>
+        </bt:String>
+        <bt:String id="Ctx.Trim.Label" DefaultValue="Delete extra spaces">
+          <bt:Override Locale="it-IT" Value="Elimina spazi"/>
+        </bt:String>
+        <bt:String id="Ctx.ToNumber.Label" DefaultValue="Text to numbers">
+          <bt:Override Locale="it-IT" Value="Testo in numeri"/>
+        </bt:String>
+        <bt:String id="Ctx.ToText.Label" DefaultValue="Numbers to text">
+          <bt:Override Locale="it-IT" Value="Numeri in testo"/>
+        </bt:String>
+        <bt:String id="Ctx.Zeros.Label" DefaultValue="Add leading zeros...">
+          <bt:Override Locale="it-IT" Value="Aggiungi zeri all'inizio..."/>
+        </bt:String>
+        <bt:String id="Ctx.AddText.Label" DefaultValue="Add text...">
+          <bt:Override Locale="it-IT" Value="Aggiungi testo..."/>
+        </bt:String>
+        <bt:String id="Ctx.Extract.Label" DefaultValue="Extract characters...">
+          <bt:Override Locale="it-IT" Value="Estrai caratteri..."/>
+        </bt:String>
+        <bt:String id="Ctx.CopyVisible.Label" DefaultValue="Copy/paste visible cells...">
+          <bt:Override Locale="it-IT" Value="Copia/incolla celle visibili..."/>
+        </bt:String>
+        <bt:String id="Ctx.Fill.Label" DefaultValue="Fill empty cells...">
+          <bt:Override Locale="it-IT" Value="Riempi celle vuote..."/>
+        </bt:String>
+        <bt:String id="Ctx.JoinColumns.Label" DefaultValue="Join columns...">
+          <bt:Override Locale="it-IT" Value="Concatena colonne..."/>
+        </bt:String>
+        <bt:String id="Ctx.JoinRows.Label" DefaultValue="Join rows...">
+          <bt:Override Locale="it-IT" Value="Concatena righe..."/>
+        </bt:String>
+        <bt:String id="Ctx.Home.Label" DefaultValue="All tools...">
+          <bt:Override Locale="it-IT" Value="Tutti gli strumenti..."/>
+        </bt:String>
+        <bt:String id="GetStarted.Title" DefaultValue="ESK Online is ready">
+          <bt:Override Locale="it-IT" Value="ESK Online è pronto"/>
+        </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Donate.Tooltip" DefaultValue="Apre nel browser la pagina per sostenere lo sviluppo con un'offerta."/>
-        <bt:String id="Info.Tooltip" DefaultValue="Mostra versione, data di rilascio, licenza, autore e contatti."/>
-        <bt:String id="Site.Tooltip" DefaultValue="Apre nel browser il sito di Excel Swiss Knife."/>
-        <bt:String id="Home.Tooltip" DefaultValue="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
-        <bt:String id="Category.Text.Tooltip" DefaultValue="Apre gli strumenti per modificare i testi."/>
-        <bt:String id="Category.Numbers.Tooltip" DefaultValue="Apre gli strumenti per convertire e modificare i numeri."/>
-        <bt:String id="Category.Rows.Tooltip" DefaultValue="Apre gli strumenti per righe e colonne."/>
-        <bt:String id="Category.Cells.Tooltip" DefaultValue="Apre gli strumenti per celle e intervalli."/>
-        <bt:String id="Category.Sheets.Tooltip" DefaultValue="Apre gli strumenti per i fogli di lavoro."/>
-        <bt:String id="Ctx.Tooltip" DefaultValue="Strumenti di Excel Swiss Knife per le celle selezionate."/>
-        <bt:String id="Ctx.Open.Tooltip" DefaultValue="Apre lo strumento nel riquadro laterale."/>
-        <bt:String id="Ctx.Upper.Tooltip" DefaultValue="Converte in maiuscolo il testo delle celle selezionate."/>
-        <bt:String id="Ctx.Lower.Tooltip" DefaultValue="Converte in minuscolo il testo delle celle selezionate."/>
-        <bt:String id="Ctx.Proper.Tooltip" DefaultValue="Mette in maiuscolo l'iniziale di ogni parola nelle celle selezionate."/>
-        <bt:String id="Ctx.Trim.Tooltip" DefaultValue="Cancella gli spazi iniziali, finali e doppi dalle celle selezionate."/>
-        <bt:String id="Ctx.ToNumber.Tooltip" DefaultValue="Trasforma in numeri veri i numeri scritti come testo."/>
-        <bt:String id="Ctx.ToText.Tooltip" DefaultValue="Trasforma in testo i numeri delle celle selezionate."/>
-        <bt:String id="Ctx.Home.Tooltip" DefaultValue="Apre il riquadro con preferiti, ultimi usati ed elenco completo."/>
-        <bt:String id="GetStarted.Description" DefaultValue="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
+        <bt:String id="Donate.Tooltip" DefaultValue="Opens the page where you can support the development with a donation, in your browser.">
+          <bt:Override Locale="it-IT" Value="Apre nel browser la pagina per sostenere lo sviluppo con un'offerta."/>
+        </bt:String>
+        <bt:String id="Info.Tooltip" DefaultValue="Shows version, release date, license, author, contact links and language.">
+          <bt:Override Locale="it-IT" Value="Mostra versione, data di rilascio, licenza, autore, contatti e lingua."/>
+        </bt:String>
+        <bt:String id="Site.Tooltip" DefaultValue="Opens the Excel Swiss Knife website in your browser.">
+          <bt:Override Locale="it-IT" Value="Apre nel browser il sito di Excel Swiss Knife."/>
+        </bt:String>
+        <bt:String id="Home.Tooltip" DefaultValue="Find the tool you need and run it from the side pane.">
+          <bt:Override Locale="it-IT" Value="Trova la funzione che ti interessa ed eseguila dal riquadro laterale."/>
+        </bt:String>
+        <bt:String id="Category.Text.Tooltip" DefaultValue="Opens the tools for editing text.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per modificare i testi."/>
+        </bt:String>
+        <bt:String id="Category.Numbers.Tooltip" DefaultValue="Opens the tools for converting and editing numbers.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per convertire e modificare i numeri."/>
+        </bt:String>
+        <bt:String id="Category.Rows.Tooltip" DefaultValue="Opens the tools for rows and columns.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per righe e colonne."/>
+        </bt:String>
+        <bt:String id="Category.Cells.Tooltip" DefaultValue="Opens the tools for cells and ranges.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per celle e intervalli."/>
+        </bt:String>
+        <bt:String id="Category.Sheets.Tooltip" DefaultValue="Opens the tools for worksheets.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per i fogli di lavoro."/>
+        </bt:String>
+        <bt:String id="Ctx.Tooltip" DefaultValue="Excel Swiss Knife tools for the selected cells.">
+          <bt:Override Locale="it-IT" Value="Strumenti di Excel Swiss Knife per le celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.Open.Tooltip" DefaultValue="Opens the tool in the side pane.">
+          <bt:Override Locale="it-IT" Value="Apre lo strumento nel riquadro laterale."/>
+        </bt:String>
+        <bt:String id="Ctx.Upper.Tooltip" DefaultValue="Converts the text of the selected cells to uppercase.">
+          <bt:Override Locale="it-IT" Value="Converte in maiuscolo il testo delle celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.Lower.Tooltip" DefaultValue="Converts the text of the selected cells to lowercase.">
+          <bt:Override Locale="it-IT" Value="Converte in minuscolo il testo delle celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.Proper.Tooltip" DefaultValue="Capitalizes the first letter of each word in the selected cells.">
+          <bt:Override Locale="it-IT" Value="Mette in maiuscolo l'iniziale di ogni parola nelle celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.Trim.Tooltip" DefaultValue="Deletes leading, trailing and double spaces from the selected cells.">
+          <bt:Override Locale="it-IT" Value="Cancella gli spazi iniziali, finali e doppi dalle celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.ToNumber.Tooltip" DefaultValue="Turns numbers stored as text into real numbers.">
+          <bt:Override Locale="it-IT" Value="Trasforma in numeri veri i numeri scritti come testo."/>
+        </bt:String>
+        <bt:String id="Ctx.ToText.Tooltip" DefaultValue="Turns the numbers in the selected cells into text.">
+          <bt:Override Locale="it-IT" Value="Trasforma in testo i numeri delle celle selezionate."/>
+        </bt:String>
+        <bt:String id="Ctx.Home.Tooltip" DefaultValue="Opens the pane with favorites, recently used tools and the full list.">
+          <bt:Override Locale="it-IT" Value="Apre il riquadro con preferiti, ultimi usati ed elenco completo."/>
+        </bt:String>
+        <bt:String id="GetStarted.Description" DefaultValue="Open the ESK Online tab on the ribbon to get started.">
+          <bt:Override Locale="it-IT" Value="Apri la scheda ESK Online sulla barra multifunzione per iniziare."/>
+        </bt:String>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

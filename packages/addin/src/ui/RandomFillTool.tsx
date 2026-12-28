@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
 import { randomFillChoices, type RandomFillOptions } from "@esk/core";
 import { MAX_RANDOM_CELLS, runRandomFill } from "../excel/cellContents";
-import { t } from "../i18n";
+import { getLanguage, t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 
@@ -29,7 +29,7 @@ export function RandomFillTool() {
       const choices = randomFillChoices(options);
       if (!choices) return { kind: "error", text: t("randomFill.badRange") };
       const cells = target.rows * target.cols;
-      if (cells > MAX_RANDOM_CELLS) return { kind: "error", text: t("randomFill.tooMany", { max: MAX_RANDOM_CELLS.toLocaleString("it") }) };
+      if (cells > MAX_RANDOM_CELLS) return { kind: "error", text: t("randomFill.tooMany", { max: MAX_RANDOM_CELLS.toLocaleString(getLanguage()) }) };
       const needed = o.unique === "all" ? cells : o.unique === "row" ? target.cols : 0;
       if (needed > choices) return { kind: "error", text: t("randomFill.notEnough", { choices, needed }) };
       const count = await runRandomFill(target, options, o.ignoreHidden);

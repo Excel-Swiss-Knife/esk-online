@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button, Text, makeStyles, tokens } from "@fluentui/react-components";
-import { t } from "../i18n";
+import { getLanguage, t } from "../i18n";
 import { BUILD } from "../build";
 
 /**
@@ -47,20 +47,32 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** L'indirizzo con ?lang= si può anche condividere. */
+function LanguageLink() {
+  const other = getLanguage() === "it" ? "en" : "it";
+  return (
+    <a href={`?lang=${other}`} hrefLang={other} lang={other} style={{ alignSelf: "flex-end" }}>
+      {other === "it" ? "Italiano" : "English"}
+    </a>
+  );
+}
+
 /** Pagina mostrata quando il sito si apre nel browser invece che dentro Excel. */
 export function InstallPage() {
   const s = useStyles();
   const { name } = BUILD;
+  const installer = BUILD.installers?.[getLanguage()];
   if (BUILD.channel === "beta") {
     return (
       <div className={s.root}>
+        <LanguageLink />
         <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
           {name}
         </Text>
         <Text>{t("install.beta.intro")}</Text>
         <ol className={s.steps}>
           <li>
-            {t("install.beta.install")} <a href="../">{t("install.beta.link")}</a>
+            {t("install.beta.install")} <a href={`../?lang=${getLanguage()}`}>{t("install.beta.link")}</a>
           </li>
           <li>{t("install.beta.code")}</li>
           <li>{t("install.beta.enter")}</li>
@@ -77,13 +89,14 @@ export function InstallPage() {
   );
   return (
     <div className={s.root}>
+      <LanguageLink />
       <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
         {name}
       </Text>
       <Text>{t("install.intro")}</Text>
       <Section title={t("install.windows")}>
         <div>
-          <Button appearance="primary" size="large" as="a" href={BUILD.installer} download={BUILD.installer}>
+          <Button appearance="primary" size="large" as="a" href={installer} download={installer}>
             {t("install.windows.download")}
           </Button>
         </div>

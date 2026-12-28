@@ -1,6 +1,6 @@
-import { Text, makeStyles, tokens } from "@fluentui/react-components";
+import { Field, Select, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { BUILD } from "../build";
-import { t, type TextKey } from "../i18n";
+import { chooseLanguage, chosenLanguage, getLanguage, t, type Language, type TextKey } from "../i18n";
 import { LINKS } from "../links";
 import { thankReminder } from "../reminder";
 import { useStyles } from "./common";
@@ -12,8 +12,8 @@ const usePageStyles = makeStyles({
   links: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: tokens.spacingVerticalS },
 });
 
-/** "AAAA-MM-GG" nel formato italiano. Senza orario, altrimenti il fuso potrebbe spostare il giorno. */
-const formatDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+/** "AAAA-MM-GG" per esteso, nella lingua del riquadro. Senza orario, altrimenti il fuso potrebbe spostare il giorno. */
+const formatDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(getLanguage(), { day: "numeric", month: "long", year: "numeric" });
 
 /** Informazioni sul programma, aperte dal pulsante della barra. */
 export function InfoPage() {
@@ -46,6 +46,13 @@ export function InfoPage() {
           {t("donate.button")}
         </ExternalLink>
       </div>
+      <Field label={t("info.language")} hint={t("info.language.hint")} className={s.section}>
+        <Select value={chosenLanguage() ?? ""} onChange={(_, d) => chooseLanguage((d.value || null) as Language | null)}>
+          <option value="">{t("info.language.auto")}</option>
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </Select>
+      </Field>
       <Text size={200}>© 2017-{BUILD.date.slice(0, 4)} Enrico Galli</Text>
     </div>
   );

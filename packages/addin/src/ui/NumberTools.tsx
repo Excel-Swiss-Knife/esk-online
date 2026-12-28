@@ -9,7 +9,7 @@ import {
   type RoundOptions,
   type TextToNumberOptions,
 } from "@esk/core";
-import { TO_NUMBER_DEFAULTS } from "../excel/quickActions";
+import { toNumberDefaults } from "../excel/quickActions";
 import { t } from "../i18n";
 import { CellTool } from "./CellTool";
 import { NumberField, useStyles } from "./common";
@@ -20,7 +20,7 @@ export function ToNumbersTool() {
     <CellTool
       id="toNumbers"
       description={t("toNumbers.description")}
-      defaults={TO_NUMBER_DEFAULTS}
+      defaults={toNumberDefaults()}
       transform={textToNumberTransform}
       problem={(o) => (o.direction === "toNumber" && o.decimal !== "" && o.decimal === o.thousands ? t("toNumbers.sameSeparators") : undefined)}
     >
