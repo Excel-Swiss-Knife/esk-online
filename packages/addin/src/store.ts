@@ -57,11 +57,17 @@ export function isTool(view: ViewId): view is ToolId {
 
 type Listener = (view: ViewId, notice: string | null) => void;
 let current: ViewId = "home";
+let currentNotice: string | null = null;
 let lastList: ListId = "home";
 const listeners = new Set<Listener>();
 
 export function getView(): ViewId {
   return current;
+}
+
+/** Messaggio della schermata attiva: un comando può averlo scritto prima che il riquadro fosse disegnato. */
+export function getNotice(): string | null {
+  return currentNotice;
 }
 
 /** Elenco da cui si è arrivati allo strumento, per tornare indietro. */
@@ -73,6 +79,7 @@ export function getLastList(): ListId {
 export function setView(view: ViewId, notice: string | null = null): void {
   if (isList(view)) lastList = view;
   current = view;
+  currentNotice = notice;
   listeners.forEach((l) => l(view, notice));
 }
 
