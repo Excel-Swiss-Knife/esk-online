@@ -3,7 +3,7 @@ import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } fr
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { canLeaveBeta, leaveBeta } from "../channel";
-import { getLastList, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
+import { getLastList, getNotice, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
 import { subscribeReminder, thankReminder } from "../reminder";
 import { LINKS } from "../links";
 import { DonateCard } from "./DonateCard";
@@ -38,7 +38,7 @@ function BackButton({ to }: { to: ListId }) {
 
 export function App({ inExcel }: { inExcel: boolean }) {
   const s = useStyles();
-  const [{ view, notice }, setScreen] = useState<{ view: ViewId; notice: string | null }>({ view: getView(), notice: null });
+  const [{ view, notice }, setScreen] = useState<{ view: ViewId; notice: string | null }>({ view: getView(), notice: getNotice() });
   const [reminder, setReminder] = useState(false);
   useEffect(
     () =>

@@ -5,6 +5,7 @@
  * "open" + id dello strumento (openTrim…) serve a chi ha ancora la barra con i menu, fino alla 0.4.0: non toglierli.
  * openWebsite e openDonate aprono il sito nel browser, senza riquadro; openInfo mostra le informazioni sul programma.
  * Il menu del clic destro usa gli stessi comandi, più le azioni immediate (quickUpper…).
+ * I clic arrivati prima di registerCommands li tiene da parte lo script di index.html.
  */
 import { QUICK_ACTIONS, runQuickAction } from "./excel/quickActions";
 import { t } from "./i18n";
