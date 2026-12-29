@@ -32,12 +32,13 @@ set "MEMORIA=%LOCALAPPDATA%\Microsoft\Office\16.0\Wef"
 set "SYS=%SystemRoot%\System32"
 set "VECCHIA=%LOCALAPPDATA%\ExcelSwissKnife"
 set "INTERATTIVO=1"
+set "DOPO=installa"
 rem  Excel accetta solo percorsi di rete: \\localhost\C$ e' il disco C visto da questo stesso PC
 set "RETE=\\localhost\%LOCALAPPDATA:~0,1%$%LOCALAPPDATA:~2%"
 
 if /i "%~1"=="/installa" set "INTERATTIVO=" & goto installa
 if /i "%~1"=="/ripara" set "INTERATTIVO=" & goto controlla
-if /i "%~1"=="/disinstalla" set "INTERATTIVO=" & goto disinstalla
+if /i "%~1"=="/disinstalla" set "INTERATTIVO=" & set "DOPO=disinstalla" & goto controlla
 
 {{T:titolo}}
 mode con: cols=80 lines=32
@@ -131,23 +132,31 @@ echo.
 if errorlevel 2 exit /b 0
 
 :controlla
+rem  Svuota la memoria dei componenti, poi installa o rimuove (DOPO). Serve anche per rimuovere: togliendo solo il file,
+rem  Excel continuerebbe a mostrare un componente senza nome che "non e' piu' disponibile nel server localhost"
 for %%P in (EXCEL.EXE WINWORD.EXE POWERPNT.EXE OUTLOOK.EXE) do (
   "%SYS%\tasklist.exe" /fi "imagename eq %%P" 2>nul | "%SYS%\find.exe" /i "%%P" >nul && goto err_aperti
 )
 rem  Metodo documentato da Microsoft: learn.microsoft.com/office/dev/add-ins/testing/clear-cache
 if exist "%MEMORIA%\" rd /s /q "%MEMORIA%" 2>nul
 if exist "%MEMORIA%\" goto err_memoria
-goto installa
+goto %DOPO%
 
 :rimuovi
 call :logo
 echo    {{T:rimuovi_1}}
 echo    {{T:rimuovi_2}}
 echo.
+echo     {{T:ripara_3}}
+echo     {{T:ripara_4}}
+echo.
+echo    {{T:ripara_6}}
 echo    {{T:rimuovi_3}}
 echo.
 "%SYS%\choice.exe" {{T:tasti_si_no}} /m "{{T:premi_si_no}}"
 if errorlevel 2 exit /b 0
+set "DOPO=disinstalla"
+goto controlla
 
 :disinstalla
 if defined INTERATTIVO call :logo
@@ -163,6 +172,7 @@ if exist "%CARTELLA%\" rd "%CARTELLA%" 2>nul
 :rimosso
 call :pulisci
 echo    {{T:rimosso}}
+if defined PRESENTE echo    {{T:rimosso_altra}}
 set "ESITO=0"
 goto fine
 

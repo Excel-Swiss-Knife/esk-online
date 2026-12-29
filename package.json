@@ -1,6 +1,6 @@
 {
   "name": "esk-neo",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "private": true,
   "description": "ESK Neo: Office Add-in per Excel web, Windows e Mac",
   "license": "GPL-3.0-or-later",
