@@ -86,8 +86,11 @@ try {
   Assert (Test-Path "`$wef\..\altro.txt") "il resto di Office e' intatto"
   Assert ((Installed) -eq "$publicId $devId") "dopo la riparazione ci sono ancora entrambe"
 
+  New-Item "`$wef\prova" -ItemType Directory -Force | Out-Null
   Run "dev" "/disinstalla"
   Assert ((Installed) -eq "$publicId") "rimuovendo la DEV resta la pubblica"
+  Assert (-not (Test-Path `$wef)) "anche la rimozione svuota la memoria, altrimenti Excel mostra un componente fantasma"
+  Assert (`$output.Contains("ESK Neo resta installato")) "la rimozione dice di riaggiungere l'altra versione"
   New-Item "`$catalogs\altrui" -Force | Out-Null
   Set-ItemProperty "`$catalogs\altrui" -Name "Url" -Value "\\server\altri componenti"
   Run "dev" "/installa"

@@ -56,7 +56,8 @@ Apri **https://excel-swiss-knife.github.io/esk-online/**.
 1. Scarica l'installatore (`installa-esk-neo.cmd`), aprilo e segui le istruzioni.
 2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
 
-Per riparare o rimuovere ESK Neo si apre di nuovo lo stesso file. La versione pubblica e quella DEV possono stare insieme:
+Per riparare o rimuovere ESK Neo si apre di nuovo lo stesso file, con Excel chiuso: togliendo solo il manifest Excel continuerebbe a mostrare un componente senza nome, "non più disponibile nel server localhost". Per questo anche la rimozione svuota la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
+La versione pubblica e quella DEV possono stare insieme:
 usano la stessa cartella e lo stesso catalogo, con due file diversi, perché Excel mostra un solo catalogo di tipo cartella condivisa.
 In inglese si chiama `install-esk-neo.cmd`. Il sorgente è `installer/installa.template.cmd`:
 scarica il manifest in `%LOCALAPPDATA%\ESK Neo` e registra quella cartella come catalogo attendibile. ESK desktop usa la stessa cartella e la stessa chiave.
