@@ -3,7 +3,7 @@
 "Lame a ventaglio", scelta da Enrico il 27/12/2026. Dal 28/12/2026 la stessa forma ha due colori:
 
 - **verde** per ESK desktop: `esk-desktop.svg`
-- **blu** per ESK Online: `esk-online.svg`
+- **blu** per ESK Neo: `esk-online.svg`
 
 I file `-16.svg` sono la versione semplificata (senza perno) per i 16 pixel, gli altri valgono da 32 pixel in su.
 

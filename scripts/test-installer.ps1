@@ -30,7 +30,8 @@ try {
   `$key = "`$catalogs\$catalog"
   `$devKey = `$key.Replace("2E71", "2E72")
   `$developer = "HKCU:\Software\Microsoft\Office\16.0\WEF\Developer"
-  `$app = "`$env:LOCALAPPDATA\ESK Online"
+  `$app = "`$env:LOCALAPPDATA\ESK Neo"
+  `$online = "`$env:LOCALAPPDATA\ESK Online"
   `$old = "`$env:LOCALAPPDATA\ExcelSwissKnife\dev"
   function Run([string]`$file, [string]`$option) {
     `$out = & "$work\`$file.cmd" `$option 2>`$null
@@ -55,12 +56,12 @@ try {
   Set-Content "`$old\manifest.xml" "vecchio"
   New-Item `$devKey -Force | Out-Null
   Set-ItemProperty `$devKey -Name "Url" -Value "\\localhost\C`$\vecchia-dev"
-  New-Item "`$app DEV" -ItemType Directory -Force | Out-Null
-  Set-Content "`$app DEV\manifest.xml" "<OfficeApp><Id>$devId</Id></OfficeApp>"
+  New-Item "`$online DEV" -ItemType Directory -Force | Out-Null
+  Set-Content "`$online DEV\manifest.xml" "<OfficeApp><Id>$devId</Id></OfficeApp>"
 
   Run "pubblica" "/installa"
   Assert ((Installed) -eq "$publicId $devId") "la pubblica si aggiunge alla vecchia DEV, che passa nel catalogo comune"
-  Assert (-not (Test-Path `$devKey) -and -not (Test-Path "`$app DEV")) "il vecchio catalogo DEV e' sparito"
+  Assert (-not (Test-Path `$devKey) -and -not (Test-Path "`$online DEV")) "il vecchio catalogo DEV e' sparito"
   Assert (@(Get-ChildItem `$catalogs).Count -eq 1) "c'e' un solo catalogo"
   Assert ((Get-ItemProperty `$key).Id -eq "$catalog" -and (Get-ItemProperty `$key).Flags -eq 1) "il catalogo e' registrato"
   Assert ((Get-ItemProperty `$key).Url.StartsWith("\\")) "il catalogo e' un percorso di rete"
@@ -98,6 +99,27 @@ try {
   Assert (-not (Test-Path `$app)) "rimuovendo entrambe la cartella sparisce"
   Assert ((Get-ItemProperty "`$catalogs\altrui").Url -eq "\\server\altri componenti") "il catalogo altrui e' intatto"
   Assert ((Get-ItemProperty `$developer)."altro-addin" -eq "C:\altro.xml") "gli altri add-in sono intatti"
+
+  # Fino alla 0.9.0 il programma si chiamava ESK Online: le due versioni installate allora passano nella cartella nuova
+  function OldName {
+    New-Item `$online -ItemType Directory -Force | Out-Null
+    Set-Content "`$online\manifest.xml" "<OfficeApp><Id>$publicId</Id></OfficeApp>"
+    Set-Content "`$online\manifest-dev.xml" "<OfficeApp><Id>$devId</Id></OfficeApp>"
+    New-Item `$key -Force | Out-Null
+    Set-ItemProperty `$key -Name "Url" -Value ("\\localhost\" + `$online.Replace(":", "`$"))
+  }
+  OldName
+  Run "dev" "/ripara"
+  Assert ((Installed) -eq "$publicId $devId") "dal vecchio nome passano entrambe le versioni"
+  Assert ((Get-ItemProperty `$key).Url.EndsWith("\ESK Neo")) "il catalogo indica la cartella nuova"
+  Assert (-not (Test-Path `$online)) "la cartella con il vecchio nome e' sparita"
+  Run "dev" "/disinstalla"
+  Run "pubblica" "/disinstalla"
+  OldName
+  Run "dev" "/disinstalla"
+  Assert ((Installed) -eq "$publicId") "rimuovendo la DEV dal vecchio nome resta la pubblica"
+  Run "pubblica" "/disinstalla"
+  Assert (-not (Test-Path `$key) -and -not (Test-Path `$app) -and -not (Test-Path `$online)) "non resta nulla nemmeno del vecchio nome"
   Add-Content `$log "FINE"
 } catch { Add-Content `$log "ERRORE `$_" }
 "@ | Set-Content "$work\prova.ps1" -Encoding utf8BOM

@@ -18,11 +18,13 @@ set "ID={{ID}}"
 set "URL={{MANIFEST_URL}}"
 rem  Excel mostra UN SOLO catalogo di tipo cartella condivisa: la versione pubblica e quella DEV
 rem  stanno percio' nella stessa cartella e nello stesso catalogo, con due file diversi
-set "CARTELLA=%LOCALAPPDATA%\ESK Online"
+set "CARTELLA=%LOCALAPPDATA%\ESK Neo"
 set "MANIFESTO={{MANIFEST_FILE}}"
 set "WEF=HKCU\Software\Microsoft\Office\16.0\WEF"
 set "CATALOGO={{CATALOG_ID}}"
 set "CHIAVE=%WEF%\TrustedCatalogs\%CATALOGO%"
+rem  Fino alla 0.9.0 il programma si chiamava ESK Online
+set "CARTELLAONLINE=%LOCALAPPDATA%\ESK Online"
 rem  Fino alla 0.6.1 la DEV aveva cartella e catalogo propri
 set "CHIAVEDEV=%WEF%\TrustedCatalogs\{{OLD_DEV_CATALOG_ID}}"
 set "CARTELLADEV=%LOCALAPPDATA%\ESK Online DEV"
@@ -91,7 +93,7 @@ popd
 
 echo    [3/3]  {{T:passo_3}}
 "%SYS%\reg.exe" add "%CHIAVE%" /v Id /t REG_SZ /d "%CATALOGO%" /f >nul || goto err_registro
-"%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\ESK Online" /f >nul || goto err_registro
+"%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\ESK Neo" /f >nul || goto err_registro
 "%SYS%\reg.exe" add "%CHIAVE%" /v Flags /t REG_DWORD /d 1 /f >nul || goto err_registro
 call :unisci
 call :pulisci
@@ -168,6 +170,7 @@ goto fine
 rem  PRESENTE vale 1 se il file indicato e' installato
 set "PRESENTE="
 "%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1 && if exist "%CARTELLA%\%~1" set "PRESENTE=1"
+"%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1 && if exist "%CARTELLAONLINE%\%~1" set "PRESENTE=1"
 if not "%~1"=="{{DEV_MANIFEST_FILE}}" exit /b 0
 "%SYS%\reg.exe" query "%CHIAVEDEV%" /v Url >nul 2>&1 && set "PRESENTE=1"
 exit /b 0
@@ -180,6 +183,16 @@ echo    {{T:altra}}
 exit /b 0
 
 :unisci
+rem  Porta nella cartella nuova quello che c'era in quella con il vecchio nome, e aggiorna il catalogo se c'e' gia'
+if not exist "%CARTELLAONLINE%\" goto unisci_dev
+if not exist "%CARTELLA%\" mkdir "%CARTELLA%"
+for %%F in (manifest.xml {{DEV_MANIFEST_FILE}}) do (
+  if not exist "%CARTELLA%\%%F" if exist "%CARTELLAONLINE%\%%F" move /y "%CARTELLAONLINE%\%%F" "%CARTELLA%\%%F" >nul
+  if exist "%CARTELLAONLINE%\%%F" del "%CARTELLAONLINE%\%%F"
+)
+rd "%CARTELLAONLINE%" 2>nul
+"%SYS%\reg.exe" query "%CHIAVE%" /v Url >nul 2>&1 && "%SYS%\reg.exe" add "%CHIAVE%" /v Url /t REG_SZ /d "%RETE%\ESK Neo" /f >nul
+:unisci_dev
 rem  Porta la vecchia installazione DEV nel catalogo comune
 "%SYS%\reg.exe" query "%CHIAVEDEV%" >nul 2>&1 || goto unisci_fine
 if not exist "%CARTELLA%\" mkdir "%CARTELLA%"
@@ -201,7 +214,7 @@ exit /b 0
 set "U=%~1"
 if not defined U exit /b 0
 if not "%U:~0,2%"=="\\" exit /b 0
-if /i "%U%"=="%RETE%\ESK Online" exit /b 0
+if /i "%U%"=="%RETE%\ESK Neo" exit /b 0
 set "ESTRANEO=%U%"
 exit /b 0
 
@@ -216,11 +229,11 @@ exit /b 0
 :logo
 cls
 echo {{VERDE}}
-echo       _____ ____  _  __   ___        _ _
-echo      ^| ____/ ___^|^| ^|/ /  / _ \ _ __ ^| (_)_ __   ___
-echo      ^|  _^| \___ \^| ' /  ^| ^| ^| ^| '_ \^| ^| ^| '_ \ / _ \
-echo      ^| ^|___ ___) ^| . \  ^| ^|_^| ^| ^| ^| ^| ^| ^| ^| ^| ^|  __/
-echo      ^|_____^|____/^|_^|\_\  \___/^|_^| ^|_^|_^|_^|_^| ^|_^|\___^|
+echo       _____ ____  _  __  _   _
+echo      ^| ____/ ___^|^| ^|/ / ^| \ ^| ^| ___  ___
+echo      ^|  _^| \___ \^| ' /  ^|  \^| ^|/ _ \/ _ \
+echo      ^| ^|___ ___) ^| . \  ^| ^|\  ^|  __/ (_) ^|
+echo      ^|_____^|____/^|_^|\_\ ^|_^| \_^|\___^|\___/
 echo.
 echo      {{TAGLINE}}{{NERO}}
 echo    ------------------------------------------------------------------------

@@ -7,7 +7,7 @@ import { BUILD } from "../build";
  * Cartella uguale per tutti, così i passaggi si possono copiare senza conoscere il nome utente.
  * Excel accetta come catalogo solo un percorso di rete: \\localhost\C$ è la condivisione predefinita di Windows.
  */
-const FOLDER = "C:\\Users\\Public\\Documents\\ESK Online";
+const FOLDER = "C:\\Users\\Public\\Documents\\ESK Neo";
 const CATALOG = `\\\\localhost\\${FOLDER.replace(":", "$")}`;
 
 const useStyles = makeStyles({

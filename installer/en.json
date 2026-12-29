@@ -3,7 +3,7 @@
   "sorgente": "Source code:",
   "che_cosa": "What it does, for your user only and without administrator rights:",
   "fa_1": "1. downloads the {{NAME}} configuration file (XML text) from",
-  "fa_2": "2. saves it in the folder %LOCALAPPDATA%\\ESK Online",
+  "fa_2": "2. saves it in the folder %LOCALAPPDATA%\\ESK Neo",
   "fa_3": "3. registers that folder as a trusted catalog for Excel, in the registry:",
   "non_installa": "It installs no programs. Run it again to repair or remove.",
   "senza_domande": "Without questions: /installa (install), /ripara (repair), /disinstalla (remove)",

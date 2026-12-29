@@ -207,7 +207,7 @@ Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
-- [ ] La scheda **ESK Online** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne, Celle, Fogli; ogni voce apre lo strumento giusto.
+- [ ] La scheda **ESK Neo** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne, Celle, Fogli; ogni voce apre lo strumento giusto.
 - [ ] Per ogni strumento della 0.2.0: l'anteprima corrisponde al risultato; Ctrl+Z annulla.
 - [ ] Ignora le celle nascoste: con un filtro attivo e con una colonna nascosta le celle non visibili restano intatte.
 - [ ] Ricodifica: importare un file `.sub` di ESK desktop; esportare (su desktop il download potrebbe non partire).
@@ -233,7 +233,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Numeri casuali in un foglio vuoto, senza duplicati e con decimali.
 - [ ] SE.ERRORE su formule con errori; Sostituisci risultato con 0; Percentuali con e senza formule.
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
-- [ ] Clic destro su celle: compare ESK Online; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
+- [ ] Clic destro su celle: compare ESK Neo; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
