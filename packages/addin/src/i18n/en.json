@@ -1,6 +1,10 @@
 {
   "app.title": "ESK Online",
   "install.intro": "ESK Online is added to Excel with a small configuration file. No program is installed and no administrator rights are needed.",
+  "install.compat": "Which versions of Excel it works with",
+  "install.compat.windows": "Excel for Windows: Microsoft 365, or the one-time purchase versions Excel 2021 and 2024.",
+  "install.compat.web": "Excel on the web, in your browser, including on a Mac.",
+  "install.compat.no": "Excel 2019, earlier versions and the Excel apps for tablets and phones are not supported.",
   "install.download": "Download the configuration file",
   "install.windows": "Excel for Windows",
   "install.windows.download": "Download the installer",
@@ -55,6 +59,8 @@
   "info.date": "Release date",
   "info.author": "Author",
   "info.license": "License",
+  "info.compat": "Works with",
+  "info.compat.value": "Excel on the web, Microsoft 365, Excel 2021 and 2024 for Windows",
   "info.contacts": "Contact",
   "info.language": "Language",
   "info.language.auto": "Same as Excel",
@@ -66,7 +72,7 @@
   "donate.never": "Don't show again",
   "quick.nothing": "There was nothing to change in the selection. You can adjust the options here.",
   "quick.unsupported": "This version of Excel cannot tell which cells are hidden: check the range and run the tool from here.",
-  "app.unsupported": "This tool requires a newer version of Excel. It works in Excel on the web and in Microsoft 365.",
+  "app.unsupported": "This tool requires a newer version of Excel. It works in Excel on the web, in Microsoft 365 and in Excel 2021 or later.",
 
   "tool.trim": "Delete extra spaces",
   "tool.split": "Split column",

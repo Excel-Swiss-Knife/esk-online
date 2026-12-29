@@ -94,6 +94,13 @@ export function InstallPage() {
         {name}
       </Text>
       <Text>{t("install.intro")}</Text>
+      <Section title={t("install.compat")}>
+        <ul className={s.steps}>
+          <li>{t("install.compat.windows")}</li>
+          <li>{t("install.compat.web")}</li>
+        </ul>
+        <Text>{t("install.compat.no")}</Text>
+      </Section>
       <Section title={t("install.windows")}>
         <div>
           <Button appearance="primary" size="large" as="a" href={installer} download={installer}>

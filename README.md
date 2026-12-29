@@ -1,6 +1,19 @@
 # ESK Online
 
-Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web, su Windows e su Mac.
+Excel Swiss Knife come **Office Add-in** (Office.js + TypeScript): funziona in Excel sul web e in Excel per Windows.
+
+| Excel | ESK Online | Stato |
+|---|---|---|
+| Sul web | Sì | Provato |
+| Windows, abbonamento Microsoft 365 | Sì, dalla versione 2002 (inizio 2020) | Provato |
+| Windows, acquisto unico 2021 e 2024 (anche LTSC) | Sì | Documentato da Microsoft, non provato |
+| Mac | Previsto da Microsoft (16.35 o successiva), solo a mano | Mai provato: per ora si consiglia Excel sul web |
+| Windows, 2019 e precedenti | Non supportato | Le edizioni a volume non hanno il runtime condiviso; Microsoft non le supporta più |
+| iPad, telefoni | No | Manca il runtime condiviso |
+
+Il limite è il runtime condiviso ([SharedRuntime 1.1](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/common/shared-runtime-requirement-sets)), non i singoli strumenti:
+il più esigente usa ExcelApi 1.13 ed [Excel 2021 arriva alla 1.14](https://learn.microsoft.com/en-us/javascript/api/requirement-sets/excel/excel-api-requirement-sets).
+Il manifest lo richiede, quindi Excel non propone ESK Online dove il runtime condiviso manca.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
 > **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:

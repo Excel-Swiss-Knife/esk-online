@@ -1,6 +1,10 @@
 {
   "app.title": "ESK Online",
   "install.intro": "ESK Online si aggiunge a Excel con un piccolo file di configurazione. Non si installa nessun programma e non servono privilegi di amministratore.",
+  "install.compat": "Con quali Excel funziona",
+  "install.compat.windows": "Excel per Windows: Microsoft 365 oppure Excel 2021 e 2024 ad acquisto unico.",
+  "install.compat.web": "Excel sul web, dal browser, anche su Mac.",
+  "install.compat.no": "Excel 2019, le versioni precedenti e le app di Excel per tablet e telefoni non sono supportati.",
   "install.download": "Scarica il file di configurazione",
   "install.windows": "Excel per Windows",
   "install.windows.download": "Scarica l'installatore",
@@ -55,6 +59,8 @@
   "info.date": "Data di rilascio",
   "info.author": "Autore",
   "info.license": "Licenza",
+  "info.compat": "Compatibilità",
+  "info.compat.value": "Excel sul web, Microsoft 365, Excel 2021 e 2024 per Windows",
   "info.contacts": "Contatti",
   "info.language": "Lingua",
   "info.language.auto": "Quella di Excel",
@@ -66,7 +72,7 @@
   "donate.never": "Non mostrare più",
   "quick.nothing": "Nella selezione non c'era nulla da modificare. Da qui puoi cambiare le opzioni.",
   "quick.unsupported": "Questa versione di Excel non sa dire quali celle sono nascoste: controlla l'intervallo ed esegui da qui.",
-  "app.unsupported": "Questo strumento richiede una versione più recente di Excel. Funziona in Excel sul web e in Microsoft 365.",
+  "app.unsupported": "Questo strumento richiede una versione più recente di Excel. Funziona in Excel sul web, in Microsoft 365 e in Excel 2021 o successivo.",
 
   "tool.trim": "Elimina spazi",
   "tool.split": "Dividi colonna",

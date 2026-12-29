@@ -27,8 +27,10 @@
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
+  <!-- Il runtime condiviso c'è da Excel 2021 e Microsoft 365 versione 2002: negli Excel che non lo hanno ESK Online non viene proposto -->
   <Requirements>
     <Sets DefaultMinVersion="1.1">
+      <Set Name="SharedRuntime" MinVersion="1.1"/>
       <Set Name="ExcelApi" MinVersion="1.7"/>
     </Sets>
   </Requirements>
