@@ -202,6 +202,11 @@ In ESK desktop non esistono. Una Routine è una sequenza di strumenti che si reg
 - **Intero foglio**: la tabella attorno a una cella finisce alla prima riga vuota, quindi per eliminare le righe vuote serve questa opzione. Se sotto restano dati il riquadro lo segnala.
 - **Salvataggio**: con i preferiti, nel browser. "Ripara" le cancella: per questo c'è l'esportazione in un file `.json`, che serve anche a passare le Routine ad altri.
 
+### Preferiti e Routine sulla barra (0.14.0)
+- Il gruppo "I miei strumenti" ha due pulsanti, che aprono il riquadro sui soli preferiti o sulle sole Routine (`openFavorites`, `openRoutines`). Mentre si registra una Routine il secondo apre l'elenco completo, perché servono gli strumenti.
+- I pulsanti di una barra sono fissi: i singoli preferiti non possono comparirvi uno per uno.
+- È un gruppo a parte perché "Strumenti" ha già i 6 pulsanti ammessi.
+
 ### Genera codice SQL (INSERT) (0.11.0)
 Riferimento: `frmGenerateSQL` di ESK 27.0.0. La logica è in `esk-core/src/sql.ts`.
 - "Altro" diventa MySQL, PostgreSQL e SQLite, perché cambiano virgolette dei nomi, tipi e date (`DATE '…'` in SQLite è un errore).
@@ -285,6 +290,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Crea fogli da un elenco; Ordina i fogli, tutti e in parte, con un foglio nascosto in mezzo; Mostra i fogli nascosti con lo spostamento in fondo.
 - [ ] Clic destro su celle: compare ESK Neo; le voci immediate agiscono sulla selezione anche con il riquadro chiuso, Ctrl+Z annulla; quelle con i puntini aprono lo strumento. Provare anche dentro una tabella.
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
+- [ ] "Preferiti" e "Routine" sulla barra: compaiono dopo Ripara + Aggiungi; aprono il riquadro anche come primo clic dopo l'avvio.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
 - [ ] Anteprima dal vivo negli altri strumenti (0.12.0): corrisponde al risultato, soprattutto con righe filtrate (Copia/incolla celle visibili, Elimina righe/colonne, Inserisci righe con subtotali), formule che si espandono e tabelle (Specchia, Compatta), date nei formati del PC.
@@ -300,6 +306,6 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
 ## Prove automatiche
 
-Le versioni 0.4.0, 0.5.0, 0.6.0, 0.8.0, 0.11.0, 0.12.0 e 0.13.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Le versioni 0.4.0, 0.5.0, 0.6.0, 0.8.0, 0.11.0, 0.12.0, 0.13.0 e 0.14.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7; il runtime condiviso, richiesto anch'esso, porta il minimo effettivo a Excel 2021): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).

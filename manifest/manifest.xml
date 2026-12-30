@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd8</Id>
-  <Version>1.0.13.0</Version>
+  <Version>1.0.14.0</Version>
   <ProviderName>Enrico Galli</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ESK Neo"/>
@@ -143,7 +143,45 @@
                   </Action>
                 </Control>
               </Group>
-              <!-- Gruppo a parte: Excel ammette al massimo 6 pulsanti per gruppo -->
+              <!-- Gruppi a parte: Excel ammette al massimo 6 pulsanti per gruppo -->
+              <Group id="ESK.Group.Mine">
+                <Label resid="Group.Mine.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Favorites.16"/>
+                  <bt:Image size="32" resid="Favorites.32"/>
+                  <bt:Image size="80" resid="Favorites.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ESK.Favorites">
+                  <Label resid="Favorites.Label"/>
+                  <Supertip>
+                    <Title resid="Favorites.Label"/>
+                    <Description resid="Favorites.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Favorites.16"/>
+                    <bt:Image size="32" resid="Favorites.32"/>
+                    <bt:Image size="80" resid="Favorites.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openFavorites</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="ESK.Routines">
+                  <Label resid="Routines.Label"/>
+                  <Supertip>
+                    <Title resid="Routines.Label"/>
+                    <Description resid="Routines.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Routines.16"/>
+                    <bt:Image size="32" resid="Routines.32"/>
+                    <bt:Image size="80" resid="Routines.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openRoutines</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
               <Group id="ESK.Group.Site">
                 <Label resid="Group.Site.Label"/>
                 <Icon>
@@ -452,6 +490,12 @@
         <bt:Image id="Category.Sheets.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-16.png"/>
         <bt:Image id="Category.Sheets.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-32.png"/>
         <bt:Image id="Category.Sheets.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-80.png"/>
+        <bt:Image id="Favorites.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-16.png"/>
+        <bt:Image id="Favorites.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-32.png"/>
+        <bt:Image id="Favorites.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-80.png"/>
+        <bt:Image id="Routines.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-16.png"/>
+        <bt:Image id="Routines.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-32.png"/>
+        <bt:Image id="Routines.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-80.png"/>
         <bt:Image id="Site.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-16.png"/>
         <bt:Image id="Site.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-32.png"/>
         <bt:Image id="Site.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-80.png"/>
@@ -470,6 +514,15 @@
         <bt:String id="Tab.Label" DefaultValue="ESK Neo"/>
         <bt:String id="Group.Tools.Label" DefaultValue="Tools">
           <bt:Override Locale="it-IT" Value="Strumenti"/>
+        </bt:String>
+        <bt:String id="Group.Mine.Label" DefaultValue="My tools">
+          <bt:Override Locale="it-IT" Value="I miei strumenti"/>
+        </bt:String>
+        <bt:String id="Favorites.Label" DefaultValue="Favorites">
+          <bt:Override Locale="it-IT" Value="Preferiti"/>
+        </bt:String>
+        <bt:String id="Routines.Label" DefaultValue="Routines">
+          <bt:Override Locale="it-IT" Value="Routine"/>
         </bt:String>
         <bt:String id="Group.Site.Label" DefaultValue="ESK Neo"/>
         <bt:String id="Donate.Label" DefaultValue="Donate">
@@ -546,6 +599,12 @@
         </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
+        <bt:String id="Favorites.Tooltip" DefaultValue="Open the tools you marked with a star.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti che hai segnato con la stellina."/>
+        </bt:String>
+        <bt:String id="Routines.Tooltip" DefaultValue="Open your routines: sequences of tools you record once and run again on other data.">
+          <bt:Override Locale="it-IT" Value="Apre le tue routine: sequenze di strumenti da registrare una volta e rifare su altri dati."/>
+        </bt:String>
         <bt:String id="Donate.Tooltip" DefaultValue="Opens the page where you can support the development with a donation, in your browser.">
           <bt:Override Locale="it-IT" Value="Apre nel browser la pagina per sostenere lo sviluppo con un'offerta."/>
         </bt:String>

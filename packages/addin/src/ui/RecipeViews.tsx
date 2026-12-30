@@ -7,7 +7,7 @@ import { onSelectionChanged, usedRangeOfActiveSheet, type TargetRange } from "..
 import { t } from "../i18n";
 import { cancelRecording, dropLastStep, finishRecording, getRecording, startRecording, subscribeRecording } from "../recording";
 import { deleteRecipe, duplicateRecipe, freeRecipeName, importRecipes, loadRecipes, openRecipe, openedRecipe, recipesFile, saveRecipe } from "../recipes";
-import { editOptions, getEditedOptions, setView, stopEditingOptions } from "../store";
+import { editOptions, getEditedOptions, recipesHome, setView, stopEditingOptions } from "../store";
 import { Description, RangeField, RunBar, StepEditing, WholeSheet, useRunner, useStyles, useTargetRange } from "./common";
 import { download, readTextFile } from "./files";
 import { PreviewPanel, useLive } from "./Preview";
@@ -62,8 +62,8 @@ function StepText({ step, index, action, children }: { step: RecipeStep; index: 
   );
 }
 
-/** Sezione delle Ricette nella schermata iniziale. Con una ricerca mostra solo quelle trovate. */
-export function RecipeList({ filter }: { filter?: (name: string) => boolean }) {
+/** Sezione delle Ricette, nella schermata iniziale o da sola (untitled: il titolo è già quello della schermata). Con una ricerca mostra solo quelle trovate. */
+export function RecipeList({ filter, untitled }: { filter?: (name: string) => boolean; untitled?: boolean }) {
   const s = useStyles();
   const rs = useRecipeStyles();
   const [recipes, setRecipes] = useState(loadRecipes);
@@ -80,7 +80,7 @@ export function RecipeList({ filter }: { filter?: (name: string) => boolean }) {
 
   return (
     <div className={s.section}>
-      <Text weight="semibold">{t("recipe.title")}</Text>
+      {!untitled && <Text weight="semibold">{t("recipe.title")}</Text>}
       {!recipes.length && <Text size={200}>{t("recipe.empty")}</Text>}
       {shown.map((r) => (
         <button key={r.id} type="button" className={rs.open} onClick={() => openRecipe(r.id)}>
@@ -327,7 +327,7 @@ export function RecipeRunView() {
                 size="small"
                 onClick={() => {
                   deleteRecipe(recipe.id);
-                  setView("home");
+                  setView(recipesHome());
                 }}
               >
                 {t("recipe.delete.yes")}
