@@ -155,9 +155,9 @@ describe("file delle ricette", () => {
     expect(parseRecipes(serializeRecipes([r]))).toEqual({ ok: true, recipes: [rest] });
   });
   it("rifiuta gli altri file", () => {
-    for (const x of ["", "{}", "[]", '{"type":"esk-recipes","version":1,"recipes":[]}', '{"type":"esk-recipes","version":1,"recipes":[{"name":"a","steps":[{"tool":"sortSheets","options":{}}]}]}'])
+    for (const x of ["", "{}", "[]", '{"type":"esk-routines","version":1,"recipes":[]}', '{"type":"esk-routines","version":1,"recipes":[{"name":"a","steps":[{"tool":"sortSheets","options":{}}]}]}'])
       expect(parseRecipes(x)).toEqual({ ok: false, reason: "invalid" });
-    expect(parseRecipes('{"type":"esk-recipes","version":2,"recipes":[]}')).toEqual({ ok: false, reason: "newer" });
+    expect(parseRecipes('{"type":"esk-routines","version":2,"recipes":[]}')).toEqual({ ok: false, reason: "newer" });
   });
 });
 

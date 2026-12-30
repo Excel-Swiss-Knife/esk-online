@@ -175,7 +175,7 @@ export function freeName(name: string, used: string[]): string {
   return out;
 }
 
-const FILE_TYPE = "esk-recipes";
+const FILE_TYPE = "esk-routines";
 const FILE_VERSION = 1;
 
 /** File da conservare o da dare a un collega. Contiene opzioni e nomi delle colonne, non i dati del foglio. */

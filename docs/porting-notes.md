@@ -191,16 +191,16 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Inserisci righe e colonne: il subtotale è mostrato come Σ se ci sono celle nascoste, errori o altri subtotali, perché il risultato di SUBTOTALE dipende da loro.
 - Righe duplicate: i colori oltre i 13 di base non cambiano più a ogni esecuzione, così l'anteprima mostra quelli veri.
 
-### Ricette (0.13.0)
-In ESK desktop non ci sono. Una Ricetta è una sequenza di strumenti che si registra usandoli, si ritocca e si rilancia su altri dati.
+### Routine (0.13.0)
+In ESK desktop non esistono. Una Routine è una sequenza di strumenti che si registra usandoli, si ritocca e si rilancia su altri dati. Nel codice si chiamano ancora `recipe`, il primo nome scelto.
 - **Registrazione** (`addin/src/recording.ts`): si sceglie la tabella, poi ogni Esegui diventa un passaggio con le sue opzioni. `recorded()` avvolge l'esecuzione dentro gli strumenti e i comandi immediati del clic destro. Se le celle sono fuori dalla tabella, o lo strumento non è ammesso, il riquadro dice perché il passaggio non c'è.
-- **Colonne**: si ricordano per intestazione, senza badare a maiuscole e spazi, o per posizione (`#3`) se la tabella non ha intestazioni. Se una manca la Ricetta non parte e chiede quale usare; la scelta vale solo per quella volta.
+- **Colonne**: si ricordano per intestazione, senza badare a maiuscole e spazi, o per posizione (`#3`) se la tabella non ha intestazioni. Se una manca la Routine non parte e chiede quale usare; la scelta vale solo per quella volta.
 - **Strumenti ammessi**: i 12 cella per cella, Elimina spazi, Dividi colonna, Concatena colonne (sul posto), Righe duplicate, Elimina righe/colonne (senza quelle nascoste), Elimina righe parzialmente vuote, Riempi celle vuote, Svuota celle. L'elenco è `RECIPE_TOOLS` in `esk-core/src/recipes.ts`.
 - **Anteprima**: `simulateRecipe` calcola tutta la sequenza in memoria con le stesse funzioni degli strumenti. Le formule non si ricalcolano: si vede il risultato attuale e il riquadro lo dice.
 - **Esecuzione** (`addin/src/excel/recipes.ts`): tutti i passaggi in un solo `Excel.run`, perché gli adattatori accettano un contesto già aperto. Se uno non riesce ci si ferma lì e il riquadro dice quale e perché.
 - **Ctrl+Z**: uno solo con `mergeUndoGroup` (ExcelApi 1.20); dove manca, uno per ogni modifica, e il messaggio lo dice.
 - **Intero foglio**: la tabella attorno a una cella finisce alla prima riga vuota, quindi per eliminare le righe vuote serve questa opzione. Se sotto restano dati il riquadro lo segnala.
-- **Salvataggio**: con i preferiti, nel browser. "Ripara" li cancella: per questo c'è l'esportazione in un file `.json`, che serve anche a passare le Ricette ad altri.
+- **Salvataggio**: con i preferiti, nel browser. "Ripara" le cancella: per questo c'è l'esportazione in un file `.json`, che serve anche a passare le Routine ad altri.
 
 ### Genera codice SQL (INSERT) (0.11.0)
 Riferimento: `frmGenerateSQL` di ESK 27.0.0. La logica è in `esk-core/src/sql.ts`.
@@ -251,7 +251,7 @@ Verifica del 30/12/2026, per la 0.13.0:
 
 | Funzione | In Excel recente | Che cosa aggiunge ESK |
 |---|---|---|
-| Ricette | Macro VBA (solo desktop), [Office Scripts](https://support.microsoft.com/en-us/office/record-your-actions-as-office-scripts-453ab58d-708f-40a9-ab87-99a743bfa69a) (serve un piano Microsoft 365 che li comprende), Power Query (crea una copia dei dati) | Nessun codice; colonne trovate per nome; anteprima dell'intera sequenza prima di modificare il foglio; passaggi con gli strumenti di ESK; stesso comportamento su web e desktop |
+| Routine | Macro VBA (solo desktop), [Office Scripts](https://support.microsoft.com/en-us/office/record-your-actions-as-office-scripts-453ab58d-708f-40a9-ab87-99a743bfa69a) (serve un piano Microsoft 365 che li comprende), Power Query (crea una copia dei dati) | Nessun codice; colonne trovate per nome; anteprima dell'intera sequenza prima di modificare il foglio; passaggi con gli strumenti di ESK; stesso comportamento su web e desktop |
 
 ## Checklist di prova in Excel
 
@@ -288,10 +288,10 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
 - [ ] Anteprima dal vivo negli altri strumenti (0.12.0): corrisponde al risultato, soprattutto con righe filtrate (Copia/incolla celle visibili, Elimina righe/colonne, Inserisci righe con subtotali), formule che si espandono e tabelle (Specchia, Compatta), date nei formati del PC.
-- [ ] Ricette: registrare almeno quattro passaggi, tra cui Righe duplicate (elimina) e Dividi colonna, e rilanciarli su un'altra tabella; il risultato corrisponde all'anteprima.
-- [ ] Ricette: **un solo Ctrl+Z** annulla tutto, comprese righe eliminate e colonne inserite (web e desktop).
-- [ ] Ricette: colonna mancante; "Intero foglio" con righe vuote in mezzo; tabella di Excel; foglio protetto.
-- [ ] Ricette: esporta e importa su web e desktop; la registrazione prosegue passando da uno strumento all'altro con i pulsanti della barra.
+- [ ] Routine: registrare almeno quattro passaggi, tra cui Righe duplicate (elimina) e Dividi colonna, e rilanciarli su un'altra tabella; il risultato corrisponde all'anteprima.
+- [ ] Routine: **un solo Ctrl+Z** annulla tutto, comprese righe eliminate e colonne inserite (web e desktop).
+- [ ] Routine: colonna mancante; "Intero foglio" con righe vuote in mezzo; tabella di Excel; foglio protetto.
+- [ ] Routine: esporta e importa su web e desktop; la registrazione prosegue passando da uno strumento all'altro con i pulsanti della barra.
 - [ ] "Rimescola" in Mescola celle, Ordina in modo casuale e Riempi con numeri casuali: Esegui dà ciò che si vede.
 - [ ] Genera codice SQL: date, numeri con decimali e testi con apostrofi; "Copia" e "Salva in file .sql" su web e desktop; il codice funziona nel database; preset `.cpr` di ESK desktop.
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
