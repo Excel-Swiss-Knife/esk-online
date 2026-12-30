@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
 import { SPECIAL_TOKENS, buildJoinPreview, joinTooLong, planJoin, type JoinAxis, type SpecialTokenKind } from "@esk/core";
+import { resized } from "../excel/range";
 import { runJoin, type JoinRunOptions } from "../excel/tools";
 import { t } from "../i18n";
 import { recorded } from "../recording";
@@ -55,7 +56,10 @@ export function JoinTool({ id, axis }: { id: ToolId; axis: JoinAxis }) {
       if (!range.target || !enough) return { kind: "error", text: t(`join.min.${axis}`) };
       if (!o.inPlace && !o.destination.trim()) return { kind: "error", text: t("join.noDestination") };
       const { target } = range;
-      const r = await recorded({ tool: id, options: o, target }, () => runJoin(target, { ...o, axis }), (x) => x.ok);
+      const r = await range.shrinking(
+        () => recorded({ tool: id, options: o, target }, () => runJoin(target, { ...o, axis }), (x) => x.ok),
+        (before, x) => (x.ok ? resized(before, axis === "columns" ? { cols: before.cols - x.removed } : { rows: before.rows - x.removed }) : null),
+      );
       refresh();
       if (!r.ok) return { kind: "error", text: t(`join.${r.reason}`) };
       return { kind: "success", text: `${t(`join.done.${axis}`, { count: r.count })} ${t("common.undoHint")}` };

@@ -128,6 +128,17 @@ export async function loadValues(sheet: string, area: Rect): Promise<Matrix> {
   });
 }
 
+/** Contenuto di un intervallo, per riconoscerlo se torna com'era. Se è grande bastano le ultime righe: eliminando qualcosa cambiano. */
+export async function fingerprint(target: TargetRange): Promise<string> {
+  const rows = Math.min(target.rows, Math.max(1, Math.floor(CELLS_PER_READ / target.cols)));
+  return Excel.run(async (ctx) => {
+    const rng = getRange(ctx, { ...target, row: target.row + target.rows - rows, rows });
+    rng.load("formulas");
+    await ctx.sync();
+    return JSON.stringify(rng.formulas);
+  });
+}
+
 /** Oltre questo numero di celle l'anteprima non controlla se la destinazione è libera: lo fa comunque l'esecuzione. */
 export const MAX_CHECKED = 200000;
 

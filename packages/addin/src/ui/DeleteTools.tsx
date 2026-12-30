@@ -1,9 +1,9 @@
 /** Elimina righe/colonne vuote o nascoste ed Elimina righe parzialmente vuote. */
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Text } from "@fluentui/react-components";
-import { buildDeletionPreview, partiallyEmptyRows, planLineDeletions } from "@esk/core";
+import { buildDeletionPreview, partiallyEmptyRows, planLineDeletions, rectAfterDeletion } from "@esk/core";
 import { runDeleteLines, runDeletePartial, type DeleteLinesOptions } from "../excel/lines";
-import { usedRangeOfActiveSheet } from "../excel/range";
+import { resized, usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
 import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
@@ -68,10 +68,14 @@ export function DeleteLinesTool() {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet("fromTop") : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const r = await recorded(
-        { tool: "deleteLines", options: o, target },
-        () => runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 }),
-        (x) => x.lines,
+      const r = await range.shrinking(
+        () =>
+          recorded(
+            { tool: "deleteLines", options: o, target },
+            () => runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 }),
+            (x) => x.lines,
+          ),
+        (before, x) => (before.sheet === target.sheet ? resized(before, rectAfterDeletion(before, x.lines)) : null),
       );
       refresh();
       if (!r.rows && !r.cols) return { kind: "info", text: t("deleteLines.none") };
@@ -137,7 +141,10 @@ export function DeletePartialTool() {
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       const { target } = range;
-      const count = await recorded({ tool: "deletePartial", options: o, target, keys: cols.checked }, () => runDeletePartial(target, { ...o, columns: cols.checked }));
+      const count = await range.shrinking(
+        () => recorded({ tool: "deletePartial", options: o, target, keys: cols.checked }, () => runDeletePartial(target, { ...o, columns: cols.checked })),
+        (before, deleted) => resized(before, { rows: before.rows - deleted }),
+      );
       refresh();
       if (!count) return { kind: "info", text: t("deleteLines.none") };
       return { kind: "success", text: `${t("deletePartial.done", { count })} ${t("common.undoHint")}` };

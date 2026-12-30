@@ -3,6 +3,7 @@
  * frmDeletePartiallyEmptyRows, frmInsertRows e frmInsertColumns (ESK 26.1.0).
  * "Linea" = riga o colonna: la logica è la stessa, per le colonne si passa la matrice trasposta.
  */
+import type { Rect } from "./region";
 import { looksEmpty, readCell, type Grid } from "./cells";
 import { isEmpty, type Matrix } from "./types";
 
@@ -130,3 +131,14 @@ export function totalInserted(plan: Insertion[]): number {
   return plan.reduce((n, x) => n + x.count, 0);
 }
 
+/** Dove si trova un rettangolo dopo aver eliminato dal foglio righe e colonne intere. */
+export function rectAfterDeletion(rect: Rect, gone: { rows: number[]; cols: number[] }): Rect {
+  const before = (list: number[], start: number) => list.filter((i) => i < start).length;
+  const inside = (list: number[], start: number, count: number) => list.filter((i) => i >= start && i < start + count).length;
+  return {
+    row: rect.row - before(gone.rows, rect.row),
+    col: rect.col - before(gone.cols, rect.col),
+    rows: rect.rows - inside(gone.rows, rect.row, rect.rows),
+    cols: rect.cols - inside(gone.cols, rect.col, rect.cols),
+  };
+}

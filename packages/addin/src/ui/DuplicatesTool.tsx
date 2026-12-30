@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Radio, RadioGroup, SpinButton } from "@fluentui/react-components";
 import { buildDuplicateCellsPreview, buildDuplicateRowsPreview, type DuplicateAction, type DuplicateRowsReport } from "@esk/core";
 import { REPORT_SHEET, runDuplicateCells } from "../excel/cellContents";
+import { resized } from "../excel/range";
 import { runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
 import { t } from "../i18n";
 import { recorded } from "../recording";
@@ -94,8 +95,12 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
       if (!valid) return { kind: "error", text: t("dup.noColumns") };
       const { target } = range;
       const { action } = o;
-      const r = await recorded({ tool: id, options: o, target, keys: cols.checked }, () =>
-        cells && action !== "delete" ? runDuplicateCells(target, { ...common, action }) : runDuplicates(target, { ...common, columns: cols.checked }),
+      const r = await range.shrinking<DuplicateRowsReport & { deleted?: number }>(
+        () =>
+          recorded({ tool: id, options: o, target, keys: cols.checked }, () =>
+            cells && action !== "delete" ? runDuplicateCells(target, { ...common, action }) : runDuplicates(target, { ...common, columns: cols.checked }),
+          ),
+        (before, x) => (x.deleted ? resized(before, { rows: before.rows - x.deleted }) : null),
       );
       refresh();
       const sheetNote = cells && o.reportSheet && r.rowsWithDupes > 0 && <div>{t("dupCells.sheetDone", { name: REPORT_SHEET })}</div>;

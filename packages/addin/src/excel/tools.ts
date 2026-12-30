@@ -58,6 +58,7 @@ export interface JoinRunOptions extends JoinOptions {
   overwrite: boolean;
 }
 
+/** `removed`: colonne (o righe) eliminate, tutte dentro l'intervallo. */
 export type JoinOutcome = { ok: true; count: number; removed: number } | { ok: false; reason: "tooLong" | "occupied" | "destinationDeleted" };
 
 /** @param order colonne da unire, relative all'intervallo e nell'ordine voluto; se manca, tutte (solo per colonne, sul posto) */
@@ -99,7 +100,7 @@ export async function runJoin(target: TargetRange, opts: JoinRunOptions, order?:
       else sheet.getRangeByIndexes(target.row + start, 0, count, 1).getEntireRow().delete(Excel.DeleteShiftDirection.up);
     }
     await ctx.sync();
-    return { ok: true, count: plan.results.length, removed: byCols ? plan.remove.length : 0 };
+    return { ok: true, count: plan.results.length, removed: plan.remove.length };
   });
 }
 
