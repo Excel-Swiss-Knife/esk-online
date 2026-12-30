@@ -17,6 +17,7 @@ import {
 import { t, usesDecimalComma } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { download } from "./files";
 
 interface FormState extends Omit<SheetsOptions, "key" | "selected"> {
   output: "sheets" | "files";
@@ -47,14 +48,7 @@ const useFileStyles = makeStyles({
   name: { flexGrow: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 });
 
-function download(file: OutputFile) {
-  const url = URL.createObjectURL(new Blob([file.data]));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
+const save = (file: OutputFile) => download(file.name, file.data);
 
 function Files({ files, zipName, onError }: { files: OutputFile[]; zipName: string; onError: (e: unknown) => void }) {
   const s = useStyles();
@@ -64,7 +58,7 @@ function Files({ files, zipName, onError }: { files: OutputFile[]; zipName: stri
     <div className={s.section}>
       {files.length > 1 && (
         <div>
-          <Button appearance="primary" onClick={() => download(zipFiles(files, zipName))}>
+          <Button appearance="primary" onClick={() => save(zipFiles(files, zipName))}>
             {t("splitSheet.downloadZip")}
           </Button>
         </div>
@@ -75,7 +69,7 @@ function Files({ files, zipName, onError }: { files: OutputFile[]; zipName: stri
             <Text size={200} className={fs.name} title={f.name}>
               {f.name}
             </Text>
-            <Button size="small" appearance="subtle" onClick={() => download(f)}>
+            <Button size="small" appearance="subtle" onClick={() => save(f)}>
               {t("splitSheet.download")}
             </Button>
             {canOpen(f) && (

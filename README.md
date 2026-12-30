@@ -16,12 +16,12 @@ il più esigente usa ExcelApi 1.13 ed [Excel 2021 arriva alla 1.14](https://lear
 Il manifest lo richiede, quindi Excel non propone ESK Neo dove il runtime condiviso manca.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: beta 0.6.0.** Contiene 36 strumenti portati da ESK 26.1.0, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
+> **Stato: beta 0.11.0.** Contiene 38 strumenti portati da ESK desktop, con ricerca, preferiti e ultimi usati nel riquadro, categorie sulla barra multifunzione e un menu nel clic destro sulle celle:
 > - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
 > - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda, percentuali in numeri
-> - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale
+> - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale, trasponi colonne in righe (unpivot)
 > - **Celle**: copia/incolla celle visibili, riempi celle vuote (o togli le ripetizioni), svuota celle apparentemente vuote, celle duplicate, elenco univoco, compatta intervallo, mescola celle, riempi con numeri casuali, aggiungi SE.ERRORE, sostituisci risultato delle formule
-> - **Fogli**: dividi foglio in più fogli o file, indice dei fogli di lavoro, crea fogli da un elenco, ordina i fogli, mostra i fogli nascosti
+> - **Fogli**: dividi foglio in più fogli o file, genera codice SQL (INSERT), indice dei fogli di lavoro, crea fogli da un elenco, ordina i fogli, mostra i fogli nascosti
 
 ## Struttura
 
