@@ -4,8 +4,9 @@ import { buildCellsPreview, hasAnyTrimOption, trimChanges, type TrimOptions } fr
 import { usedRangeOfActiveSheet } from "../excel/range";
 import { runTrim } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
-import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
 import { CellsPreviewPanel, usePreviewData } from "./Preview";
 
 interface TrimFormState extends Required<TrimOptions> {
@@ -33,7 +34,7 @@ export function TrimTool() {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const n = await runTrim(target, o);
+      const n = await recorded({ tool: "trim", options: o, target }, () => runTrim(target, o));
       refresh();
       return n === 0
         ? { kind: "info", text: t("common.nothingToDo") }
@@ -44,7 +45,7 @@ export function TrimTool() {
     <div className={s.form}>
       <Description text={t("trim.description")} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => set({ wholeSheet: !!d.checked })} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => set({ wholeSheet })} />
 
       <div className={s.section}>
         <Text weight="semibold">{t("trim.what")}</Text>

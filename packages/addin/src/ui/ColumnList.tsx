@@ -4,7 +4,7 @@ import { Checkbox, Input, Text } from "@fluentui/react-components";
 import type { TargetRange } from "../excel/range";
 import { listColumns } from "../excel/tools";
 import { t } from "../i18n";
-import { useStyles } from "./common";
+import { useStepEditing, useStyles } from "./common";
 
 export function useColumnList(target: TargetRange | null, hasHeader: boolean, initiallyChecked = true) {
   const [columns, setColumns] = useState<string[]>([]);
@@ -36,6 +36,7 @@ export function ColumnList({ label, state }: { label: string; state: ReturnType<
   const s = useStyles();
   const { columns, checked, setChecked } = state;
   const [filter, setFilter] = useState("");
+  if (useStepEditing()) return null;
   const visible = columns.map((name, i) => ({ name, i })).filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className={s.section}>

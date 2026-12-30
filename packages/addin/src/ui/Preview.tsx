@@ -9,7 +9,7 @@ import { ToolError } from "../excel/errors";
 import { MAX_CHECKED, countOccupied, loadPreview, type PreviewData } from "../excel/grid";
 import { SHEET_COLS, SHEET_ROWS, cellFromAddress, cleanAddress, fullAddress, onContentChanged, usedRangeOfActiveSheet, type CellPosition, type TargetRange } from "../excel/range";
 import { t } from "../i18n";
-import { useStyles } from "./common";
+import { useStepEditing, useStyles } from "./common";
 
 /** Attesa prima di rileggere il foglio, per non farlo a ogni passo mentre si trascina la selezione. */
 const RELOAD_DELAY = 200;
@@ -244,7 +244,7 @@ export interface PreviewPanelProps {
 export function PreviewPanel({ data, table, code, summary, warning, action, problem, beforeAfter }: PreviewPanelProps) {
   const form = useStyles();
   const s = useTableStyles();
-  if (!problem && !table && !code) return null;
+  if (useStepEditing() || (!problem && !table && !code)) return null;
   return (
     <div className={mergeClasses(form.section, s.panel)}>
       <div className={s.title}>

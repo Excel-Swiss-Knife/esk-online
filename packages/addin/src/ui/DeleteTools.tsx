@@ -5,9 +5,10 @@ import { buildDeletionPreview, partiallyEmptyRows, planLineDeletions } from "@es
 import { runDeleteLines, runDeletePartial, type DeleteLinesOptions } from "../excel/lines";
 import { usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
 import { ColumnList, useColumnList } from "./ColumnList";
-import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
 import { PreviewPanel, usePreviewData } from "./Preview";
 
 interface LinesForm extends DeleteLinesOptions {
@@ -67,7 +68,11 @@ export function DeleteLinesTool() {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet("fromTop") : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const r = await runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 });
+      const r = await recorded(
+        { tool: "deleteLines", options: o, target },
+        () => runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 }),
+        (x) => x.lines,
+      );
       refresh();
       if (!r.rows && !r.cols) return { kind: "info", text: t("deleteLines.none") };
       const parts = [t("deleteLines.done", { rows: r.rows, cols: r.cols }), r.filterRemoved ? t("deleteLines.filterRemoved") : "", t("common.undoHint")];
@@ -78,7 +83,7 @@ export function DeleteLinesTool() {
     <div className={s.form}>
       <Description text={t("deleteLines.description")} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => set({ wholeSheet: !!d.checked })} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => set({ wholeSheet })} />
 
       <div className={s.section}>
         <Text weight="semibold">{t("deleteLines.empty")}</Text>
@@ -131,7 +136,8 @@ export function DeletePartialTool() {
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
-      const count = await runDeletePartial(range.target, { ...o, columns: cols.checked });
+      const { target } = range;
+      const count = await recorded({ tool: "deletePartial", options: o, target, keys: cols.checked }, () => runDeletePartial(target, { ...o, columns: cols.checked }));
       refresh();
       if (!count) return { kind: "info", text: t("deleteLines.none") };
       return { kind: "success", text: `${t("deletePartial.done", { count })} ${t("common.undoHint")}` };

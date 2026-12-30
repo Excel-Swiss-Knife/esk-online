@@ -11,6 +11,8 @@ import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
 import { InfoPage } from "./InfoPage";
 import { InstallPage } from "./InstallPage";
+import { RecipeEditView, RecipeRunView, RecordView, RecordingBar } from "./RecipeViews";
+import { openedRecipe } from "../recipes";
 import { CATEGORIES, TOOLS } from "./registry";
 
 const useStyles = makeStyles({
@@ -69,6 +71,19 @@ export function App({ inExcel }: { inExcel: boolean }) {
       </div>
     );
   }
+  if (view === "record" || view === "recipe" || view === "recipeEdit") {
+    return (
+      <div className={s.root}>
+        <BackButton to="home" />
+        <Text size={400} weight="semibold">
+          {view === "recipe" ? openedRecipe()?.name : t(view === "record" ? "recipe.record.title" : "recipe.edit.title")}
+        </Text>
+        {message}
+        <div key={view}>{view === "record" ? <RecordView /> : view === "recipe" ? <RecipeRunView /> : <RecipeEditView />}</div>
+        {reminder && <DonateCard onClose={() => setReminder(false)} />}
+      </div>
+    );
+  }
   const tool = TOOLS.find((x) => x.id === view);
   if (!tool) {
     const category = CATEGORIES.find((c) => view === `category-${c}`);
@@ -83,6 +98,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
           {/* L'elenco è lungo: in fondo il sito non lo troverebbe nessuno */}
           {!category && website}
         </div>
+        <RecordingBar />
         {message}
         {/* key: passando da un elenco all'altro la ricerca riparte vuota */}
         <Home key={view} category={category} />
@@ -111,6 +127,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
       <Text size={400} weight="semibold">
         {t(`tool.${tool.id}`)}
       </Text>
+      <RecordingBar />
       {message}
       {/* key: ogni strumento riparte pulito quando se ne sceglie un altro */}
       <div key={tool.id}>{supported ? tool.render() : <Text>{t("app.unsupported")}</Text>}</div>

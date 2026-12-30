@@ -19,7 +19,7 @@ import {
   type UniqueListOptions,
 } from "@esk/core";
 import { t } from "../i18n";
-import { ToolError, checkStructure } from "./errors";
+import { ToolError, checkStructure, ownContext } from "./errors";
 import { addSheetAfter } from "./newSheet";
 import { hiddenCells, loadGrid } from "./grid";
 import { SHEET_ROWS, getRange, type CellPosition, type TargetRange } from "./range";
@@ -27,8 +27,8 @@ import { applyWrites } from "./writes";
 
 const FORMATS_PER_SYNC = 500;
 
-export async function runFill(target: TargetRange, o: FillOptions): Promise<number> {
-  return Excel.run(async (ctx) => {
+export async function runFill(target: TargetRange, o: FillOptions, run = ownContext): Promise<number> {
+  return run(async (ctx) => {
     const writes = planFill(await loadGrid(ctx, target, true), o);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
     return writes.length;
@@ -50,8 +50,8 @@ export async function runRandomFill(target: TargetRange, o: RandomFillOptions, i
 }
 
 /** Svuota le celle che sembrano vuote. Restituisce quante avevano un contenuto invisibile e quante sono state riscritte. */
-export async function runEmptyCells(target: TargetRange, o: EmptyCellsOptions): Promise<{ count: number; written: number }> {
-  return Excel.run(async (ctx) => {
+export async function runEmptyCells(target: TargetRange, o: EmptyCellsOptions, run = ownContext): Promise<{ count: number; written: number }> {
+  return run(async (ctx) => {
     const grid = await loadGrid(ctx, target, false);
     const plan = planEmptyCells(grid, o, (r, c) => grid.filled![r][c]);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, plan.writes);

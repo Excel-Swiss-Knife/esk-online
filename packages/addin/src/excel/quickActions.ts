@@ -4,6 +4,7 @@
  */
 import { caseTransform, textToNumberTransform, type CaseMode, type CellTransform, type TextToNumberOptions } from "@esk/core";
 import { t, usesDecimalComma } from "../i18n";
+import { recorded } from "../recording";
 import { noteRun } from "../reminder";
 import { loadOptions, markUsed, setView, type ToolId } from "../store";
 import { ToolError } from "./errors";
@@ -24,21 +25,29 @@ export function toNumberDefaults(): TextToNumberOptions {
   return { direction: "toNumber", decimal, thousands };
 }
 
-const changeCase = (mode: CaseMode) => (target: TargetRange) =>
-  runCells(target, caseTransform({ mode, afterPunctuation: false, keepFormulas: true }), true);
+const changeCase = (mode: CaseMode) => (target: TargetRange) => {
+  const o = { mode, afterPunctuation: false, keepFormulas: true };
+  return recorded({ tool: "case", options: { ...o, ignoreHidden: true }, target }, () => runCells(target, caseTransform(o), true));
+};
 
 /** I separatori sono gli ultimi scelti in "Numeri testuali ↔ numeri". */
 const convert = (direction: TextToNumberOptions["direction"]) => (target: TargetRange) => {
-  const transform = textToNumberTransform({ ...loadOptions("toNumbers", toNumberDefaults()), direction });
+  const o = { ...loadOptions("toNumbers", toNumberDefaults()), direction };
+  const transform = textToNumberTransform(o);
   const constantsOnly: CellTransform = (cell) => (cell.formula ? undefined : transform(cell));
-  return runCells(target, constantsOnly, true);
+  return recorded({ tool: "toNumbers", options: { ...o, ignoreHidden: true, constantsOnly: true }, target }, () => runCells(target, constantsOnly, true));
+};
+
+const trimAll = (target: TargetRange) => {
+  const o = { mode: "all", keepFormulas: true, ignoreHidden: true } as const;
+  return recorded({ tool: "trim", options: o, target }, () => runTrim(target, o));
 };
 
 export const QUICK_ACTIONS: QuickAction[] = [
   { name: "quickUpper", tool: "case", run: changeCase("upper") },
   { name: "quickLower", tool: "case", run: changeCase("lower") },
   { name: "quickProper", tool: "case", run: changeCase("proper") },
-  { name: "quickTrim", tool: "trim", run: (target) => runTrim(target, { mode: "all", keepFormulas: true, ignoreHidden: true }) },
+  { name: "quickTrim", tool: "trim", run: trimAll },
   { name: "quickToNumber", tool: "toNumbers", run: convert("toNumber") },
   { name: "quickToText", tool: "toNumbers", run: convert("toText") },
 ];

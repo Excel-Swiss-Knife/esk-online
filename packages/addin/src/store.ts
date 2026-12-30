@@ -47,14 +47,18 @@ export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 export type ListId = "home" | `category-${Category}`;
 
 /** Schermata del riquadro: un elenco, le informazioni sul programma o uno strumento. */
-export type ViewId = ListId | "info" | ToolId;
+export type ViewId = ListId | OtherView | ToolId;
+
+/** Schermate che non sono né elenchi né strumenti: informazioni, avvio di una registrazione, uso e modifica di una Ricetta. */
+const OTHER_VIEWS = ["info", "record", "recipe", "recipeEdit"] as const;
+type OtherView = (typeof OTHER_VIEWS)[number];
 
 export function isList(view: ViewId): view is ListId {
   return view === "home" || view.startsWith("category-");
 }
 
 export function isTool(view: ViewId): view is ToolId {
-  return !isList(view) && view !== "info";
+  return !isList(view) && !(OTHER_VIEWS as readonly string[]).includes(view);
 }
 
 type Listener = (view: ViewId, notice: string | null) => void;
@@ -104,22 +108,38 @@ export function read(key: string): unknown {
   }
 }
 
-export function write(key: string, value: unknown): void {
+/** Restituisce false se l'archiviazione non è disponibile o è piena. */
+export function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(`${storagePrefix}.${key}`, JSON.stringify(value));
+    return true;
   } catch {
-    /* archiviazione non disponibile: si ignora */
+    return false;
   }
+}
+
+/** Opzioni di un passaggio di una Ricetta che si sta modificando: prendono il posto di quelle dell'ultimo utilizzo. */
+let editedOptions: { tool: ToolId; options: object } | null = null;
+
+export function editOptions(tool: ToolId, options: object): void {
+  editedOptions = { tool, options };
+}
+
+/** Le opzioni come sono ora nella maschera; poi le maschere tornano a quelle dell'ultimo utilizzo. */
+export const getEditedOptions = () => editedOptions?.options;
+export function stopEditingOptions(): void {
+  editedOptions = null;
 }
 
 /** Opzioni dell'ultimo utilizzo, come "Ultime" in ESK desktop. Restano nel browser dell'utente. */
 export function loadOptions<T>(tool: ToolId, defaults: T): T {
-  const saved = read(`options.${tool}`);
+  const saved = editedOptions?.tool === tool ? editedOptions.options : read(`options.${tool}`);
   return saved ? { ...defaults, ...saved } : defaults;
 }
 
 export function saveOptions<T>(tool: ToolId, options: T): void {
-  write(`options.${tool}`, options);
+  if (editedOptions?.tool === tool) editedOptions = { tool, options: options as object };
+  else write(`options.${tool}`, options);
 }
 
 /**

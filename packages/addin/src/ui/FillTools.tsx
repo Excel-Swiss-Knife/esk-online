@@ -5,8 +5,9 @@ import { buildEmptyCellsPreview, buildFillPreview, type EmptyCellsOptions, type 
 import { runEmptyCells, runFill } from "../excel/cellContents";
 import { usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
-import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
 import { PreviewPanel, usePreviewData } from "./Preview";
 
 const FILL_DEFAULTS: FillOptions = { action: "fill", direction: "down", nullFormulas: false };
@@ -26,7 +27,8 @@ export function FillTool() {
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
-      const count = await runFill(range.target, o);
+      const { target } = range;
+      const count = await recorded({ tool: "fill", options: o, target }, () => runFill(target, o));
       refresh();
       if (!count) return { kind: "info", text: t("common.nothingToDo") };
       return { kind: "success", text: `${t("common.cellsChanged", { count })} ${t("common.undoHint")}` };
@@ -73,7 +75,7 @@ export function EmptyCellsTool() {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const { count, written } = await runEmptyCells(target, o);
+      const { count, written } = await recorded({ tool: "emptyCells", options: o, target }, () => runEmptyCells(target, o));
       refresh();
       if (!written) return { kind: "info", text: t("common.nothingToDo") };
       return count ? { kind: "success", text: `${t("emptyCells.done", { count })} ${t("common.undoHint")}` } : { kind: "info", text: t("emptyCells.onlyGhost") };
@@ -83,7 +85,7 @@ export function EmptyCellsTool() {
     <div className={s.form}>
       <Description text={t("emptyCells.description")} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => setO({ ...o, wholeSheet: !!d.checked })} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => setO({ ...o, wholeSheet })} />
       <div className={s.section}>
         <Text weight="semibold">{t("emptyCells.what")}</Text>
         {EMPTY_KINDS.map((k) => (

@@ -3,13 +3,14 @@
  * celle nascoste, anteprima, esecuzione e memoria delle opzioni. Ogni strumento aggiunge solo le sue opzioni.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, Checkbox } from "@fluentui/react-components";
+import { Button } from "@fluentui/react-components";
 import { buildCellsPreview, planCells, type CellTransform } from "@esk/core";
 import { usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
 import { runCells } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions, type ToolId } from "../store";
-import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
 import { CellsPreviewPanel, usePreviewData } from "./Preview";
 
 interface Common {
@@ -51,7 +52,7 @@ export function CellTool<O extends object>(props: CellToolProps<O>) {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const n = await runCells(target, transform, o.ignoreHidden, props.includeErrors);
+      const n = await recorded({ tool: props.id, options: o, target }, () => runCells(target, transform, o.ignoreHidden, props.includeErrors));
       refresh();
       return n === 0
         ? { kind: "info", text: t("common.nothingToDo") }
@@ -62,7 +63,7 @@ export function CellTool<O extends object>(props: CellToolProps<O>) {
     <div className={s.form}>
       <Description text={props.description} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => set({ wholeSheet: !!d.checked } as Partial<O & Common>)} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => set({ wholeSheet } as Partial<O & Common>)} />
 
       {props.children(o, set as (patch: Partial<O>) => void, range.target)}
       <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => set({ ignoreHidden } as Partial<O & Common>)} />

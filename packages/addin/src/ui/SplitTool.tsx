@@ -4,6 +4,7 @@ import { buildSplitPreview, encodeDelimiterForList, planSplitPreview, SPECIAL_TO
 import { loadValues, type PreviewData } from "../excel/grid";
 import { runSplit } from "../excel/tools";
 import { t, type TextKey } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 import { PreviewPanel, usePreviewData } from "./Preview";
@@ -80,7 +81,8 @@ export function SplitTool() {
   const onRun = () =>
     runner.run(async () => {
       if (!range.target || !oneColumn) return { kind: "error", text: t("split.oneColumn") };
-      const r = await runSplit(range.target, o);
+      const { target } = range;
+      const r = await recorded({ tool: "split", options: o, target }, () => runSplit(target, o));
       refresh();
       const parts = [t("split.result", { cols: r.cols, rows: r.rows })];
       if (r.insertedCols) parts.push(t("split.inserted", { count: r.insertedCols }));
