@@ -2,6 +2,12 @@ import { getLanguage } from "./i18n";
 
 const site = (path: string) => `https://www.excelswissknife.com/${getLanguage() === "it" ? "" : "en/"}${path}`;
 
+/**
+ * Sito da citare nei testi generati, che l'utente conserva: è già quello nuovo. I collegamenti qui sotto passano a eskneo.com
+ * solo al lancio, perché fino ad allora non è aperto al pubblico.
+ */
+export const SITE_NAME = "www.eskneo.com";
+
 /** Indirizzi del progetto, gli stessi di ESK desktop. Il sito ha la versione inglese in /en/, con gli stessi nomi di pagina. */
 export const LINKS = {
   get website() {
