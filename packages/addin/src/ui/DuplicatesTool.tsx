@@ -5,6 +5,7 @@ import { buildDuplicateCellsPreview, buildDuplicateRowsPreview, type DuplicateAc
 import { REPORT_SHEET, runDuplicateCells } from "../excel/cellContents";
 import { runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { ColumnList, useColumnList } from "./ColumnList";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
@@ -91,10 +92,11 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       if (!valid) return { kind: "error", text: t("dup.noColumns") };
-      const r =
-        cells && o.action !== "delete"
-          ? await runDuplicateCells(range.target, { ...common, action: o.action })
-          : await runDuplicates(range.target, { ...common, columns: cols.checked });
+      const { target } = range;
+      const { action } = o;
+      const r = await recorded({ tool: id, options: o, target, keys: cols.checked }, () =>
+        cells && action !== "delete" ? runDuplicateCells(target, { ...common, action }) : runDuplicates(target, { ...common, columns: cols.checked }),
+      );
       refresh();
       const sheetNote = cells && o.reportSheet && r.rowsWithDupes > 0 && <div>{t("dupCells.sheetDone", { name: REPORT_SHEET })}</div>;
       if (!report) return { kind: "success", text: <>{`${t("common.done")} ${t("common.undoHint")}`}{sheetNote}</> };

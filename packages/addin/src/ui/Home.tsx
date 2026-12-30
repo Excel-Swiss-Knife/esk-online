@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, Input, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { clearRecents, loadFavorites, loadRecents, setView, toggleFavorite, type Category, type ToolId } from "../store";
 import { isBetaCode } from "../channel";
 import { BetaOffer } from "./BetaOffer";
+import { RecipeList } from "./RecipeViews";
+import { getRecording, subscribeRecording } from "../recording";
+import { loadRecipes } from "../recipes";
 import { CATEGORIES, TOOLS, type ToolInfo } from "./registry";
 import { useStyles } from "./common";
 
@@ -36,10 +39,12 @@ const useHomeStyles = makeStyles({
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-function matches(tool: ToolInfo, query: string): boolean {
-  const hay = fold(`${t(`tool.${tool.id}`)} ${t(`short.${tool.id}`)} ${t(`keywords.${tool.id}`)}`);
+function contains(text: string, query: string): boolean {
+  const hay = fold(text);
   return fold(query).split(/\s+/).every((w) => hay.includes(w));
 }
+
+const matches = (tool: ToolInfo, query: string) => contains(`${t(`tool.${tool.id}`)} ${t(`short.${tool.id}`)} ${t(`keywords.${tool.id}`)}`, query);
 
 function Star({ on }: { on: boolean }) {
   return (
@@ -55,6 +60,7 @@ const byIds = (ids: ToolId[]) => ids.map((id) => TOOLS.find((x) => x.id === id))
 export function Home({ category }: { category?: Category }) {
   const s = useStyles();
   const hs = useHomeStyles();
+  const recording = useSyncExternalStore(subscribeRecording, getRecording);
   const [query, setQuery] = useState("");
   const [betaCode, setBetaCode] = useState(false);
   useEffect(() => {
@@ -111,7 +117,10 @@ export function Home({ category }: { category?: Category }) {
         onChange={(_, d) => setQuery(d.value)}
         onKeyDown={(e) => e.key === "Enter" && found.length > 0 && setView(found[0].id)}
       />
-      {!found.length && (betaCode ? <BetaOffer /> : <Text>{t("app.noTools")}</Text>)}
+      {!found.length && !loadRecipes().some((r) => contains(r.name, query)) && (betaCode ? <BetaOffer /> : <Text>{t("app.noTools")}</Text>)}
+      {/* Mentre si registra servono gli strumenti */}
+      {showOwn && !recording && <RecipeList />}
+      {!!query.trim() && <RecipeList key={query} filter={(name) => contains(name, query)} />}
       {showOwn && (
         <div className={s.section}>
           <Text weight="semibold">{t("app.favorites")}</Text>

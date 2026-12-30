@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   Button,
   Checkbox,
@@ -16,7 +16,9 @@ import { ToolError } from "../excel/errors";
 import { fullAddress, onSelectionChanged, rangeFromAddress, rangeFromSelection, type SelectionOptions, type TargetRange } from "../excel/range";
 import { canSkipHidden } from "../excel/grid";
 import { t } from "../i18n";
+import { isRecipeTool } from "@esk/core";
 import { noteRun } from "../reminder";
+import { isRecording, noteNotRecorded } from "../recording";
 import { getView, isTool, markUsed } from "../store";
 
 export const useStyles = makeStyles({
@@ -44,6 +46,13 @@ export const useStyles = makeStyles({
 });
 
 /**
+ * Presente quando la maschera serve a cambiare le opzioni di un passaggio di una Ricetta: intervallo, elenco delle
+ * colonne e anteprima spariscono e al posto di Esegui si salva. `save` restituisce il motivo se non è possibile.
+ */
+export const StepEditing = createContext<{ save: () => string | undefined; cancel: () => void } | null>(null);
+export const useStepEditing = () => useContext(StepEditing);
+
+/**
  * Intervallo su cui lavorare. Segue la selezione del foglio (come il campo RefEdit delle
  * maschere ESK) e accetta anche un indirizzo digitato.
  * Con pinned legge la selezione solo all'apertura e con "Usa selezione", e mostra anche il foglio:
@@ -51,6 +60,7 @@ export const useStyles = makeStyles({
  */
 export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {}) {
   const show = (r: TargetRange) => (opts.pinned ? fullAddress(r) : r.address);
+  const editing = !!useStepEditing();
   const [target, setTarget] = useState<TargetRange | null>(null);
   const [text, setText] = useState("");
 
@@ -65,6 +75,7 @@ export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {
   }, [opts.expandSingleCell, opts.singleColumn]);
 
   useEffect(() => {
+    if (editing) return;
     void fromSelection();
     if (opts.pinned) return;
     // Quando l'utente seleziona altro nel foglio il campo si aggiorna; con una sola cella
@@ -98,6 +109,7 @@ export function RangeField(props: {
 }) {
   const s = useStyles();
   const { state } = props;
+  if (useStepEditing()) return null;
   return (
     <div className={s.row}>
       <Field label={props.label} className={s.grow} hint={props.hint}>
@@ -139,9 +151,32 @@ export function useRunner() {
 }
 
 export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => void; outcome: Outcome; progress?: string; label?: string }) {
+  const editing = useStepEditing();
+  const [problem, setProblem] = useState<string>();
+  const s = useStyles();
+  if (editing) {
+    return (
+      <>
+        <div className={s.row}>
+          <Button appearance="primary" onClick={() => setProblem(editing.save())}>
+            {t("recipe.step.save")}
+          </Button>
+          <Button onClick={editing.cancel}>{t("recipe.cancel")}</Button>
+        </div>
+        {problem && (
+          <MessageBar intent="error">
+            <MessageBarBody>{problem}</MessageBarBody>
+          </MessageBar>
+        )}
+      </>
+    );
+  }
   const onRun = () => {
     const view = getView();
-    if (isTool(view)) markUsed(view);
+    if (isTool(view)) {
+      markUsed(view);
+      if (isRecording() && !isRecipeTool(view)) noteNotRecorded(t("recipe.obstacle.tool"));
+    }
     props.onRun();
   };
   return (
@@ -167,6 +202,12 @@ export function Description({ text }: { text: string }) {
       {text}
     </Text>
   );
+}
+
+/** "Intero foglio" al posto dell'intervallo. */
+export function WholeSheet({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  if (useStepEditing()) return null;
+  return <Checkbox label={t("common.wholeSheet")} checked={checked} onChange={(_, d) => onChange(!!d.checked)} />;
 }
 
 /** "Ignora le celle nascoste": disattivata dove Excel non sa dire quali celle sono visibili. */

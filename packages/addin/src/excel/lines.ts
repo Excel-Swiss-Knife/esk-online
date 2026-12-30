@@ -17,7 +17,7 @@ import {
   type Rect,
 } from "@esk/core";
 import { t } from "../i18n";
-import { ToolError } from "./errors";
+import { ToolError, ownContext } from "./errors";
 import { loadGrid, visibleLines } from "./grid";
 import { SHEET_COLS, SHEET_ROWS, fromTop, getRange, type TargetRange } from "./range";
 
@@ -74,6 +74,8 @@ export interface DeleteLinesOptions {
 export interface DeleteLinesResult {
   rows: number;
   cols: number;
+  /** Quali righe e colonne del foglio, prima dell'eliminazione. */
+  lines: { rows: number[]; cols: number[] };
   filterRemoved: boolean;
 }
 
@@ -93,13 +95,14 @@ async function filledLines(ctx: Excel.RequestContext, sheet: Excel.Worksheet, da
 
 const span = (start: number, count: number) => Array.from({ length: count }, (_, i) => start + i);
 
-export async function runDeleteLines(target: TargetRange, o: DeleteLinesOptions): Promise<DeleteLinesResult> {
-  return Excel.run(async (ctx) => {
+export async function runDeleteLines(target: TargetRange, o: DeleteLinesOptions, run = ownContext): Promise<DeleteLinesResult> {
+  const nothing = { rows: 0, cols: 0, lines: { rows: [], cols: [] }, filterRemoved: false };
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const usedRange = sheet.getUsedRangeOrNullObject(true);
     usedRange.load("rowIndex,columnIndex,rowCount,columnCount");
     await ctx.sync();
-    if (usedRange.isNullObject) return { rows: 0, cols: 0, filterRemoved: false };
+    if (usedRange.isNullObject) return nothing;
     const used: Rect = { row: usedRange.rowIndex, col: usedRange.columnIndex, rows: usedRange.rowCount, cols: usedRange.columnCount };
 
     const rows: number[] = [];
@@ -128,7 +131,7 @@ export async function runDeleteLines(target: TargetRange, o: DeleteLinesOptions)
 
     const delRows = planDeletions(rows, o.firstRows);
     const delCols = planDeletions(cols, o.firstCols);
-    if (!delRows.length && !delCols.length) return { rows: 0, cols: 0, filterRemoved: false };
+    if (!delRows.length && !delCols.length) return nothing;
 
     const filters = await activeFilters(ctx, sheet);
     if (hiddenToo) {
@@ -140,13 +143,13 @@ export async function runDeleteLines(target: TargetRange, o: DeleteLinesOptions)
     const oneByOne = filters.length > 0 && !hiddenToo;
     await deleteLines(ctx, sheet, "rows", delRows, oneByOne);
     await deleteLines(ctx, sheet, "columns", delCols, false);
-    return { rows: delRows.length, cols: delCols.length, filterRemoved: hiddenToo && filters.length > 0 };
+    return { rows: delRows.length, cols: delCols.length, lines: { rows: delRows, cols: delCols }, filterRemoved: hiddenToo && filters.length > 0 };
   });
 }
 
 /** Elimina le righe in cui tutte le colonne scelte sono vuote. Restituisce quante ne ha eliminate. */
-export async function runDeletePartial(target: TargetRange, o: { columns: number[]; hasHeader: boolean; advanced: boolean }): Promise<number> {
-  return Excel.run(async (ctx) => {
+export async function runDeletePartial(target: TargetRange, o: { columns: number[]; hasHeader: boolean; advanced: boolean }, run = ownContext): Promise<number> {
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const rows = partiallyEmptyRows(await loadGrid(ctx, target, false), o).map((r) => target.row + r);
     if (!rows.length) return 0;

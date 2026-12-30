@@ -4,6 +4,7 @@ import { Button, Checkbox, Field, Input, Radio, RadioGroup } from "@fluentui/rea
 import { SPECIAL_TOKENS, buildJoinPreview, joinTooLong, planJoin, type JoinAxis, type SpecialTokenKind } from "@esk/core";
 import { runJoin, type JoinRunOptions } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 import { PreviewPanel, useDestination, usePreviewData } from "./Preview";
@@ -53,7 +54,8 @@ export function JoinTool({ id, axis }: { id: ToolId; axis: JoinAxis }) {
     runner.run(async () => {
       if (!range.target || !enough) return { kind: "error", text: t(`join.min.${axis}`) };
       if (!o.inPlace && !o.destination.trim()) return { kind: "error", text: t("join.noDestination") };
-      const r = await runJoin(range.target, { ...o, axis });
+      const { target } = range;
+      const r = await recorded({ tool: id, options: o, target }, () => runJoin(target, { ...o, axis }), (x) => x.ok);
       refresh();
       if (!r.ok) return { kind: "error", text: t(`join.${r.reason}`) };
       return { kind: "success", text: `${t(`join.done.${axis}`, { count: r.count })} ${t("common.undoHint")}` };
