@@ -22,7 +22,7 @@ import {
 import { loadWholeGrid } from "../excel/grid";
 import type { TargetRange } from "../excel/range";
 import { getLanguage, t } from "../i18n";
-import { LINKS } from "../links";
+import { SITE_NAME } from "../links";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 import { copyText, download, readTextFile, toAnsi } from "./files";
@@ -146,7 +146,7 @@ export function SqlTool() {
   const creates = o.mode === "create" || o.mode === "recreate";
 
   const options = useMemo<SqlOptions>(
-    () => ({ dialect: o.dialect, mode: o.mode, separate: o.separate, table, comment: `${t("sql.comment")} - ${LINKS.website.replace(/^https:\/\/|\/$/g, "")}` }),
+    () => ({ dialect: o.dialect, mode: o.mode, separate: o.separate, table, comment: `${t("sql.comment")} - ${SITE_NAME}` }),
     [o.dialect, o.mode, o.separate, table],
   );
   const problem = !data
