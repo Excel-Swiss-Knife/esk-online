@@ -19,9 +19,11 @@ import { SheetIndexTool } from "./SheetIndexTool";
 import { AddSheetsTool, ShowSheetsTool, SortSheetsTool } from "./SheetTools";
 import { SplitSheetTool } from "./SplitSheetTool";
 import { SplitTool } from "./SplitTool";
+import { SqlTool } from "./SqlTool";
 import { AccentsTool, AddTextTool, CaseTool, ExtractTool, ReplaceCharsTool } from "./TextTools";
 import { TrimTool } from "./TrimTool";
 import { UniqueListTool } from "./UniqueListTool";
+import { UnpivotTool } from "./UnpivotTool";
 
 export const CATEGORIES: Category[] = ["text", "numbers", "rows", "cells", "sheets"];
 
@@ -55,6 +57,7 @@ export const TOOLS: ToolInfo[] = [
   { id: "insertColumns", category: "rows", minApi: "1.9", render: () => <InsertTool id="insertColumns" axis="columns" /> },
   { id: "mirror", category: "rows", render: () => <MirrorTool /> },
   { id: "randomSort", category: "rows", render: () => <RandomSortTool /> },
+  { id: "unpivot", category: "rows", render: () => <UnpivotTool /> },
   { id: "copyVisible", category: "cells", minApi: "1.9", render: () => <CopyVisibleTool /> },
   { id: "fill", category: "cells", render: () => <FillTool /> },
   { id: "emptyCells", category: "cells", render: () => <EmptyCellsTool /> },
@@ -66,6 +69,7 @@ export const TOOLS: ToolInfo[] = [
   { id: "ifError", category: "cells", render: () => <IfErrorTool /> },
   { id: "replaceResult", category: "cells", render: () => <ReplaceResultTool /> },
   { id: "splitSheet", category: "sheets", minApi: "1.9", render: () => <SplitSheetTool /> },
+  { id: "sql", category: "sheets", render: () => <SqlTool /> },
   { id: "sheetIndex", category: "sheets", render: () => <SheetIndexTool /> },
   { id: "addSheets", category: "sheets", render: () => <AddSheetsTool /> },
   { id: "sortSheets", category: "sheets", render: () => <SortSheetsTool /> },

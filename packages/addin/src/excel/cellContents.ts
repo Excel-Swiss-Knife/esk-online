@@ -20,6 +20,7 @@ import {
 } from "@esk/core";
 import { t } from "../i18n";
 import { ToolError, checkStructure } from "./errors";
+import { addSheetAfter } from "./newSheet";
 import { hiddenCells, loadGrid } from "./grid";
 import { SHEET_ROWS, getRange, type CellPosition, type TargetRange } from "./range";
 import { applyWrites } from "./writes";
@@ -173,16 +174,7 @@ export async function runUniqueList(target: TargetRange, dest: CellPosition | nu
       return { count: items.length, sheet: dest.sheet };
     }
 
-    await checkStructure(ctx);
-    const source = ctx.workbook.worksheets.getItem(target.sheet);
-    source.load("position");
-    await ctx.sync();
-    const now = new Date();
-    const stamp = [now.getFullYear() % 100, now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("");
-    const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join("");
-    const name = `ESK_UniqueList_${stamp} ${time}`;
-    const sheet = ctx.workbook.worksheets.add(name);
-    sheet.position = source.position + 1;
+    const { sheet, name } = await addSheetAfter(ctx, target.sheet, "ESK_UniqueList");
     await writeItems(ctx, sheet, { row: 0, col: 0 }, items);
     sheet.getRange("A:A").format.autofitColumns();
     sheet.activate();

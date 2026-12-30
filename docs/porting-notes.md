@@ -186,6 +186,27 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Si leggono al massimo 20.000 celle (5.000 righe in Dividi colonna): oltre, l'anteprima e i suoi conteggi riguardano le prime righe e il riquadro lo dice. In elenco ci sono al massimo 50 righe e 12 colonne.
 - Righe duplicate: i colori oltre i 13 di base non cambiano più a ogni esecuzione, così l'anteprima mostra quelli veri.
 
+### Genera codice SQL (INSERT) (0.11.0)
+Riferimento: `frmGenerateSQL` di ESK 27.0.0. La logica è in `esk-core/src/sql.ts`.
+- "Altro" diventa MySQL, PostgreSQL e SQLite, perché cambiano virgolette dei nomi, tipi e date (`DATE '…'` in SQLite è un errore).
+- Il tipo di una colonna si ricava da tutte le righe, non dalla prima cella piena, e ci sono anche "Data e ora" (VBA perdeva l'orario) e "Vero/falso". La lunghezza proposta cresce se i testi superano i 50 caratteri.
+- Una cella incompatibile con il tipo scelto blocca la generazione e viene indicata; in VBA produceva codice non valido. Un testo che è un numero nel formato di Excel ("12,5") si converte. Le celle con errori diventano `NULL`; le righe del tutto vuote si saltano.
+- SQL Server: date in un formato che non dipende dalla lingua del server, `N'…'` per i caratteri fuori da Latin-1, al massimo 1000 righe per INSERT ([Microsoft](https://learn.microsoft.com/en-us/sql/t-sql/queries/table-value-constructor-transact-sql)).
+- Access: niente commenti e sempre un INSERT per riga, le uniche forme che accetta. MySQL: le barre rovesciate si raddoppiano. `COMMIT` come in VBA; SQLite apre anche la transazione.
+- TRUNCATE, CREATE e DROP sono una scelta sola, perché in VBA si escludevano già a vicenda. In Access e SQLite "Svuota" scrive `DELETE FROM`.
+- I nomi sono proposti già corretti, con le stesse regole e parole riservate di VBA; in più non possono ripetersi e la tabella può avere lo schema (`dbo.Vendite`).
+- I preset `.cpr` sono gli stessi di ESK desktop, che però non conosce i tipi "Data e ora" e "Vero/falso".
+- Sta nel menu Fogli: la categoria Importa/Esporta di ESK desktop online non c'è e aggiungerla vorrebbe dire cambiare il manifest.
+
+### Trasponi colonne in righe, unpivot (0.11.0)
+Riferimento: `frmAdvancedPivot` di ESK 27.0.0. La logica è in `esk-core/src/unpivot.ts`.
+- Le colonne fisse e le righe di intestazione proposte si ricavano, come in VBA, dalle celle vuote nell'angolo; se non ce ne sono, le colonne fisse sono le prime che non contengono solo numeri.
+- Date e formati numerici si conservano (in VBA le date diventavano numeri) e i testi come "007" restano testi.
+- Con più righe di intestazione si possono ripetere i valori delle celle unite. In VBA solo la prima colonna di ogni gruppo aveva l'intestazione.
+- I nomi delle nuove colonne si scelgono; in VBA erano "Var1" e "Data". Il risultato può andare anche a partire da una cella.
+- L'ordine predefinito è riga per riga; quello di VBA è "Una colonna di partenza alla volta". L'ordinamento crescente considera tutte le righe.
+- `frmRowsToColumns`, l'operazione inversa, non è ancora portata.
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -202,6 +223,13 @@ Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 
 | Crea fogli da un elenco | Pagine filtro di una tabella pivot, che copiano la pivot | Fogli vuoti da un elenco |
 | Ordina i fogli | Nessuna funzione trovata | Tutto |
 | Mostra i fogli nascosti | Scopri accetta più fogli in Microsoft 365 | Solo i fogli "molto nascosti" e lo spostamento in fondo |
+
+Verifica del 30/12/2026, per la 0.11.0:
+
+| Strumento | In Excel recente | Che cosa aggiunge ESK |
+|---|---|---|
+| Genera codice SQL (INSERT) | Nessuna funzione trovata | Tutto |
+| Trasponi colonne in righe | [Power Query](https://support.microsoft.com/en-us/Excel/unpivot-columns-power-query), su Windows e ora anche [sul web](https://support.microsoft.com/en-us/Excel/use-power-query-in-excel-for-the-web), dove però per creare le query serve un piano Business o Enterprise | Un solo passaggio senza query, anche con i piani personali sul web; intestazioni su più righe; celle vuote a scelta; formati conservati; risultato in qualsiasi cella. Power Query resta migliore se il risultato va aggiornato quando cambiano i dati |
 
 ## Checklist di prova in Excel
 
@@ -237,11 +265,13 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
+- [ ] Genera codice SQL: date, numeri con decimali e testi con apostrofi; "Copia" e "Salva in file .sql" su web e desktop; il codice funziona nel database; preset `.cpr` di ESK desktop.
+- [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 
 ## Prove automatiche
 
-Le versioni 0.4.0, 0.5.0, 0.6.0 e 0.8.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Le versioni 0.4.0, 0.5.0, 0.6.0, 0.8.0 e 0.11.0 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7; il runtime condiviso, richiesto anch'esso, porta il minimo effettivo a Excel 2021): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).

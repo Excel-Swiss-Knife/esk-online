@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Button, Checkbox, Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
+import { Checkbox, Field, Radio, RadioGroup } from "@fluentui/react-components";
 import { runUniqueList, type UniqueListRunOptions } from "../excel/cellContents";
-import { cellFromAddress, selectedCellAddress, usedRangeOfActiveSheet } from "../excel/range";
+import { cellFromAddress, usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { OutputField } from "./OutputField";
 
 type Form = UniqueListRunOptions & { wholeSheet: boolean; newSheet: boolean };
 const DEFAULTS: Form = { wholeSheet: false, newSheet: true, ignoreCase: true, ignoreHidden: false, types: "all", sort: "asc", overwrite: false };
@@ -60,26 +61,7 @@ export function UniqueListTool() {
         </Field>
       </div>
 
-      <div className={s.section}>
-        <Field label={t("uniqueList.output")}>
-          <RadioGroup value={o.newSheet ? "sheet" : "cell"} onChange={(_, d) => set({ newSheet: d.value === "sheet" })}>
-            <Radio value="sheet" label={t("uniqueList.output.sheet")} />
-            <Radio value="cell" label={t("uniqueList.output.cell")} />
-          </RadioGroup>
-        </Field>
-        {!o.newSheet && (
-          <>
-            <div className={s.row}>
-              <Field label={t("copyVisible.dest")} className={s.grow}>
-                <Input value={dest} placeholder="Foglio2!A1" onChange={(_, d) => changeDest(d.value)} />
-              </Field>
-              <Button onClick={() => void selectedCellAddress().then(changeDest, () => undefined)}>{t("common.useSelection")}</Button>
-            </div>
-            <Description text={t("copyVisible.destHint")} />
-            <Checkbox label={t("copyVisible.overwrite")} checked={o.overwrite} onChange={(_, d) => set({ overwrite: !!d.checked })} />
-          </>
-        )}
-      </div>
+      <OutputField label={t("uniqueList.output")} newSheet={o.newSheet} dest={dest} overwrite={o.overwrite} onChange={set} onDest={changeDest} />
 
       <RunBar busy={runner.busy} disabled={(!o.wholeSheet && !range.target) || (!o.newSheet && !dest.trim())} onRun={onRun} outcome={runner.outcome} />
     </div>

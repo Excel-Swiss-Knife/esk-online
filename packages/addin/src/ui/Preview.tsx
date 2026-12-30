@@ -61,6 +61,7 @@ const useTableStyles = makeStyles({
     "@media (max-height: 480px)": { position: "static" },
   },
   scroll: { maxHeight: "min(240px, 28vh)", overflow: "auto", border },
+  code: { margin: 0, padding: "4px 6px", fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, lineHeight: tokens.lineHeightBase200, whiteSpace: "pre" },
   // Con border-collapse i bordi delle celle fisse sparirebbero scorrendo
   table: { borderCollapse: "separate", borderSpacing: 0, fontSize: tokens.fontSizeBase200, lineHeight: tokens.lineHeightBase200 },
   beforeAfter: { width: "100%", tableLayout: "fixed" },
@@ -169,6 +170,8 @@ export interface PreviewPanelProps {
   data: PreviewData | null;
   /** Manca finché i dati non sono pronti. */
   table?: PreviewTable;
+  /** Codice o testo da mostrare al posto della tabella. */
+  code?: string;
   /** Che cosa succederà, una frase per riga. */
   summary: string[];
   /** Il riepilogo segnala dati che si perderebbero. */
@@ -179,10 +182,10 @@ export interface PreviewPanelProps {
   beforeAfter?: boolean;
 }
 
-export function PreviewPanel({ data, table, summary, warning, problem, beforeAfter }: PreviewPanelProps) {
+export function PreviewPanel({ data, table, code, summary, warning, problem, beforeAfter }: PreviewPanelProps) {
   const form = useStyles();
   const s = useTableStyles();
-  if (!problem && !table) return null;
+  if (!problem && !table && !code) return null;
   return (
     <div className={mergeClasses(form.section, s.panel)}>
       <Text weight="semibold">{t("common.preview")}</Text>
@@ -195,6 +198,11 @@ export function PreviewPanel({ data, table, summary, warning, problem, beforeAft
               {line}
             </Text>
           ))}
+          {!!code && (
+            <pre className={mergeClasses(s.scroll, s.code)} tabIndex={0} role="region" aria-label={t("common.preview")}>
+              {code}
+            </pre>
+          )}
           {!!table?.rows.length && <Table table={table} beforeAfter={beforeAfter} />}
           {!!table?.more && (
             <Text size={200} className={s.note}>

@@ -34,6 +34,8 @@ export type ToolId =
   | "ifError"
   | "replaceResult"
   | "splitSheet"
+  | "unpivot"
+  | "sql"
   | "sheetIndex"
   | "addSheets"
   | "sortSheets"
