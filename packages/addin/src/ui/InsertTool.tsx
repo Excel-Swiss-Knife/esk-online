@@ -4,7 +4,7 @@ import { Button, Checkbox, Field, Radio, RadioGroup, Select } from "@fluentui/re
 import { buildInsertPreview, planInsertions, subtotalLines, totalInserted, transposeGrid, type InsertOptions } from "@esk/core";
 import { listRows, runInsert, subtotalLabel, type Axis } from "../excel/lines";
 import { listColumns } from "../excel/tools";
-import { usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
+import { resized, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
 import { t } from "../i18n";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
@@ -64,7 +64,10 @@ export function InsertTool({ id, axis }: { id: ToolId; axis: Axis }) {
     runner.run(async () => {
       const current = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!current) return { kind: "error", text: t("common.noRange") };
-      const count = await runInsert(current, axis, { ...o, key, extra });
+      const count = await range.resizing(
+        () => runInsert(current, axis, { ...o, key, extra }),
+        (before, n) => (o.wholeSheet ? null : resized(before, byRows ? { rows: before.rows + n } : { cols: before.cols + n })),
+      );
       refresh();
       if (!count) return { kind: "info", text: t("insert.none") };
       return { kind: "success", text: `${t(`insert.done.${axis}`, { count })} ${t("common.undoHint")}` };

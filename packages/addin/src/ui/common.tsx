@@ -98,8 +98,8 @@ export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {
     }
   }, [text]);
 
-  // Intervalli accorciati, dal più recente in cima: con Ctrl+Z si torna a quello di prima
-  const shrunk = useRef<{ before: TargetRange; after: TargetRange; cells: string }[]>([]);
+  // Intervalli accorciati o allungati, il più recente in fondo: con Ctrl+Z si torna a quello di prima
+  const resizes = useRef<{ before: TargetRange; after: TargetRange; cells: string }[]>([]);
   const latest = useRef(target);
   latest.current = target;
 
@@ -112,11 +112,11 @@ export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {
   }, []);
 
   /**
-   * Esegue uno strumento che può eliminare righe o colonne, poi aggiorna il campo: altrimenti comprenderebbe
-   * le celle rimaste vuote, o altri dati saliti al loro posto.
+   * Esegue uno strumento che può eliminare o inserire righe o colonne, poi aggiorna il campo: altrimenti comprenderebbe
+   * le celle rimaste vuote, o altri dati saliti al loro posto, o lascerebbe fuori gli ultimi dati.
    * @param after l'intervallo com'è diventato; null se è rimasto com'era
    */
-  const shrinking = useCallback(
+  const resizing = useCallback(
     async <T,>(run: () => Promise<T>, after: (before: TargetRange, result: T) => TargetRange | null): Promise<T> => {
       const before = target;
       if (!before) return run();
@@ -130,7 +130,8 @@ export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {
         setText("");
         return result;
       }
-      if (cells !== null) shrunk.current.push({ before, after: next, cells });
+      // Se lì non è cambiato nulla non si potrebbe riconoscere un Ctrl+Z
+      if (cells !== null && (await fingerprint(before).catch(() => cells)) !== cells) resizes.current.push({ before, after: next, cells });
       await moveTo(before, next);
       return result;
     },
@@ -140,18 +141,18 @@ export function useTargetRange(opts: SelectionOptions & { pinned?: boolean } = {
   useEffect(
     () =>
       onContentChanged(async () => {
-        const last = shrunk.current.at(-1);
-        const isLast = () => shrunk.current.at(-1) === last && latest.current?.sheet === last?.after.sheet && latest.current?.address === last?.after.address;
+        const last = resizes.current.at(-1);
+        const isLast = () => resizes.current.at(-1) === last && latest.current?.sheet === last?.after.sheet && latest.current?.address === last?.after.address;
         if (!last || !isLast()) return;
         const cells = await fingerprint(last.before).catch(() => null);
         if (cells !== last.cells || !isLast()) return;
-        shrunk.current.pop();
+        resizes.current.pop();
         await moveTo(last.after, last.before);
       }),
     [],
   );
 
-  return { target, setTarget, text, setText, commitText, fromSelection, shrinking };
+  return { target, setTarget, text, setText, commitText, fromSelection, resizing };
 }
 
 export function RangeField(props: {

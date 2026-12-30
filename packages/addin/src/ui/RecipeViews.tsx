@@ -280,7 +280,7 @@ export function RecipeRunView() {
       setProgress(1);
       setDone(null);
       const undo = t(oneUndo() ? "recipe.undoOnce" : "recipe.undoMany");
-      const r = await range.shrinking(
+      const r = await range.resizing(
         () => runRecipe(target, recipe, wholeSheet, chosen, setProgress),
         (_, x) => (wholeSheet ? null : x.table),
       );

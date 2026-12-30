@@ -68,7 +68,7 @@ export function DeleteLinesTool() {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet("fromTop") : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const r = await range.shrinking(
+      const r = await range.resizing(
         () =>
           recorded(
             { tool: "deleteLines", options: o, target },
@@ -141,7 +141,7 @@ export function DeletePartialTool() {
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       const { target } = range;
-      const count = await range.shrinking(
+      const count = await range.resizing(
         () => recorded({ tool: "deletePartial", options: o, target, keys: cols.checked }, () => runDeletePartial(target, { ...o, columns: cols.checked })),
         (before, deleted) => resized(before, { rows: before.rows - deleted }),
       );

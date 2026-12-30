@@ -56,7 +56,7 @@ export function JoinTool({ id, axis }: { id: ToolId; axis: JoinAxis }) {
       if (!range.target || !enough) return { kind: "error", text: t(`join.min.${axis}`) };
       if (!o.inPlace && !o.destination.trim()) return { kind: "error", text: t("join.noDestination") };
       const { target } = range;
-      const r = await range.shrinking(
+      const r = await range.resizing(
         () => recorded({ tool: id, options: o, target }, () => runJoin(target, { ...o, axis }), (x) => x.ok),
         (before, x) => (x.ok ? resized(before, axis === "columns" ? { cols: before.cols - x.removed } : { rows: before.rows - x.removed }) : null),
       );

@@ -189,7 +189,7 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - Oltre quel limite Compatta (in verticale), Specchia (righe), Ordina in modo casuale (righe) e Mescola non hanno anteprima: per sapere che cosa finisce in alto servirebbero tutte le celle. Si possono eseguire lo stesso.
 - Strumenti casuali: i numeri nascono da un seme, lo stesso per anteprima ed esecuzione, quindi Esegui dà proprio ciò che si vede. "Rimescola" cambia il seme; dopo ogni esecuzione cambia da solo.
 - Inserisci righe e colonne: il subtotale è mostrato come Σ se ci sono celle nascoste, errori o altri subtotali, perché il risultato di SUBTOTALE dipende da loro.
-- Dopo aver eliminato righe o colonne il campo intervallo si accorcia (0.14.1), e con lui la selezione nel foglio se è ancora quella: prima comprendeva le righe rimaste vuote, o dati saliti da sotto, e l'anteprima proponeva di eliminare anche quelli. Se Ctrl+Z rimette le celle com'erano, torna l'intervallo di prima. Uno strumento nuovo che elimina passa da `range.shrinking` (`ui/common.tsx`).
+- Dopo aver eliminato righe o colonne il campo intervallo si accorcia (0.14.1), e con lui la selezione nel foglio se è ancora quella: prima comprendeva le righe rimaste vuote, o dati saliti da sotto, e l'anteprima proponeva di eliminare anche quelli. Se Ctrl+Z rimette le celle com'erano, torna l'intervallo di prima. Allo stesso modo si allunga dopo Inserisci righe e Inserisci colonne, che lasciavano fuori gli ultimi dati. Uno strumento nuovo che elimina o inserisce passa da `range.resizing` (`ui/common.tsx`).
 - Righe duplicate: i colori oltre i 13 di base non cambiano più a ogni esecuzione, così l'anteprima mostra quelli veri.
 
 ### Routine (0.13.0)
@@ -294,7 +294,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] "Preferiti" e "Routine" sulla barra: compaiono dopo Ripara + Aggiungi; aprono il riquadro anche come primo clic dopo l'avvio.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
-- [ ] Dopo Esegui in Righe duplicate (eliminare), Elimina righe parzialmente vuote, Elimina righe/colonne, Concatena con eliminazione e nelle Routine: il campo intervallo e la selezione si accorciano, l'anteprima non propone altro; con Ctrl+Z tornano quelli di prima.
+- [ ] Dopo Esegui in Righe duplicate (eliminare), Elimina righe parzialmente vuote, Elimina righe/colonne, Concatena con eliminazione e nelle Routine: il campo intervallo e la selezione si accorciano, l'anteprima non propone altro; con Ctrl+Z tornano quelli di prima. In Inserisci righe e Inserisci colonne si allungano.
 - [ ] Anteprima dal vivo negli altri strumenti (0.12.0): corrisponde al risultato, soprattutto con righe filtrate (Copia/incolla celle visibili, Elimina righe/colonne, Inserisci righe con subtotali), formule che si espandono e tabelle (Specchia, Compatta), date nei formati del PC.
 - [ ] Routine: registrare almeno quattro passaggi, tra cui Righe duplicate (elimina) e Dividi colonna, e rilanciarli su un'altra tabella; il risultato corrisponde all'anteprima.
 - [ ] Routine: **un solo Ctrl+Z** annulla tutto, comprese righe eliminate e colonne inserite (web e desktop).

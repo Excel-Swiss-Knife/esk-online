@@ -95,7 +95,7 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
       if (!valid) return { kind: "error", text: t("dup.noColumns") };
       const { target } = range;
       const { action } = o;
-      const r = await range.shrinking<DuplicateRowsReport & { deleted?: number }>(
+      const r = await range.resizing<DuplicateRowsReport & { deleted?: number }>(
         () =>
           recorded({ tool: id, options: o, target, keys: cols.checked }, () =>
             cells && action !== "delete" ? runDuplicateCells(target, { ...common, action }) : runDuplicates(target, { ...common, columns: cols.checked }),
