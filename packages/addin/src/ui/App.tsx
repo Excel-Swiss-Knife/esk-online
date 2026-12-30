@@ -3,7 +3,7 @@ import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } fr
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { canLeaveBeta, leaveBeta } from "../channel";
-import { getLastList, getNotice, getView, setView, subscribeView, type ListId, type ViewId } from "../store";
+import { getLastList, getNotice, getView, recipesHome, setView, subscribeView, type ListId, type ViewId } from "../store";
 import { subscribeReminder, thankReminder } from "../reminder";
 import { LINKS } from "../links";
 import { DonateCard } from "./DonateCard";
@@ -29,11 +29,17 @@ const useStyles = makeStyles({
   back: { alignSelf: "flex-start", marginLeft: "-8px" },
 });
 
+function listTitle(list: ListId): string {
+  if (list === "favorites") return t("app.favorites");
+  if (list === "recipes") return t("recipe.title");
+  const category = CATEGORIES.find((c) => list === `category-${c}`);
+  return t(category ? `app.cat.${category}` : "app.tools");
+}
+
 function BackButton({ to }: { to: ListId }) {
-  const category = CATEGORIES.find((c) => to === `category-${c}`);
   return (
     <Button className={useStyles().back} appearance="subtle" size="small" onClick={() => setView(to)}>
-      ← {t(category ? `app.cat.${category}` : "app.tools")}
+      ← {listTitle(to)}
     </Button>
   );
 }
@@ -74,7 +80,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
   if (view === "record" || view === "recipe" || view === "recipeEdit") {
     return (
       <div className={s.root}>
-        <BackButton to="home" />
+        <BackButton to={recipesHome()} />
         <Text size={400} weight="semibold">
           {view === "recipe" ? openedRecipe()?.name : t(view === "record" ? "recipe.record.title" : "recipe.edit.title")}
         </Text>
@@ -86,22 +92,23 @@ export function App({ inExcel }: { inExcel: boolean }) {
   }
   const tool = TOOLS.find((x) => x.id === view);
   if (!tool) {
-    const category = CATEGORIES.find((c) => view === `category-${c}`);
+    const list = view as ListId;
+    const isHome = list === "home";
     const website = <ExternalLink href={LINKS.website}>{t("app.website")}</ExternalLink>;
     return (
       <div className={s.root}>
-        {category && <BackButton to="home" />}
+        {!isHome && <BackButton to="home" />}
         <div className={s.header}>
           <Text size={500} weight="semibold">
-            {category ? t(`app.cat.${category}`) : t("app.title")}
+            {isHome ? t("app.title") : listTitle(list)}
           </Text>
           {/* L'elenco è lungo: in fondo il sito non lo troverebbe nessuno */}
-          {!category && website}
+          {isHome && website}
         </div>
         <RecordingBar />
         {message}
         {/* key: passando da un elenco all'altro la ricerca riparte vuota */}
-        <Home key={view} category={category} />
+        <Home key={list} list={list} />
         <div className={s.footer}>
           {website}
           <ExternalLink href={LINKS.donate} onOpen={thankReminder}>

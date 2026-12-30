@@ -124,6 +124,7 @@ echo.
 echo     {{T:ripara_3}}
 echo     {{T:ripara_4}}
 echo     {{T:ripara_5}}
+echo     {{T:ripara_7}}
 echo.
 echo    {{T:ripara_6}}
 echo    {{T:procedo}}
@@ -149,6 +150,8 @@ echo    {{T:rimuovi_2}}
 echo.
 echo     {{T:ripara_3}}
 echo     {{T:ripara_4}}
+echo     {{T:ripara_5}}
+echo     {{T:ripara_7}}
 echo.
 echo    {{T:ripara_6}}
 echo    {{T:rimuovi_3}}

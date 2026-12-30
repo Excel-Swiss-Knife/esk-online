@@ -43,8 +43,8 @@ export type ToolId =
 
 export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
 
-/** Elenco completo o di una sola categoria. */
-export type ListId = "home" | `category-${Category}`;
+/** Elenco completo, di una sola categoria, dei soli preferiti o delle sole Ricette. */
+export type ListId = "home" | "favorites" | "recipes" | `category-${Category}`;
 
 /** Schermata del riquadro: un elenco, le informazioni sul programma o uno strumento. */
 export type ViewId = ListId | OtherView | ToolId;
@@ -54,7 +54,7 @@ const OTHER_VIEWS = ["info", "record", "recipe", "recipeEdit"] as const;
 type OtherView = (typeof OTHER_VIEWS)[number];
 
 export function isList(view: ViewId): view is ListId {
-  return view === "home" || view.startsWith("category-");
+  return view === "home" || view === "favorites" || view === "recipes" || view.startsWith("category-");
 }
 
 export function isTool(view: ViewId): view is ToolId {
@@ -80,6 +80,9 @@ export function getNotice(): string | null {
 export function getLastList(): ListId {
   return lastList;
 }
+
+/** Da dove si gestiscono le Ricette: il loro elenco, se si è arrivati da lì, altrimenti quello completo. */
+export const recipesHome = (): ListId => (lastList === "recipes" ? "recipes" : "home");
 
 /** @param notice messaggio da mostrare sopra lo strumento, per i comandi del clic destro che non hanno potuto lavorare */
 export function setView(view: ViewId, notice: string | null = null): void {
