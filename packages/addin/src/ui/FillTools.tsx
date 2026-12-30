@@ -1,12 +1,13 @@
 /** Riempi celle vuote e Svuota celle apparentemente vuote. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Radio, RadioGroup, Text } from "@fluentui/react-components";
-import type { EmptyCellsOptions, FillOptions } from "@esk/core";
+import { buildEmptyCellsPreview, buildFillPreview, type EmptyCellsOptions, type FillOptions } from "@esk/core";
 import { runEmptyCells, runFill } from "../excel/cellContents";
 import { usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, usePreviewData } from "./Preview";
 
 const FILL_DEFAULTS: FillOptions = { action: "fill", direction: "down", nullFormulas: false };
 
@@ -19,10 +20,14 @@ export function FillTool() {
   useEffect(() => saveOptions("fill", o), [o]);
   const set = (patch: Partial<FillOptions>) => setO((prev) => ({ ...prev, ...patch }));
 
+  const { data, refresh } = usePreviewData(range.target, { ignoreHidden: true });
+  const preview = useMemo(() => (data ? buildFillPreview(data.grid, o, data.target) : null), [data, o]);
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       const count = await runFill(range.target, o);
+      refresh();
       if (!count) return { kind: "info", text: t("common.nothingToDo") };
       return { kind: "success", text: `${t("common.cellsChanged", { count })} ${t("common.undoHint")}` };
     });
@@ -44,6 +49,7 @@ export function FillTool() {
         </RadioGroup>
       </Field>
       {o.action === "fill" && <Checkbox label={t("fill.nullFormulas")} checked={o.nullFormulas} onChange={(_, d) => set({ nullFormulas: !!d.checked })} />}
+      <PreviewPanel data={data} table={preview?.table} summary={[preview?.changed ? t("common.preview.changed", { count: preview.changed }) : t("common.nothingToDo")]} />
       <RunBar busy={runner.busy} disabled={!range.target} onRun={onRun} outcome={runner.outcome} />
     </div>
   );
@@ -60,11 +66,15 @@ export function EmptyCellsTool() {
   useEffect(() => saveOptions("emptyCells", o), [o]);
   const something = EMPTY_KINDS.some((k) => o[k]);
 
+  const { data, refresh } = usePreviewData(range.target, { wholeSheet: o.wholeSheet });
+  const preview = useMemo(() => (data && something ? buildEmptyCellsPreview(data.grid, o, data.target, t("emptyCells.preview.ghost")) : null), [data, o]);
+
   const onRun = () =>
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
       const { count, written } = await runEmptyCells(target, o);
+      refresh();
       if (!written) return { kind: "info", text: t("common.nothingToDo") };
       return count ? { kind: "success", text: `${t("emptyCells.done", { count })} ${t("common.undoHint")}` } : { kind: "info", text: t("emptyCells.onlyGhost") };
     });
@@ -81,7 +91,13 @@ export function EmptyCellsTool() {
         ))}
         {o.nullFormulas && <Description text={t("emptyCells.nullFormulasHint")} />}
       </div>
-      {!something && <Text size={200}>{t("emptyCells.nothing")}</Text>}
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={[preview?.table.rows.length ? t("emptyCells.preview", { count: preview.table.rows.length + preview.table.more }) : t("common.nothingToDo")]}
+        problem={something ? undefined : t("emptyCells.nothing")}
+        beforeAfter
+      />
       <RunBar busy={runner.busy} disabled={!something || (!o.wholeSheet && !range.target)} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

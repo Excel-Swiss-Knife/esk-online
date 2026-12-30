@@ -161,8 +161,8 @@ export function randomColor(rnd: () => number = Math.random): string {
   return `#${ch()}${ch()}${ch()}`.toUpperCase();
 }
 
-/** Numeri pseudo-casuali sempre uguali (mulberry32): l'anteprima deve mostrare gli stessi colori dell'esecuzione. */
-function fixedRandom(seed = 1): () => number {
+/** Numeri pseudo-casuali sempre uguali a parità di seme (mulberry32): l'anteprima deve mostrare ciò che farà l'esecuzione. */
+export function seededRandom(seed = 1): () => number {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -187,7 +187,7 @@ export function planHighlight(
   opts: { keepFirst: boolean; differentColors: boolean; color: string; rnd?: () => number },
 ): HighlightPlan[] {
   const plan: HighlightPlan[] = [];
-  const rnd = opts.rnd ?? fixedRandom();
+  const rnd = opts.rnd ?? seededRandom();
   let used = 0;
   for (const g of result.groups) {
     if (!g.qualified) continue;

@@ -74,6 +74,7 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
     text: [] as string[][],
     numberFormats: [] as Grid["values"],
     errors: [] as boolean[][],
+    filled: [] as boolean[][],
   };
   const step = Math.max(1, Math.floor(CELLS_PER_READ / target.cols));
   for (let start = 0; start < target.rows; start += step) {
@@ -85,6 +86,7 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
     grid.text.push(...part.text);
     grid.numberFormats.push(...part.numberFormat);
     grid.errors.push(...part.valueTypes.map((row) => row.map((x) => x === Excel.RangeValueType.error)));
+    grid.filled.push(...part.valueTypes.map((row) => row.map((x) => x !== Excel.RangeValueType.empty)));
   }
   return {
     ...grid,
@@ -123,6 +125,19 @@ export async function loadValues(sheet: string, area: Rect): Promise<Matrix> {
     rng.load("values");
     await ctx.sync();
     return rng.values;
+  });
+}
+
+/** Oltre questo numero di celle l'anteprima non controlla se la destinazione è libera: lo fa comunque l'esecuzione. */
+export const MAX_CHECKED = 200000;
+
+/** Quante celle di un'area contengono già qualcosa, formule comprese. */
+export async function countOccupied(sheet: string, area: Rect): Promise<number> {
+  return Excel.run(async (ctx) => {
+    const rng = ctx.workbook.worksheets.getItem(sheet).getRangeByIndexes(area.row, area.col, area.rows, area.cols);
+    rng.load("formulas");
+    await ctx.sync();
+    return rng.formulas.reduce((n, row) => n + row.filter((v) => v !== "").length, 0);
   });
 }
 

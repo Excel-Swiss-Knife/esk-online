@@ -23,5 +23,6 @@ export * from "./formulaTools";
 export * from "./sheetTools";
 export * from "./reminder";
 export * from "./preview";
+export * from "./previewTools";
 export * from "./sql";
 export * from "./unpivot";

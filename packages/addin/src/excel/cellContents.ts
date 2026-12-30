@@ -38,10 +38,10 @@ export async function runFill(target: TargetRange, o: FillOptions): Promise<numb
 /** Oltre questo numero di celle la scrittura diventa troppo lenta, soprattutto su Excel web. */
 export const MAX_RANDOM_CELLS = 500000;
 
-export async function runRandomFill(target: TargetRange, o: RandomFillOptions, ignoreHidden: boolean): Promise<number> {
+export async function runRandomFill(target: TargetRange, o: RandomFillOptions, ignoreHidden: boolean, rnd: () => number): Promise<number> {
   return Excel.run(async (ctx) => {
     const hidden = ignoreHidden ? await hiddenCells(ctx, target) : undefined;
-    const writes = randomFill(target.rows, target.cols, o)
+    const writes = randomFill(target.rows, target.cols, o, rnd)
       .flatMap((line, row) => line.map((value, col): CellWrite => ({ row, col, value })))
       .filter((w) => !hidden?.(w.row, w.col));
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
@@ -53,10 +53,7 @@ export async function runRandomFill(target: TargetRange, o: RandomFillOptions, i
 export async function runEmptyCells(target: TargetRange, o: EmptyCellsOptions): Promise<{ count: number; written: number }> {
   return Excel.run(async (ctx) => {
     const grid = await loadGrid(ctx, target, false);
-    const rng = getRange(ctx, target);
-    rng.load("valueTypes");
-    await ctx.sync();
-    const plan = planEmptyCells(grid, o, (r, c) => rng.valueTypes[r][c] !== Excel.RangeValueType.empty);
+    const plan = planEmptyCells(grid, o, (r, c) => grid.filled![r][c]);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, plan.writes);
     return { count: plan.count, written: plan.writes.length };
   });

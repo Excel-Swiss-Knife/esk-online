@@ -15,6 +15,8 @@ export interface Grid {
   numberFormats?: Matrix;
   /** true dove la cella contiene un errore (#N/D ecc.). */
   errors?: Matrix<boolean>;
+  /** true dove Excel non considera vuota la cella, anche se non si vede nulla. */
+  filled?: Matrix<boolean>;
   /** Righe e colonne nascoste o filtrate, da saltare. */
   hidden?: (row: number, col: number) => boolean;
   /** Separatore decimale di Excel (predefinito: virgola). */
