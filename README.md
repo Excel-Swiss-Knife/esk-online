@@ -32,6 +32,7 @@ Il manifest lo richiede, quindi Excel non propone ESK Neo dove il runtime condiv
 | `packages/addin/src/i18n` | Tutti i testi dell'interfaccia, in italiano (`it.json`) e in inglese (`en.json`). |
 | `installer/` | Modello dell'installatore per Windows e i suoi testi (`it.json`, `en.json`). |
 | `manifest/` | Modello del manifest e manifest generati (`manifest.xml` per gli utenti, `manifest.local.xml` per lo sviluppo su localhost). |
+| `demo/` | Dimostrazione da cliccare per il sito: un foglio di prova finto con accanto il riquadro vero. |
 | `scripts/channels.mjs` | Versioni pubblica, BETA, DEV e locale: indirizzi, id e nomi. |
 | `docs/porting-notes.md` | Differenze rispetto a VBA e tempi di porting. |
 
@@ -139,6 +140,13 @@ npm run build       # sito in dist/ e manifest generati
 
 Per provare la versione locale carica `manifest/manifest.local.xml` (scheda "ESK Neo (locale)", id diverso, convive con quella pubblicata).
 I manifest si generano da `manifest/manifest.template.xml` con `npm run manifest`: non modificarli a mano.
+
+### Dimostrazione per il sito
+
+`npm run build` crea anche `dist/demo/`: il riquadro compilato, senza modifiche, accanto a un foglio disegnato con dati inventati. Excel non c'è:
+`demo/office-mock.js` simula la parte di Office.js che serve ai quattro strumenti scelti in `demo/demo.js` e alle Routine. Per aggiungerne uno,
+va messo in quell'elenco e provato, perché può usare parti di Office.js non ancora simulate. Niente è salvato nel browser di chi la prova.
+Per inserirla in una pagina: `<iframe src=".../demo/?lang=it">` (o `lang=en`), alta circa 680 px, 820 px sul telefono.
 
 ### Cambiare indirizzo
 

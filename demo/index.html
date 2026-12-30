@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Sta dentro una pagina del sito: nei motori di ricerca deve comparire quella -->
+    <meta name="robots" content="noindex" />
+    <title>ESK Neo, prova dal vivo</title>
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <header>
+      <ol id="steps"></ol>
+      <nav id="tools"></nav>
+    </header>
+    <main>
+      <section id="sheet">
+        <div id="bar">
+          <b id="address"></b><span id="content"></span>
+          <button type="button" id="undo"></button><button type="button" id="reset"></button>
+        </div>
+        <div id="grid" tabindex="0" role="grid"><table></table></div>
+        <p id="note"></p>
+      </section>
+      <aside id="root"></aside>
+    </main>
+    <script src="./office-mock.js"></script>
+    <script src="./demo.js"></script>
+    <!-- Il programma vero: lo inserisce scripts/build-demo.mjs -->
+    <!--APP-->
+  </body>
+</html>
