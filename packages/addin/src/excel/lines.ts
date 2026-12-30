@@ -11,7 +11,9 @@ import {
   subtotalLines,
   totalInserted,
   transposeGrid,
+  type Grid,
   type InsertOptions,
+  type Insertion,
   type Rect,
 } from "@esk/core";
 import { t } from "../i18n";
@@ -153,6 +155,11 @@ export async function runDeletePartial(target: TargetRange, o: { columns: number
   });
 }
 
+/** Etichetta del subtotale di un blocco. In `grid` le righe sono le linee tra cui si inserisce. */
+export function subtotalLabel(grid: Grid, o: Pick<InsertOptions, "where" | "key">, x: Insertion): string {
+  return o.where === "change" ? t("insert.totalOf", { value: readCell(grid, x.from, o.key).text }).trim() : t("insert.subtotalLabel");
+}
+
 /** Inserisce righe o colonne intere, con subtotali o riempimento. Restituisce quante ne ha inserite. */
 export async function runInsert(target: TargetRange, axis: Axis, o: InsertOptions): Promise<number> {
   return Excel.run(async (ctx) => {
@@ -184,8 +191,7 @@ export async function runInsert(target: TargetRange, axis: Axis, o: InsertOption
       if (o.extra === "fill") {
         rangeOf(rect(x.after + 1, x.count, 0, width)).copyFrom(rangeOf(rect(x.after, 1, 0, width)), Excel.RangeCopyType.all);
       } else if (o.extra === "subtotal") {
-        const label = o.where === "change" ? t("insert.totalOf", { value: readCell(grid, x.from, o.key).text }).trim() : t("insert.subtotalLabel");
-        rangeOf(rect(x.after + 1, 1, 0, 1)).values = [[label]];
+        rangeOf(rect(x.after + 1, 1, 0, 1)).values = [[subtotalLabel(grid, o, x)]];
         for (const f of sums) rangeOf(rect(x.after + 1, 1, f, 1)).formulas = [[`=SUBTOTAL(9,${rectText(rect(x.from, x.after - x.from + 1, f, 1))})`]];
       }
       n += 1 + sums.length;

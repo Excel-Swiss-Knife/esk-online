@@ -156,10 +156,10 @@ export async function selectedCellAddress(): Promise<string> {
   });
 }
 
-/** Area usata dell'intero foglio attivo (opzione "Intero foglio"). */
-export async function usedRangeOfActiveSheet(clip?: Clip): Promise<TargetRange | null> {
+/** Area usata dell'intero foglio attivo (opzione "Intero foglio") o di quello indicato. */
+export async function usedRangeOfActiveSheet(clip?: Clip, name?: string): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
-    const sheet = ctx.workbook.worksheets.getActiveWorksheet();
+    const sheet = name === undefined ? ctx.workbook.worksheets.getActiveWorksheet() : ctx.workbook.worksheets.getItem(name);
     sheet.load("name");
     const used = sheet.getUsedRangeOrNullObject(true);
     used.load(RECT_PROPS);

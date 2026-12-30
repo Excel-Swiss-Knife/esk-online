@@ -218,6 +218,9 @@
   "common.preview.kept": "The cell already contains data and stays as it is",
   "common.preview.overwritten": "The cell already contains data, which will be overwritten",
   "common.preview.removed": "(to be removed)",
+  "common.preview.willOverwrite": "Cells with data that will be overwritten: {count}.",
+  "common.preview.again": "Shuffle again",
+  "common.preview.same": "Run gives exactly this result.",
   "common.before": "Before",
   "common.after": "After",
 
@@ -299,6 +302,9 @@
   "dupCells.reportSheet": "Create a summary sheet (\"{name}\", overwritten if it already exists)",
   "dupCells.sheetDone": "Summary created in the sheet \"{name}\".",
   "dupCells.isReport": "The data is in the sheet \"{name}\", which the summary would overwrite. Rename it or turn off the summary sheet.",
+  "dupCells.preview.highlight": "Cells to highlight: {count}. Values with duplicates: {groups}.",
+  "dupCells.preview.clear": "Cells to clear: {count}. Values with duplicates: {groups}.",
+  "dupCells.preview.nothing": "Values with duplicates: {groups}. The cells will not change.",
   "dupCells.empty": "(empty)",
   "dupCells.h.value": "Value",
   "dupCells.h.count": "No. of duplicates",
@@ -421,6 +427,9 @@
   "join.delete.columns": "Delete the entire columns from the sheet",
   "join.delete.rows": "Delete the entire rows from the sheet",
   "join.nothing": "Do nothing",
+  "join.result": "Result",
+  "join.preview.columns": "Rows to join: {count}.",
+  "join.preview.rows": "Columns to join: {count}.",
   "join.min.columns": "Select at least two columns.",
   "join.min.rows": "Select at least two rows.",
   "join.noDestination": "Specify the first destination cell.",
@@ -447,6 +456,8 @@
   "deleteLines.nothing": "Choose at least one thing to delete.",
   "deleteLines.allHidden": "There are no visible cells on the sheet: all the data would be deleted. Nothing has been changed.",
   "deleteLines.none": "There are no rows or columns to delete.",
+  "deleteLines.preview": "Rows to delete: {rows}. Columns to delete: {cols}.",
+  "deleteLines.preview.colsUnknown": "The sheet is large: the preview cannot tell which columns are empty, but they will still be deleted.",
   "deleteLines.done": "Rows deleted: {rows}. Columns deleted: {cols}.",
   "deleteLines.filterRemoved": "The active filter has been removed.",
 
@@ -455,6 +466,7 @@
   "deletePartial.columns": "Columns to check",
   "deletePartial.advanced": "Advanced empty cell check",
   "deletePartial.advancedHint": "Cells with only spaces, non-printable characters or formulas with an empty result also count as empty.",
+  "deletePartial.preview": "Entire rows to delete from the sheet: {count}.",
   "deletePartial.done": "Rows deleted: {count}.",
 
   "insert.description.rows": "Inserts empty rows every N rows, at each change of value in a column, or as many as a column specifies. The inserted rows can hold subtotals or repeat the row above.",
@@ -489,6 +501,8 @@
   "insert.tooMany.rows": "{count} rows would be inserted, more than the sheet can hold. Nothing has been changed.",
   "insert.tooMany.columns": "{count} columns would be inserted, more than the sheet can hold. Nothing has been changed.",
   "insert.none": "There is nothing to insert with these settings.",
+  "insert.preview.rows": "Rows to insert: {count}.",
+  "insert.preview.columns": "Columns to insert: {count}.",
   "insert.done.rows": "Rows inserted: {count}.",
   "insert.done.columns": "Columns inserted: {count}.",
 
@@ -509,6 +523,8 @@
   "emptyCells.nullFormulas": "Formulas with an empty result",
   "emptyCells.nullFormulasHint": "Formulas that currently return an empty result will be deleted.",
   "emptyCells.nothing": "Choose at least one type of cell.",
+  "emptyCells.preview": "Cells to clear: {count}.",
+  "emptyCells.preview.ghost": "(empty text)",
   "emptyCells.done": "Cells cleared: {count}.",
   "emptyCells.onlyGhost": "The cells with no content have been cleaned. There were no others to clear.",
 
@@ -526,6 +542,8 @@
   "uniqueList.output.sheet": "On a new sheet",
   "uniqueList.output.cell": "Starting from a cell",
   "uniqueList.none": "No cells match the selected criteria.",
+  "uniqueList.preview": "Unique values: {count}.",
+  "uniqueList.preview.column": "List",
   "uniqueList.noRoom": "The list has {count} items and there is not enough room below the chosen cell.",
   "uniqueList.done": "List created in the sheet \"{sheet}\": {count} distinct values.",
 
@@ -542,6 +560,7 @@
   "copyVisible.nothingVisible": "There are no visible cells in the range.",
   "copyVisible.overlap": "The destination overlaps the cells to copy. Choose another one.",
   "copyVisible.occupied": "The destination already contains data. To continue, select \"Overwrite existing data\".",
+  "copyVisible.preview": "Visible rows: {rows}. Visible columns: {cols}.",
   "copyVisible.done": "Cells copied: {count}.",
 
   "splitSheet.description": "Splits the data into several sheets or files: one for each value in a column, or one every N rows. Only visible rows and columns are copied; the source sheet is not changed.",
@@ -588,6 +607,8 @@
   "splitSheet.overwrite": "Replace the existing sheet",
   "splitSheet.count.sheets": "Sheets to create: {count}",
   "splitSheet.count.files": "Files to create: {count}",
+  "splitSheet.preview.sheets": "Sheet",
+  "splitSheet.preview.files": "File",
   "splitSheet.noPieces": "There is no visible data to split with these settings.",
   "splitSheet.tooManySheets": "{count} sheets would be created, the maximum is {max}. Choose \"Separate files\" or reduce the values to include.",
   "splitSheet.progress": "Sheet {n} of {total}…",
@@ -610,6 +631,7 @@
   "rearrange.merged": "The range contains merged cells: unmerge them and try again. Nothing has been changed.",
   "rearrange.noRoom": "There is not enough room on the sheet from the chosen cell.",
   "rearrange.onlyHeader": "Apart from the headers, there is nothing left to sort.",
+  "rearrange.tooLarge": "The range is too large for the preview, but you can still run the tool.",
 
   "compact.description": "Pushes non-empty cells in the chosen direction, row by row or column by column. The gaps end up on the opposite side and cells outside the range do not move.",
   "compact.direction": "Direction",
@@ -647,6 +669,7 @@
   "randomFill.badRange": "Minimum and maximum must be numbers, with at least one possible value between them.",
   "randomFill.notEnough": "Without duplicates, {needed} different numbers are needed, but these settings allow only {choices}. Widen the limits or increase the decimals.",
   "randomFill.tooMany": "Select no more than {max} cells.",
+  "randomFill.preview.overwrites": "Some cells already contain data, which will be overwritten.",
   "randomFill.done": "Cells filled: {count}.",
 
   "formulas.emptyValue": "Empty = show nothing.",
@@ -675,6 +698,8 @@
   "sortSheets.all": "All sheets",
   "sortSheets.first": "From sheet",
   "sortSheets.last": "To sheet",
+  "sortSheets.preview": "New order of the sheets:",
+  "sortSheets.preview.now": "Current position",
   "sortSheets.done": "Sheets sorted.",
   "sortSheets.already": "The sheets are already in order.",
 

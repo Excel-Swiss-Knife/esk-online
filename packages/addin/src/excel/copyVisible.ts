@@ -1,7 +1,7 @@
 /** Copia/incolla solo le celle visibili — porting di frmCopyPasteVisibleCells (ESK 26.1.0). */
-import { groupBlocks, isDateFormat, pairRuns, type CellValue } from "@esk/core";
+import { groupBlocks, isDateFormat, pairRuns, type CellValue, type CopyTarget } from "@esk/core";
 import { ToolError } from "./errors";
-import { loadGrid, visibleLines } from "./grid";
+import { MAX_CHECKED, loadGrid, visibleLines } from "./grid";
 import { SHEET_COLS, SHEET_ROWS, type CellPosition, type TargetRange } from "./range";
 
 export interface CopyVisibleOptions {
@@ -35,6 +35,36 @@ async function visibleFrom(ctx: Excel.RequestContext, sheet: Excel.Worksheet, ax
   return out;
 }
 
+/** Righe e colonne visibili a partire dalla destinazione. Si ferma se si sovrappongono alle celle da copiare. */
+async function targetLines(ctx: Excel.RequestContext, source: TargetRange, dest: CellPosition, srcRows: number[], srcCols: number[]): Promise<{ dstRows: number[]; dstCols: number[] }> {
+  const dst = ctx.workbook.worksheets.getItem(dest.sheet);
+  const dstRows = await visibleFrom(ctx, dst, "rows", dest.row, srcRows.length);
+  const dstCols = await visibleFrom(ctx, dst, "cols", dest.col, srcCols.length);
+  // Si copia un blocco alla volta: se partenza e arrivo si toccano si leggerebbero celle già sovrascritte
+  if (source.sheet === dest.sheet) {
+    const rows = new Set(srcRows.map((r) => source.row + r));
+    const cols = new Set(srcCols.map((c) => source.col + c));
+    if (dstRows.some((r) => rows.has(r)) && dstCols.some((c) => cols.has(c))) throw new ToolError("copyVisible.overlap");
+  }
+  return { dstRows, dstCols };
+}
+
+/** Dove finirebbero le celle visibili indicate, per l'anteprima. */
+export async function findCopyTarget(source: TargetRange, dest: CellPosition, srcRows: number[], srcCols: number[]): Promise<CopyTarget> {
+  return Excel.run(async (ctx) => {
+    const { dstRows, dstCols } = await targetLines(ctx, source, dest, srcRows, srcCols);
+    const [row, col] = [dstRows[0], dstCols[0]];
+    const [rows, cols] = [dstRows[dstRows.length - 1] - row + 1, dstCols[dstCols.length - 1] - col + 1];
+    // Con molte righe nascoste in mezzo l'area è enorme: il controllo lo fa comunque la copia
+    if (rows * cols > MAX_CHECKED) return { rows: dstRows, cols: dstCols, occupied: () => false };
+    const old = ctx.workbook.worksheets.getItem(dest.sheet).getRangeByIndexes(row, col, rows, cols);
+    old.load("formulas");
+    await ctx.sync();
+    const { formulas } = old;
+    return { rows: dstRows, cols: dstCols, occupied: (r, c) => formulas[r - row][c - col] !== "" };
+  });
+}
+
 /** Copia le celle visibili nelle celle visibili a partire dalla destinazione. Restituisce quante ne ha copiate. */
 export async function copyVisible(source: TargetRange, dest: CellPosition, o: CopyVisibleOptions): Promise<number> {
   return Excel.run(async (ctx) => {
@@ -44,15 +74,7 @@ export async function copyVisible(source: TargetRange, dest: CellPosition, o: Co
     const { rows: srcRows, cols: srcCols } = await visibleLines(ctx, source);
     if (!srcRows.length || !srcCols.length) throw new ToolError("copyVisible.nothingVisible");
 
-    const dstRows = await visibleFrom(ctx, dst, "rows", dest.row, srcRows.length);
-    const dstCols = await visibleFrom(ctx, dst, "cols", dest.col, srcCols.length);
-
-    // Si copia un blocco alla volta: se partenza e arrivo si toccano si leggerebbero celle già sovrascritte
-    if (source.sheet === dest.sheet) {
-      const rows = new Set(srcRows.map((r) => source.row + r));
-      const cols = new Set(srcCols.map((c) => source.col + c));
-      if (dstRows.some((r) => rows.has(r)) && dstCols.some((c) => cols.has(c))) throw new ToolError("copyVisible.overlap");
-    }
+    const { dstRows, dstCols } = await targetLines(ctx, source, dest, srcRows, srcCols);
 
     const box = {
       sheet: dest.sheet,

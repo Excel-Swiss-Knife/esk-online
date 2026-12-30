@@ -78,9 +78,9 @@ export async function runJoin(target: TargetRange, opts: JoinRunOptions): Promis
       if (lost) return { ok: false, reason: "destinationDeleted" };
       if (!opts.overwrite) {
         const destRange = sheet.getRangeByIndexes(dest.row, dest.col, dest.rows, dest.cols);
-        destRange.load("values");
+        destRange.load("formulas");
         await ctx.sync();
-        if (destRange.values.some((r) => r.some((v) => v !== ""))) return { ok: false, reason: "occupied" };
+        if (destRange.formulas.some((r) => r.some((v) => v !== ""))) return { ok: false, reason: "occupied" };
       }
     }
     // Prima si svuotano gli originali, poi si scrive: la destinazione può stare tra le celle svuotate

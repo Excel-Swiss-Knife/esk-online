@@ -1,7 +1,7 @@
 /** Righe duplicate e Celle duplicate: stessa maschera, cambiano alcune opzioni. */
 import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Radio, RadioGroup, SpinButton } from "@fluentui/react-components";
-import { buildDuplicateRowsPreview, type DuplicateAction, type DuplicateRowsReport } from "@esk/core";
+import { buildDuplicateCellsPreview, buildDuplicateRowsPreview, type DuplicateAction, type DuplicateRowsReport } from "@esk/core";
 import { REPORT_SHEET, runDuplicateCells } from "../excel/cellContents";
 import { runDuplicates, type DuplicatesRunOptions } from "../excel/tools";
 import { t } from "../i18n";
@@ -75,11 +75,16 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
   const min = o.useMinDupes ? Math.max(1, o.minDupes) : 0;
   const common = { ...o, keepFirst: isNothing || o.keepFirst, minDupes: min };
 
-  const { data, refresh } = usePreviewData(cells ? null : range.target);
-  const preview = useMemo(
-    () => (data && cols.checked.length ? buildDuplicateRowsPreview(data.grid, { ...common, columns: cols.checked }, data.target) : null),
-    [data, o, cols.checked],
-  );
+  const { data, refresh } = usePreviewData(range.target);
+  const preview = useMemo(() => {
+    if (!data) return null;
+    if (cells) {
+      if (o.action === "delete") return null;
+      const labels = { value: t("dupCells.h.value"), count: t("dupCells.h.count"), empty: t("dupCells.empty") };
+      return { empty: 0, ...buildDuplicateCellsPreview(data.grid, { ...common, action: o.action }, data.target, labels) };
+    }
+    return cols.checked.length ? buildDuplicateRowsPreview(data.grid, { ...common, columns: cols.checked }, data.target) : null;
+  }, [data, o, cols.checked]);
   const groups = preview?.report.rowsWithDupes ?? 0;
 
   const onRun = () =>
@@ -152,14 +157,15 @@ export function DuplicatesTool({ id, what }: { id: ToolId; what: What }) {
         {cells && <Checkbox label={t("dupCells.reportSheet", { name: REPORT_SHEET })} checked={o.reportSheet} onChange={(_, d) => set({ reportSheet: !!d.checked })} />}
       </div>
 
-      {!cells && (
-        <PreviewPanel
-          data={data}
-          table={preview?.table}
-          summary={[groups ? t(`dup.preview.${o.action}`, { count: preview!.affected, groups }) : t("dup.none"), ...(preview?.empty ? [t("dup.preview.empty", { count: preview.empty })] : [])]}
-          problem={cols.columns.length && !cols.checked.length ? t("dup.noColumns") : undefined}
-        />
-      )}
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={[
+          groups ? t(cells && o.action !== "delete" ? `dupCells.preview.${o.action}` : `dup.preview.${o.action}`, { count: preview!.affected, groups }) : t(`${k}.none`),
+          ...(preview?.empty ? [t("dup.preview.empty", { count: preview.empty })] : []),
+        ]}
+        problem={!cells && cols.columns.length && !cols.checked.length ? t("dup.noColumns") : undefined}
+      />
 
       <RunBar busy={runner.busy} disabled={!valid} onRun={onRun} outcome={runner.outcome} />
     </div>

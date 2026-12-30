@@ -2,11 +2,12 @@
  * Anteprima dal vivo, uguale per tutti gli strumenti: legge i dati una volta sola e si ricalcola in memoria
  * a ogni opzione cambiata. Il foglio non viene mai toccato.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Button, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import type { CellsPreview, PreviewCell, PreviewPart, PreviewTable } from "@esk/core";
-import { loadPreview, type PreviewData } from "../excel/grid";
-import { onContentChanged, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
+import { ToolError } from "../excel/errors";
+import { MAX_CHECKED, countOccupied, loadPreview, type PreviewData } from "../excel/grid";
+import { SHEET_COLS, SHEET_ROWS, cellFromAddress, cleanAddress, fullAddress, onContentChanged, usedRangeOfActiveSheet, type CellPosition, type TargetRange } from "../excel/range";
 import { t } from "../i18n";
 import { useStyles } from "./common";
 
@@ -14,38 +15,88 @@ import { useStyles } from "./common";
 const RELOAD_DELAY = 200;
 
 /**
- * Dati dell'intervallo per l'anteprima. Si rileggono quando cambiano l'intervallo o il contenuto del foglio;
+ * Dati letti dal foglio per l'anteprima. Si rileggono quando cambia una dipendenza o il contenuto del foglio;
  * `refresh` serve dopo l'esecuzione, per le versioni di Excel che non avvisano dei cambiamenti.
+ * @param load restituisce null se non c'è nulla da leggere
  */
-export function usePreviewData(target: TargetRange | null, o: { wholeSheet?: boolean; ignoreHidden?: boolean; maxCells?: number } = {}) {
-  const [data, setData] = useState<PreviewData | null>(null);
+export function useLive<T>(load: () => Promise<T | null>, deps: unknown[]): { value: T | null; problem?: string; refresh: () => void } {
+  const [state, setState] = useState<{ value: T | null; problem?: string }>({ value: null });
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => onContentChanged(refresh), [refresh]);
-
-  const { wholeSheet = false, ignoreHidden = false, maxCells } = o;
-  const first = useRef(true);
+  const found = useRef(false);
   useEffect(() => {
     let alive = true;
-    const load = async () => {
-      const range = wholeSheet ? await usedRangeOfActiveSheet() : target;
-      return range ? loadPreview(range, ignoreHidden, maxCells) : null;
-    };
     const timer = setTimeout(
       () =>
         void load()
-          .catch(() => null)
-          .then((d) => alive && setData(d)),
-      first.current ? 0 : RELOAD_DELAY,
+          .then((value) => ({ value }))
+          // Gli errori previsti dicono all'utente che cosa non va; gli altri, ad esempio mentre si scrive in una cella, si ignorano
+          .catch((e: unknown) => ({ value: null, ...(e instanceof ToolError ? { problem: t(e.key, e.params) } : {}) }))
+          .then((next) => {
+            if (!alive) return;
+            found.current ||= next.value !== null;
+            setState(next);
+          }),
+      found.current ? RELOAD_DELAY : 0,
     );
-    if (target || wholeSheet) first.current = false;
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [target, wholeSheet, ignoreHidden, maxCells, version]);
+  }, [...deps, version]);
+  return { ...state, refresh };
+}
 
-  return { data, refresh };
+interface PreviewDataOptions {
+  wholeSheet?: boolean;
+  ignoreHidden?: boolean;
+  maxCells?: number;
+  /** Legge tutto il foglio da A1, qualunque sia l'intervallo scelto. */
+  fromTop?: boolean;
+}
+
+/** Dati dell'intervallo per l'anteprima. */
+export function usePreviewData(target: TargetRange | null, o: PreviewDataOptions = {}) {
+  const { wholeSheet = false, ignoreHidden = false, maxCells, fromTop = false } = o;
+  const { value, refresh } = useLive<PreviewData>(async () => {
+    const range = fromTop && (wholeSheet || target) ? await usedRangeOfActiveSheet("fromTop", wholeSheet ? undefined : target?.sheet) : wholeSheet ? await usedRangeOfActiveSheet() : target;
+    return range ? loadPreview(range, ignoreHidden, maxCells) : null;
+  }, [target, wholeSheet, ignoreHidden, maxCells, fromTop]);
+  return { data: value, refresh };
+}
+
+/**
+ * Destinazione del risultato e quante delle sue celle contengono già qualcosa.
+ * @param text indirizzo scritto dall'utente, null se il risultato va altrove
+ * @param size righe e colonne del risultato
+ * @param sheet foglio della destinazione, se non può essere un altro
+ */
+export function useDestination(text: string | null, size: { rows: number; cols: number } | null, overwrite: boolean, sheet?: string): { cell: CellPosition | null; notes: string[] } {
+  const { rows, cols } = size ?? { rows: 0, cols: 0 };
+  const { value } = useLive(async () => {
+    if (!text?.trim() || !rows || !cols) return null;
+    const cell = await cellFromAddress(sheet === undefined ? text : fullAddress({ sheet, address: cleanAddress(text) }));
+    const fits = cell.row + rows <= SHEET_ROWS && cell.col + cols <= SHEET_COLS;
+    return { cell, occupied: fits && rows * cols <= MAX_CHECKED ? await countOccupied(cell.sheet, { row: cell.row, col: cell.col, rows, cols }) : 0 };
+  }, [text, rows, cols, sheet]);
+  if (!value) return { cell: null, notes: [] };
+  return { cell: value.cell, notes: value.occupied ? [overwrite ? t("common.preview.willOverwrite", { count: value.occupied }) : t("join.occupied")] : [] };
+}
+
+/** Seme dei numeri casuali: finché non cambia, anteprima ed esecuzione danno lo stesso risultato. */
+export function useSeed(): [number, () => void] {
+  const next = () => Math.floor(Math.random() * 2 ** 32);
+  const [seed, setSeed] = useState(next);
+  return [seed, () => setSeed(next())];
+}
+
+export function ShuffleAgain({ onClick }: { onClick: () => void }) {
+  return (
+    <Button size="small" onClick={onClick}>
+      {t("common.preview.again")}
+    </Button>
+  );
 }
 
 const border = `1px solid ${tokens.colorNeutralStroke2}`;
@@ -79,13 +130,16 @@ const useTableStyles = makeStyles({
   removed: { backgroundColor: tokens.colorPaletteRedBackground2, color: tokens.colorPaletteRedForeground2, textDecorationLine: "none", borderRadius: "2px" },
   added: { backgroundColor: tokens.colorPaletteGreenBackground2, color: tokens.colorPaletteGreenForeground2, textDecorationLine: "none", borderRadius: "2px" },
   kept: { color: tokens.colorNeutralForeground3, fontStyle: "italic", backgroundColor: tokens.colorPaletteYellowBackground1 },
+  new: { backgroundColor: tokens.colorPaletteGreenBackground1 },
+  moved: { backgroundColor: tokens.colorBrandBackground2 },
+  title: { display: "flex", alignItems: "center", justifyContent: "space-between" },
   overwritten: { backgroundColor: tokens.colorPaletteYellowBackground2 },
   note: { color: tokens.colorNeutralForeground3 },
   warning: { color: tokens.colorPaletteDarkOrangeForeground1 },
 });
 
 /** Gli spazi e gli a capo tolti o aggiunti non si vedrebbero: si mostrano con un segno. */
-const visibleBlanks = (s: string) => s.replace(/[ \u00a0]/g, "·").replace(/\t/g, "→").replace(/\r?\n/g, "↵\n");
+const visibleBlanks = (s: string) => s.replace(/[ \u00a0]/g, "·").replace(/\t/g, "→").replace(/\r?\n/g, "↵\n").replace(/[\x00-\x08\x0b-\x1f]/g, "¤");
 
 function Parts({ parts }: { parts: PreviewPart[] }) {
   const s = useTableStyles();
@@ -112,7 +166,10 @@ function fillStyle(fill?: string) {
   return { backgroundColor: fill, color: lum > 140 ? "#000000" : "#FFFFFF" };
 }
 
-const cellTitle = (c: PreviewCell) => (c.state ? `${c.parts.map((p) => p.text).join("")}\n${t(`common.preview.${c.state}`)}` : c.parts.map((p) => p.text).join(""));
+function cellTitle(c: PreviewCell): string {
+  const text = c.parts.map((p) => p.text).join("");
+  return c.state === "kept" || c.state === "overwritten" ? `${text}\n${t(`common.preview.${c.state}`)}` : text;
+}
 
 function Table({ table, beforeAfter }: { table: PreviewTable; beforeAfter?: boolean }) {
   const s = useTableStyles();
@@ -124,7 +181,7 @@ function Table({ table, beforeAfter }: { table: PreviewTable; beforeAfter?: bool
           <tr>
             <th className={mergeClasses(s.cell, s.head, s.corner, beforeAfter && s.labelWidth)} />
             {table.columns.map((c, i) => (
-              <th key={i} className={mergeClasses(s.cell, s.head, !beforeAfter && s.oneLine, c.kind === "key" && s.key)} title={c.label}>
+              <th key={i} className={mergeClasses(s.cell, s.head, !beforeAfter && s.oneLine, c.kind === "key" && s.key, c.removed && s.gone)} title={c.label}>
                 {beforeAfter ? t(c.kind === "before" ? "common.before" : "common.after") : c.label}
                 {!beforeAfter && c.kind === "before" && ` (${t("common.before").toLowerCase()})`}
                 {c.kind === "new" && ` (${t("common.preview.newColumn")})`}
@@ -176,19 +233,24 @@ export interface PreviewPanelProps {
   summary: string[];
   /** Il riepilogo segnala dati che si perderebbero. */
   warning?: boolean;
+  /** Comando accanto al titolo. */
+  action?: ReactNode;
   /** Che cosa manca per poter eseguire: sostituisce l'anteprima. */
   problem?: string;
   /** Tabella a due colonne, prima e dopo, con una riga per cella. */
   beforeAfter?: boolean;
 }
 
-export function PreviewPanel({ data, table, code, summary, warning, problem, beforeAfter }: PreviewPanelProps) {
+export function PreviewPanel({ data, table, code, summary, warning, action, problem, beforeAfter }: PreviewPanelProps) {
   const form = useStyles();
   const s = useTableStyles();
   if (!problem && !table && !code) return null;
   return (
     <div className={mergeClasses(form.section, s.panel)}>
-      <Text weight="semibold">{t("common.preview")}</Text>
+      <div className={s.title}>
+        <Text weight="semibold">{t("common.preview")}</Text>
+        {!problem && action}
+      </div>
       {problem ? (
         <Text size={200}>{problem}</Text>
       ) : (

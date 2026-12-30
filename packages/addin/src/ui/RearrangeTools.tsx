@@ -1,13 +1,15 @@
 /** Maschere di Compatta, Specchia, Ordina in modo casuale e Mescola. */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Text } from "@fluentui/react-components";
-import { compactOrder, mirrorOrder, randomLinesOrder, shuffleOrder, type Grid, type LineAxis, type PushDirection } from "@esk/core";
+import { buildRearrangePreview, compactOrder, mirrorOrder, randomLinesOrder, seededRandom, shuffleOrder, sliceGrid, type Grid, type LineAxis, type PushDirection } from "@esk/core";
 import { canSkipHidden } from "../excel/grid";
 import { cellFromAddress, selectedCellAddress, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
-import { runRearrange, type CopyDestination, type RearrangeRunOptions } from "../excel/rearrange";
+import { countLostFormulas, readRearrangeContext, runRearrange, type RearrangeRunOptions } from "../excel/rearrange";
+import { ToolError } from "../excel/errors";
 import { t } from "../i18n";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, ShuffleAgain, useDestination, useLive, usePreviewData, useSeed } from "./Preview";
 
 type Common = RearrangeRunOptions & { wholeSheet: boolean };
 
@@ -17,10 +19,16 @@ interface Props<O extends object> {
   defaults: O & RearrangeRunOptions;
   /** Parte dell'intervallo da elaborare, ad esempio senza intestazioni. */
   area?: (target: TargetRange, o: O) => TargetRange;
-  order: (grid: Grid, o: O) => number[];
+  /** @param rnd numeri casuali, uguali nell'anteprima e nell'esecuzione */
+  order: (grid: Grid, o: O, rnd: () => number) => number[];
+  random?: boolean;
+  /** Verso delle linee, se si spostano righe o colonne intere. */
+  axis?: (o: O) => LineAxis;
+  /** Il risultato di una riga non dipende dalle altre: l'anteprima è giusta anche leggendo solo le prime. */
+  byRow?: (o: O) => boolean;
   problem?: (target: TargetRange, o: O) => string | undefined;
   /** Destinazione, se il risultato va altrove. */
-  destination?: (o: O) => Promise<CopyDestination | undefined>;
+  destination?: { address: string; overwrite: boolean };
   copies?: (o: O) => boolean;
   /** L'intervallo non segue la selezione, che serve per scegliere la destinazione. */
   pinned?: boolean;
@@ -38,19 +46,49 @@ function RearrangeTool<O extends object>(props: Props<O>) {
   const copies = !!props.copies?.(o);
   const formats = canSkipHidden();
 
+  const [seed, reseed] = useSeed();
+  const { data, refresh } = usePreviewData(range.target, { wholeSheet: o.wholeSheet });
+  const area = useMemo(() => data && (props.area?.(data.target, o) ?? data.target), [data, o]);
+  const empty = !!area && (area.rows < 1 || area.cols < 1);
+  const partial = data?.onlyRows !== undefined;
+  const problem = !area ? undefined : empty ? t("rearrange.onlyHeader") : (props.problem?.(area, o) ?? (partial && !props.byRow?.(o) ? t("rearrange.tooLarge") : undefined));
+  const { value: context } = useLive(async () => (area && !empty && !copies ? readRearrangeContext(area) : null), [area?.sheet, area?.row, area?.col, area?.rows, area?.cols, copies]);
+  const dest = useDestination(copies ? (props.destination?.address ?? null) : null, area && !empty ? area : null, !!props.destination?.overwrite);
+  const preview = useMemo(() => {
+    if (!data || !area || problem) return null;
+    const [row, col] = [area.row - data.target.row, area.col - data.target.col];
+    const rows = Math.min(area.rows, data.grid.values.length - row);
+    if (rows < 1) return null;
+    const grid = sliceGrid(data.grid, { row, col, rows, cols: area.cols });
+    const from = props.order(grid, o, seededRandom(seed));
+    const lost = context && !context.merged && o.keepFormulas && !copies && !partial ? countLostFormulas(grid, from, area, context) : 0;
+    return { lost, same: from.every((x, i) => x === i), table: buildRearrangePreview(grid, from, area, props.axis?.(o), dest.cell ?? area) };
+  }, [data, area, problem, o, seed, context, dest.cell?.row, dest.cell?.col]);
+  const warnings = [...(preview?.lost ? [t("common.preview.lostFormulas", { count: preview.lost })] : []), ...dest.notes];
+  const summary = [...(preview?.same && !copies ? [t("common.nothingToDo")] : props.random ? [t("common.preview.same")] : []), ...warnings];
+
   const onRun = () =>
     runner.run(async () => {
       const chosen = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!chosen) return { kind: "error", text: t("common.noRange") };
       const target = props.area?.(chosen, o) ?? chosen;
-      const problem = target.rows < 1 || target.cols < 1 ? t("rearrange.onlyHeader") : props.problem?.(target, o);
-      if (problem) return { kind: "error", text: problem };
+      const wrong = target.rows < 1 || target.cols < 1 ? t("rearrange.onlyHeader") : props.problem?.(target, o);
+      if (wrong) return { kind: "error", text: wrong };
+      const { address = "", overwrite = false } = props.destination ?? {};
+      if (copies && !address.trim()) return { kind: "error", text: t("copyVisible.noDest") };
+      const cell = copies
+        ? await cellFromAddress(address).catch(() => {
+            throw new ToolError("copyVisible.badDest");
+          })
+        : undefined;
       const { count, lostFormulas } = await runRearrange(
         target,
-        (grid) => props.order(grid, o),
+        (grid) => props.order(grid, o, seededRandom(seed)),
         { keepFormulas: o.keepFormulas && !copies, keepFormats: formats && o.keepFormats },
-        copies ? await props.destination?.(o) : undefined,
+        cell && { cell, overwrite },
       );
+      if (props.random) reseed();
+      refresh();
       if (!count) return { kind: "info", text: t("common.nothingToDo") };
       const lost = lostFormulas ? ` ${t("rearrange.lostFormulas", { count: lostFormulas })}` : "";
       return { kind: "success", text: `${t(copies ? "rearrange.copied" : "common.done")}${lost} ${t("common.undoHint")}` };
@@ -66,6 +104,14 @@ function RearrangeTool<O extends object>(props: Props<O>) {
         {!copies && <Checkbox label={t("common.keepFormulas")} checked={o.keepFormulas} onChange={(_, d) => set({ keepFormulas: !!d.checked })} />}
         <Checkbox label={t("rearrange.keepFormats")} disabled={!formats} checked={formats && o.keepFormats} onChange={(_, d) => set({ keepFormats: !!d.checked })} />
       </div>
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={summary}
+        warning={warnings.length > 0}
+        problem={problem ?? (context?.merged && !copies ? t("rearrange.merged") : undefined)}
+        action={props.random && <ShuffleAgain onClick={reseed} />}
+      />
       <RunBar busy={runner.busy} disabled={!o.wholeSheet && !range.target} onRun={onRun} outcome={runner.outcome} />
     </div>
   );
@@ -80,6 +126,7 @@ export function CompactTool() {
       description={t("compact.description")}
       defaults={{ direction: "up", keepFormulas: true, keepFormats: false }}
       order={(grid, o) => compactOrder(grid.values, o.direction)}
+      byRow={(o) => o.direction === "left" || o.direction === "right"}
     >
       {(o, set) => (
         <Field label={t("compact.direction")}>
@@ -112,6 +159,8 @@ export function MirrorTool() {
       description={t("mirror.description")}
       defaults={{ axis: "columns", grouped: false, group: 2, keepFormulas: true, keepFormats: true }}
       order={(grid, o) => mirrorOrder(grid.values.length, grid.values[0].length, o.axis, o.grouped ? o.group : 1)}
+      axis={(o) => o.axis}
+      byRow={(o) => o.axis === "columns"}
       problem={(r, o) => (o.grouped && (o.axis === "rows" ? r.rows : r.cols) % o.group ? t(`mirror.notMultiple.${o.axis}`, { count: o.axis === "rows" ? r.rows : r.cols, group: o.group }) : undefined)}
     >
       {(o, set) => (
@@ -132,7 +181,10 @@ export function RandomSortTool() {
       description={t("randomSort.description")}
       defaults={{ axis: "rows", header: 1, keepFormulas: true, keepFormats: true }}
       area={(r, o) => (o.axis === "rows" ? { ...r, row: r.row + o.header, rows: r.rows - o.header } : { ...r, col: r.col + o.header, cols: r.cols - o.header })}
-      order={(grid, o) => randomLinesOrder(grid.values.length, grid.values[0].length, o.axis)}
+      order={(grid, o, rnd) => randomLinesOrder(grid.values.length, grid.values[0].length, o.axis, rnd)}
+      random
+      axis={(o) => o.axis}
+      byRow={(o) => o.axis === "columns"}
     >
       {(o, set) => (
         <>
@@ -159,15 +211,10 @@ export function ShuffleTool() {
       description={t("shuffle.description")}
       defaults={{ elsewhere: false, keepFormulas: true, keepFormats: false }}
       pinned
-      order={(grid) => shuffleOrder(grid.values.length, grid.values[0].length)}
+      order={(grid, _, rnd) => shuffleOrder(grid.values.length, grid.values[0].length, rnd)}
+      random
       copies={(o) => o.elsewhere}
-      problem={(_, o) => (o.elsewhere && !dest.trim() ? t("copyVisible.noDest") : undefined)}
-      destination={async () => {
-        const cell = await cellFromAddress(dest).catch(() => {
-          throw new Error(t("copyVisible.badDest"));
-        });
-        return { cell, overwrite };
-      }}
+      destination={{ address: dest, overwrite }}
     >
       {(o, set) => (
         <>

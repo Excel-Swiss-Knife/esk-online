@@ -20,13 +20,18 @@ export interface PreviewCell {
   parts: PreviewPart[];
   /** Colore di riempimento che la cella avrà. */
   fill?: string;
-  /** La cella contiene già un dato: resta com'è oppure verrà sovrascritta. */
-  state?: "kept" | "overwritten";
+  /**
+   * "kept" e "overwritten": la cella contiene già un dato, che resta com'è oppure verrà sovrascritto;
+   * "new": cella inserita; "moved": il contenuto arriva da un'altra cella; "gone": il contenuto sparirà.
+   */
+  state?: "kept" | "overwritten" | "new" | "moved" | "gone";
 }
 
 export interface PreviewColumn {
   label: string;
   kind?: "before" | "after" | "new" | "key";
+  /** La colonna verrà svuotata o eliminata. */
+  removed?: boolean;
 }
 
 export interface PreviewRow {
@@ -53,7 +58,7 @@ export interface PreviewOrigin {
 }
 
 export const PREVIEW_ROWS = 50;
-const PREVIEW_COLS = 12;
+export const PREVIEW_COLS = 12;
 const MAX_TEXT = 300;
 /** Oltre questo prodotto di lunghezze il confronto carattere per carattere non vale il tempo che richiede. */
 const MAX_DIFF = 40000;
@@ -61,7 +66,7 @@ const MAX_DIFF = 40000;
 const plain = (text: string): PreviewCell => ({ parts: text ? [{ text }] : [] });
 
 /** Unisce i pezzi vicini dello stesso tipo e accorcia i testi molto lunghi. */
-function compactParts(parts: PreviewPart[]): PreviewPart[] {
+export function compactParts(parts: PreviewPart[]): PreviewPart[] {
   const out: PreviewPart[] = [];
   let left = MAX_TEXT;
   for (const p of parts) {
@@ -161,7 +166,7 @@ export function trimChanges(grid: Grid, opts: TrimOptions): CellChange[] {
 }
 
 /** Testo visualizzato, tranne quando la colonna è troppo stretta e mostra ####. */
-function shownText(grid: Grid, r: number, c: number): string {
+export function shownText(grid: Grid, r: number, c: number): string {
   const text = grid.text?.[r]?.[c];
   return text !== undefined && !/^#+$/.test(text) ? text : readCell(grid, r, c).text;
 }

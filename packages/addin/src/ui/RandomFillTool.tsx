@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
-import { randomFillChoices, type RandomFillOptions } from "@esk/core";
+import { PREVIEW_ROWS, buildRandomFillPreview, randomFill, randomFillChoices, seededRandom, type RandomFillOptions } from "@esk/core";
 import { MAX_RANDOM_CELLS, runRandomFill } from "../excel/cellContents";
+import type { TargetRange } from "../excel/range";
 import { getLanguage, t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, ShuffleAgain, usePreviewData, useSeed } from "./Preview";
 
 type Form = Omit<RandomFillOptions, "min" | "max"> & { min: string; max: string; ignoreHidden: boolean };
 const DEFAULTS: Form = { min: "1", max: "100", decimals: 0, unique: "none", ignoreHidden: false };
@@ -21,18 +23,38 @@ export function RandomFillTool() {
   useEffect(() => saveOptions("randomFill", o), [o]);
   const set = (patch: Partial<Form>) => setO((prev) => ({ ...prev, ...patch }));
 
+  const options: RandomFillOptions = { min: toNumber(o.min), max: toNumber(o.max), decimals: o.decimals, unique: o.unique };
+  /** Perché non si può riempire l'intervallo con queste impostazioni. */
+  const problemOf = (target: TargetRange): string | undefined => {
+    const choices = randomFillChoices(options);
+    if (!choices) return t("randomFill.badRange");
+    const cells = target.rows * target.cols;
+    if (cells > MAX_RANDOM_CELLS) return t("randomFill.tooMany", { max: MAX_RANDOM_CELLS.toLocaleString(getLanguage()) });
+    const needed = o.unique === "all" ? cells : o.unique === "row" ? target.cols : 0;
+    return needed > choices ? t("randomFill.notEnough", { choices, needed }) : undefined;
+  };
+
+  const [seed, reseed] = useSeed();
+  const { data, refresh } = usePreviewData(range.target, { ignoreHidden: o.ignoreHidden });
+  const problem = data ? problemOf(data.target) : undefined;
+  const preview = useMemo(() => {
+    if (!data || problem) return null;
+    // Con lo stesso seme le prime righe sono uguali a quelle che scriverà l'esecuzione
+    const numbers = randomFill(Math.min(PREVIEW_ROWS, data.target.rows), data.target.cols, options, seededRandom(seed));
+    return buildRandomFillPreview(data.grid, numbers, o.decimals, data.target.rows, data.target);
+  }, [data, o, seed, problem]);
+  // Se i dati letti non sono tutti il numero sarebbe sbagliato, ma l'avviso serve lo stesso
+  const overwritten = preview?.overwritten ? [data?.onlyRows === undefined ? t("common.preview.willOverwrite", { count: preview.overwritten }) : t("randomFill.preview.overwrites")] : [];
+
   const onRun = () =>
     runner.run(async () => {
       const { target } = range;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const options: RandomFillOptions = { min: toNumber(o.min), max: toNumber(o.max), decimals: o.decimals, unique: o.unique };
-      const choices = randomFillChoices(options);
-      if (!choices) return { kind: "error", text: t("randomFill.badRange") };
-      const cells = target.rows * target.cols;
-      if (cells > MAX_RANDOM_CELLS) return { kind: "error", text: t("randomFill.tooMany", { max: MAX_RANDOM_CELLS.toLocaleString(getLanguage()) }) };
-      const needed = o.unique === "all" ? cells : o.unique === "row" ? target.cols : 0;
-      if (needed > choices) return { kind: "error", text: t("randomFill.notEnough", { choices, needed }) };
-      const count = await runRandomFill(target, options, o.ignoreHidden);
+      const wrong = problemOf(target);
+      if (wrong) return { kind: "error", text: wrong };
+      const count = await runRandomFill(target, options, o.ignoreHidden, seededRandom(seed));
+      reseed();
+      refresh();
       return { kind: "success", text: `${t("randomFill.done", { count })} ${t("common.undoHint")}` };
     });
 
@@ -55,6 +77,14 @@ export function RandomFillTool() {
         </RadioGroup>
       </Field>
       <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => set({ ignoreHidden })} />
+      <PreviewPanel
+        data={null}
+        table={preview?.table}
+        summary={[t("common.preview.same"), ...overwritten]}
+        warning={overwritten.length > 0}
+        problem={problem}
+        action={<ShuffleAgain onClick={reseed} />}
+      />
       <RunBar busy={runner.busy} disabled={!range.target} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

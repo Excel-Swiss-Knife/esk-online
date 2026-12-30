@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Field, Input, Radio, RadioGroup, Select, Text, makeStyles, tokens } from "@fluentui/react-components";
-import type { SplitAxis, ValueGroup } from "@esk/core";
+import { buildListPreview, type SplitAxis, type ValueGroup } from "@esk/core";
 import {
+  MAX_SHEETS,
   deleteSheets,
   listGroups,
   listLines,
   openAsWorkbook,
+  previewPieces,
   splitToFiles,
   splitToSheets,
   zipFiles,
@@ -17,6 +19,7 @@ import {
 import { t, usesDecimalComma } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, useLive } from "./Preview";
 import { download } from "./files";
 
 interface FormState extends Omit<SheetsOptions, "key" | "selected"> {
@@ -136,16 +139,25 @@ export function SplitSheetTool() {
 
   const selected = groups.filter((g) => !excluded.has(g.key));
 
+  const options = { ...o, key, selected: excluded.size ? selected.map((g) => g.key) : undefined };
+  // Con un'altra colonna i gruppi arrivano dopo un attimo: prima non si sa che cosa creare
+  const live = useLive(async () => (target && (!byValue || selected.length) ? previewPieces(target, options) : null), [target, axis, headers, o.by, o.step, o.output, o.format, o.prefix, o.overwrite, key, groups, excluded]);
+  const preview = useMemo(
+    () => live.value && buildListPreview([t(`splitSheet.preview.${o.output}`), t(`rearrange.${axis}`)], live.value.map((p) => [p.name, String(p.lines)])),
+    [live.value],
+  );
+  const tooMany = o.output === "sheets" && !!live.value && live.value.length > MAX_SHEETS;
+
   const onRun = () =>
     runner.run(async () => {
       if (!target) return { kind: "error", text: t("common.noRange") };
       setCreated([]);
       setFiles(null);
       setProgress("");
-      const options = { ...o, key, selected: excluded.size ? selected.map((g) => g.key) : undefined };
       if (o.output === "sheets") {
         const { ids, losses } = await splitToSheets(target, options, setProgress);
         setCreated(ids);
+        live.refresh();
         return { kind: "success", text: doneText(t("splitSheet.done.sheets", { count: ids.length }), losses) };
       }
       const { files: made, losses } = await splitToFiles(target, options, setProgress);
@@ -158,6 +170,7 @@ export function SplitSheetTool() {
       setProgress("");
       await deleteSheets(created);
       setCreated([]);
+      live.refresh();
       return { kind: "info", text: t("splitSheet.deleted", { count: created.length }) };
     });
 
@@ -223,7 +236,6 @@ export function SplitSheetTool() {
                     />
                   ))}
                 </div>
-                <Text size={200}>{t(`splitSheet.count.${o.output}`, { count: selected.length })}</Text>
               </>
             )}
           </>
@@ -276,6 +288,12 @@ export function SplitSheetTool() {
         )}
       </div>
 
+      <PreviewPanel
+        data={null}
+        table={preview ?? undefined}
+        summary={[t(`splitSheet.count.${o.output}`, { count: live.value?.length ?? 0 })]}
+        problem={tooMany ? t("splitSheet.tooManySheets", { count: live.value!.length, max: MAX_SHEETS }) : live.problem}
+      />
       <RunBar busy={runner.busy} disabled={!target || (byValue && !selected.length) || (!toSheets && o.format === "csv" && !o.separator)} onRun={onRun} outcome={runner.outcome} progress={progress} />
       {created.length > 0 && !runner.busy && (
         <div>

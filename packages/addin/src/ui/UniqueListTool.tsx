@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Field, Radio, RadioGroup } from "@fluentui/react-components";
+import { buildUniqueListPreview, uniqueList } from "@esk/core";
 import { runUniqueList, type UniqueListRunOptions } from "../excel/cellContents";
 import { cellFromAddress, usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 import { OutputField } from "./OutputField";
+import { PreviewPanel, useDestination, usePreviewData } from "./Preview";
 
 type Form = UniqueListRunOptions & { wholeSheet: boolean; newSheet: boolean };
 const DEFAULTS: Form = { wholeSheet: false, newSheet: true, ignoreCase: true, ignoreHidden: false, types: "all", sort: "asc", overwrite: false };
@@ -26,13 +28,25 @@ export function UniqueListTool() {
     set({ overwrite: false });
   };
 
+  const { data, refresh } = usePreviewData(range.target, { wholeSheet: o.wholeSheet, ignoreHidden: o.ignoreHidden });
+  const preview = useMemo(() => {
+    if (!data) return null;
+    const items = uniqueList(data.grid, o);
+    return { count: items.length, table: buildUniqueListPreview(data.grid, items, t("uniqueList.preview.column")) };
+  }, [data, o.types, o.ignoreCase, o.sort]);
+  const partial = data?.onlyRows !== undefined;
+  const { notes } = useDestination(o.newSheet || partial ? null : dest, preview && { rows: preview.count, cols: 1 }, o.overwrite);
+  const summary = !preview ? [] : !preview.count ? [t("uniqueList.none")] : partial ? [] : [t("uniqueList.preview", { count: preview.count }), ...notes];
+
   const onRun = () =>
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
       const cell = o.newSheet ? null : await cellFromAddress(dest).catch(() => undefined);
       if (cell === undefined) return { kind: "error", text: t("copyVisible.badDest") };
-      return { kind: "success", text: t("uniqueList.done", await runUniqueList(target, cell, o)) };
+      const done = await runUniqueList(target, cell, o);
+      refresh();
+      return { kind: "success", text: t("uniqueList.done", done) };
     });
 
   return (
@@ -63,6 +77,7 @@ export function UniqueListTool() {
 
       <OutputField label={t("uniqueList.output")} newSheet={o.newSheet} dest={dest} overwrite={o.overwrite} onChange={set} onDest={changeDest} />
 
+      <PreviewPanel data={data} table={preview?.table} summary={summary} warning={notes.length > 0} />
       <RunBar busy={runner.busy} disabled={(!o.wholeSheet && !range.target) || (!o.newSheet && !dest.trim())} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

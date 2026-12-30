@@ -1,5 +1,5 @@
 /** Compatta, Specchia, Mescola e Ordina in modo casuale: l'ordine arriva da @esk/core, qui si leggono e si spostano le celle. */
-import { planRearrange, readCell, type Grid } from "@esk/core";
+import { planRearrange, readCell, type Grid, type SourceTable } from "@esk/core";
 import { ToolError } from "./errors";
 import { loadGrid } from "./grid";
 import { SHEET_COLS, SHEET_ROWS, getRange, type CellPosition, type TargetRange } from "./range";
@@ -23,6 +23,27 @@ export interface RearrangeResult {
 export interface CopyDestination {
   cell: CellPosition;
   overwrite: boolean;
+}
+
+/** Ciò che serve sapere del foglio per dire in anticipo quali formule si perderebbero. */
+export interface RearrangeContext {
+  merged: boolean;
+  spill: boolean;
+  tables: SourceTable[];
+}
+
+export async function readRearrangeContext(target: TargetRange): Promise<RearrangeContext> {
+  return Excel.run(async (ctx) => ({
+    merged: (await readMerges(ctx, target)).length > 0,
+    spill: await hasSpill(ctx, target),
+    tables: await readTables(ctx, target),
+  }));
+}
+
+/** Formule che uno spostamento sul posto trasformerebbe in valori, pur chiedendo di mantenerle. */
+export function countLostFormulas(grid: Grid, from: number[], target: TargetRange, context: RearrangeContext): number {
+  if (context.spill) return countFormulas(grid);
+  return planRearrange(grid, from, { sheet: target.sheet, area: target, tables: context.tables, keepFormulas: true, keepFormats: false }).lostFormulas;
 }
 
 /** @param dest se manca le celle si spostano sul posto */

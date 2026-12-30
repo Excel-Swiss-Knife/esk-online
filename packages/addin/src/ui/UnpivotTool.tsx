@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
 import { OutputField } from "./OutputField";
-import { PreviewPanel, usePreviewData } from "./Preview";
+import { PreviewPanel, useDestination, usePreviewData } from "./Preview";
 
 type Form = Pick<UnpivotOptions, "excludeEmpty" | "fillHeaders" | "order"> & { wholeSheet: boolean; ignoreHidden: boolean; newSheet: boolean; overwrite: boolean };
 const DEFAULTS: Form = { wholeSheet: false, ignoreHidden: false, excludeEmpty: true, fillHeaders: true, order: "rows", newSheet: true, overwrite: false };
@@ -65,6 +65,10 @@ export function UnpivotTool() {
   }
   const tooMany = !!preview && data?.onlyRows === undefined && preview.rows >= SHEET_ROWS;
   if (tooMany) summary.push(t("unpivot.noRoom", { count: preview.rows + 1 }));
+
+  const size = preview && data?.onlyRows === undefined && !tooMany ? { rows: preview.rows + 1, cols: fixedCols + headerRows + 1 } : null;
+  const { notes } = useDestination(o.newSheet ? null : dest, size, o.overwrite);
+  summary.push(...notes);
 
   // Subito dopo un cambio di intervallo la struttura proposta riguarda ancora quello precedente
   const ready = enough && (o.wholeSheet || target === range.target);
@@ -129,7 +133,7 @@ export function UnpivotTool() {
         }}
       />
 
-      <PreviewPanel data={data} table={preview?.table} summary={summary} warning={tooMany} problem={target && !enough ? t("unpivot.tooSmall") : undefined} />
+      <PreviewPanel data={data} table={preview?.table} summary={summary} warning={tooMany || notes.length > 0} problem={target && !enough ? t("unpivot.tooSmall") : undefined} />
       <RunBar busy={runner.busy} disabled={!ready || (!o.newSheet && !dest.trim())} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

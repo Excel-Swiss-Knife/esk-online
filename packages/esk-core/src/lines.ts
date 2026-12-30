@@ -18,6 +18,7 @@ export function transposeGrid(g: Grid): Grid {
     text: g.text && transpose(g.text),
     numberFormats: g.numberFormats && transpose(g.numberFormats),
     errors: g.errors && transpose(g.errors),
+    filled: g.filled && transpose(g.filled),
     hidden: g.hidden && ((r, c) => g.hidden!(c, r)),
     decimalSeparator: g.decimalSeparator,
   };

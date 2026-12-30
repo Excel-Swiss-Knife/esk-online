@@ -135,6 +135,31 @@ function labels(pieces: SplitPiece[], sheet: string): string[] {
   return pieces.map((p, i) => (p.label === undefined ? `${sheet.slice(0, 26)}_${String(i + 1).padStart(3, "0")}` : p.label.trim() || t("splitSheet.emptyName")));
 }
 
+/** Nomi dei file, senza estensione. */
+const fileNames = (base: string[], prefix: string) => uniqueNames(base.map((n) => cleanFileName(prefix + n)));
+
+export interface PiecePreview {
+  name: string;
+  /** Righe (o colonne) di dati, intestazioni escluse. */
+  lines: number;
+}
+
+/** Fogli o file che si otterrebbero, senza crearli. */
+export async function previewPieces(target: TargetRange, o: SplitSheetOptions & { output: "sheets" | "files"; format: FileFormat; prefix: string; overwrite: boolean }): Promise<PiecePreview[]> {
+  return Excel.run(async (ctx) => {
+    const pieces = await planPieces(ctx, target, o);
+    const sheets = ctx.workbook.worksheets;
+    sheets.load("items/name");
+    await ctx.sync();
+    const base = labels(pieces, target.sheet);
+    const names =
+      o.output === "files"
+        ? fileNames(base, o.prefix).map((n) => `${n}.${o.format}`)
+        : planSheetNames(base, o.overwrite ? [target.sheet] : sheets.items.map((s) => s.name));
+    return pieces.map((p, i) => ({ name: names[i], lines: (o.axis === "rows" ? p.rows : p.cols).filter((x) => x >= o.headers).length }));
+  });
+}
+
 const PAGE_PROPS =
   "blackAndWhite,bottomMargin,centerHorizontally,centerVertically,draftMode,firstPageNumber,footerMargin,headerMargin,leftMargin,orientation,paperSize,printComments,printErrors,printGridlines,printHeadings,printOrder,rightMargin,topMargin,zoom";
 const HEADER_PROPS = "leftHeader,centerHeader,rightHeader,leftFooter,centerFooter,rightFooter";
@@ -338,7 +363,7 @@ export async function splitToFiles(target: TargetRange, o: FilesOptions, progres
     progress(t("splitSheet.reading"));
     const grid: Grid = await loadGrid(ctx, target, false);
     const base = labels(pieces, target.sheet);
-    const names = uniqueNames(base.map((n) => cleanFileName(o.prefix + n)));
+    const names = fileNames(base, o.prefix);
 
     if (o.format === "csv") {
       const files = pieces.map((p, i) => ({
