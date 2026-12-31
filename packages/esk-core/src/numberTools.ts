@@ -2,7 +2,7 @@
  * Strumenti sui numeri — porting di frmConvertTextToNumbers, frmAddLeadingZeros e
  * frmRoundToNDecimals (ESK 26.1.0).
  */
-import type { CellTransform } from "./cells";
+import { MAX_DIGITS, type Cell, type CellTransform } from "./cells";
 
 /* ---------- Testo ↔ numeri ---------- */
 
@@ -15,11 +15,8 @@ export interface TextToNumberOptions {
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/**
- * Interpreta un testo come numero con i separatori indicati; null se non lo è.
- * Le migliaia devono essere raggruppate a tre cifre: "1.234" è un numero, "192.168.1.1" no.
- */
-export function parseNumber(s: string, decimal: string, thousands: string): number | null {
+/** Il numero letto e se la parte intera ha più cifre di quante Excel ne conservi. */
+function readNumber(s: string, decimal: string, thousands: string): { value: number; tooLong: boolean } | null {
   let x = s.trim();
   let sign = 1;
   let scale = 1;
@@ -43,7 +40,23 @@ export function parseNumber(s: string, decimal: string, thousands: string): numb
   const value = Number(`${digits || "0"}.${n[2] || "0"}`);
   if (!Number.isFinite(value)) return null;
   const out = scale === 1 ? value : Number((value * scale).toPrecision(15));
-  return out === 0 ? 0 : sign * out;
+  return { value: out === 0 ? 0 : sign * out, tooLong: digits.replace(/^0+/, "").length > MAX_DIGITS };
+}
+
+/**
+ * Interpreta un testo come numero con i separatori indicati; null se non lo è.
+ * Le migliaia devono essere raggruppate a tre cifre: "1.234" è un numero, "192.168.1.1" no.
+ * Anche un codice con più di 15 cifre intere dà null: diventando numero perderebbe le ultime.
+ * I decimali in eccesso invece si arrotondano, come quando si digita il numero in Excel.
+ */
+export function parseNumber(s: string, decimal: string, thousands: string): number | null {
+  const n = readNumber(s, decimal, thousands);
+  return n && !n.tooLong ? n.value : null;
+}
+
+/** La cella è un numero scritto come testo che resta testo perché ha troppe cifre. */
+export function isTooLongNumber(cell: Cell, o: TextToNumberOptions): boolean {
+  return o.direction === "toNumber" && typeof cell.value === "string" && !!readNumber(cell.value, o.decimal, o.thousands)?.tooLong;
 }
 
 export function textToNumberTransform(o: TextToNumberOptions): CellTransform {

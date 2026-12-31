@@ -104,6 +104,9 @@ export function readCell(grid: Grid, r: number, c: number): Cell {
   };
 }
 
+/** Excel conserva 15 cifre: le successive diventano zeri. */
+export const MAX_DIGITS = 15;
+
 const PLAIN_NUMBER = /^-?(0|[1-9]\d*)([.,]\d+)?$/;
 
 /**
@@ -117,11 +120,16 @@ export function asInput(s: string, decimalSeparator = ","): CellValue {
   const m = PLAIN_NUMBER.exec(s);
   if (m) {
     const sepOk = !m[2] || m[2][0] === decimalSeparator;
-    if (sepOk && s.replace(/\D/g, "").length <= 15) return Number(s.replace(decimalSeparator, "."));
+    if (sepOk && s.replace(/\D/g, "").length <= MAX_DIGITS) return Number(s.replace(decimalSeparator, "."));
     return `'${s}`;
   }
   if (/^[-+]?[\d.,]*\d[\d.,]*$/.test(s) || /^[=+\-@']/.test(s)) return `'${s}`;
   return s;
+}
+
+/** Un codice di sole cifre che Excel rovinerebbe leggendolo come numero: zeri iniziali o più di 15 cifre. */
+export function isFragileCode(s: string): boolean {
+  return /^[-+]?\d+$/.test(s) && (/^[-+]?0\d/.test(s) || s.replace(/\D/g, "").length > MAX_DIGITS);
 }
 
 /** Testo che deve restare testo: con l'apostrofo, che Excel non mostra. */
