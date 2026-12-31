@@ -16,6 +16,12 @@ function toRect(range: Excel.Range): Rect {
   return { row: range.rowIndex, col: range.columnIndex, rows: range.rowCount, cols: range.columnCount };
 }
 
+/** Lo stesso intervallo con posizione o dimensioni diverse. */
+export function resized(target: TargetRange, more: Partial<Rect>): TargetRange {
+  const x = { ...target, ...more };
+  return { ...x, address: rectText(x) };
+}
+
 const RECT_PROPS = "rowIndex,columnIndex,rowCount,columnCount";
 
 export const SHEET_ROWS = 1048576;
@@ -94,6 +100,19 @@ export async function rangeFromSelection(opts: SelectionOptions & { selectIt?: b
       await ctx.sync();
     }
     return { ...rect, sheet: sheet.name, address: rectText(rect) };
+  });
+}
+
+/** Seleziona `after` se nel foglio è ancora selezionato `before`: una selezione diversa è dell'utente e non si tocca. */
+export async function moveSelection(before: TargetRange, after: TargetRange): Promise<void> {
+  await Excel.run(async (ctx) => {
+    const sel = ctx.workbook.getSelectedRange();
+    sel.load(RECT_PROPS);
+    sel.worksheet.load("name");
+    await ctx.sync();
+    if (sel.worksheet.name !== before.sheet || rectText(toRect(sel)) !== rectText(before)) return;
+    getRange(ctx, after).select();
+    await ctx.sync();
   });
 }
 

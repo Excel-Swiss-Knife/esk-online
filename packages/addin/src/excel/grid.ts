@@ -1,6 +1,6 @@
 /** Lettura di un intervallo nella forma usata da @esk/core (Grid). */
 import { visibleIndexes, type Grid, type Matrix, type Rect } from "@esk/core";
-import { getRange, type TargetRange } from "./range";
+import { SHEET_COLS, SHEET_ROWS, getRange, type TargetRange } from "./range";
 
 /** Celle lette per richiesta: ogni cella porta 5 proprietà e su Excel web una risposta non può superare ~5 MB. */
 const CELLS_PER_READ = 20000;
@@ -125,6 +125,22 @@ export async function loadValues(sheet: string, area: Rect): Promise<Matrix> {
     rng.load("values");
     await ctx.sync();
     return rng.values;
+  });
+}
+
+/**
+ * Contenuto di un intervallo, per riconoscerlo se torna com'era. Se è grande bastano le ultime righe: eliminando o inserendo
+ * qualcosa cambiano. Si guarda anche la riga e la colonna dopo, dove finisce ciò che si inserisce in fondo.
+ */
+export async function fingerprint(target: TargetRange): Promise<string> {
+  const end = Math.min(target.row + target.rows + 1, SHEET_ROWS);
+  const cols = Math.min(target.cols + 1, SHEET_COLS - target.col);
+  const rows = Math.min(end - target.row, Math.max(2, Math.floor(CELLS_PER_READ / cols)));
+  return Excel.run(async (ctx) => {
+    const rng = getRange(ctx, { ...target, row: end - rows, rows, cols });
+    rng.load("formulas");
+    await ctx.sync();
+    return JSON.stringify(rng.formulas);
   });
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { Button, Checkbox, Dropdown, Field, Input, MessageBar, MessageBarBody, Option, Radio, RadioGroup, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import { columnText, parseColumns, refKey, simulateRecipe, stepObstacle, type ColumnRef, type Recipe, type RecipeStep } from "@esk/core";
 import { errorText, loadRecipeInput, oneUndo, recipeTable, rowsBelow, runRecipe, tableAt, tableHeaders, type TableAnchor } from "../excel/recipes";
-import { onSelectionChanged, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
+import { fullAddress, onSelectionChanged, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
 import { t } from "../i18n";
 import { cancelRecording, dropLastStep, finishRecording, getRecording, startRecording, subscribeRecording } from "../recording";
 import { deleteRecipe, duplicateRecipe, freeRecipeName, importRecipes, loadRecipes, openRecipe, openedRecipe, recipesFile, saveRecipe } from "../recipes";
@@ -240,7 +240,7 @@ export function RecipeRunView() {
   const [progress, setProgress] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
-  const [done, setDone] = useState<{ target: TargetRange | null; wholeSheet: boolean } | null>(null);
+  const [done, setDone] = useState<{ table: string; wholeSheet: boolean } | null>(null);
 
   const { value, problem: loadProblem, refresh } = useLive(async () => {
     // Durante l'esecuzione il foglio cambia di continuo: l'anteprima si rifà alla fine
@@ -255,7 +255,7 @@ export function RecipeRunView() {
 
   const active = recipe.steps.filter((x) => !x.off);
   // Appena eseguita, la stessa tabella può non avere più le colonne di partenza: non è un problema da segnalare
-  const justRun = !!done && done.target === range.target && done.wholeSheet === wholeSheet;
+  const justRun = !!done && done.wholeSheet === wholeSheet && (wholeSheet || (!!range.target && done.table === fullAddress(range.target)));
   const problem = sim?.problem;
   const summary = sim
     ? [
@@ -280,9 +280,12 @@ export function RecipeRunView() {
       setProgress(1);
       setDone(null);
       const undo = t(oneUndo() ? "recipe.undoOnce" : "recipe.undoMany");
-      const r = await runRecipe(target, recipe, wholeSheet, chosen, setProgress);
+      const r = await range.resizing(
+        () => runRecipe(target, recipe, wholeSheet, chosen, setProgress),
+        (_, x) => (wholeSheet ? null : x.table),
+      );
       refresh();
-      setDone({ target: range.target, wholeSheet });
+      setDone({ table: fullAddress(r.table), wholeSheet });
       if (r.ok) return { kind: "success", text: `${t(r.steps === 1 ? "recipe.done.one" : "recipe.done", { count: r.steps })} ${undo}` };
       const failed = t("recipe.failed", { step: r.step + 1, tool: toolName(recipe.steps[r.step]), message: errorText(r.error).replace(/\.?\s*$/, ".") });
       return { kind: "error", text: `${failed} ${r.done ? `${t("recipe.failed.done", { count: r.done })} ${undo}` : ""}` };

@@ -7,6 +7,7 @@ import {
   findColumn,
   headerTexts,
   isCellRecipeTool,
+  rectAfterDeletion,
   rectText,
   recipeTransform,
   stepObstacle,
@@ -25,7 +26,7 @@ import { runEmptyCells, runFill } from "./cellContents";
 import { ToolError, type Runner } from "./errors";
 import { loadPreview, type PreviewData } from "./grid";
 import { runDeleteLines, runDeletePartial, type DeleteLinesOptions } from "./lines";
-import { fromTop, getRange, rangeFromSelection, usedRangeOfActiveSheet, type TargetRange } from "./range";
+import { fromTop, getRange, rangeFromSelection, resized, usedRangeOfActiveSheet, type TargetRange } from "./range";
 import { runCells, runDuplicates, runJoin, runSplit, runTrim, type DuplicatesRunOptions, type JoinRunOptions } from "./tools";
 
 /** Righe di dati sotto la tabella, dopo una riga vuota: di solito l'utente vuole anche quelle. */
@@ -110,7 +111,8 @@ export async function loadRecipeInput(target: TargetRange, recipe: Recipe, whole
   return { data, input: { ...input, busyRows, busyCols, filledAbove, filledLeft } };
 }
 
-export type RecipeRun = { ok: true; steps: number } | { ok: false; step: number; done: number; error: unknown };
+/** `table` è la tabella com'è diventata, anche se ci si è fermati a metà. */
+export type RecipeRun = { table: TargetRange } & ({ ok: true; steps: number } | { ok: false; step: number; done: number; error: unknown });
 
 /** Excel riunisce in un solo Ctrl+Z tutte le modifiche di un contesto (ExcelApi 1.20). */
 export const oneUndo = () => Office.context.requirements.isSetSupported("ExcelApi", "1.20");
@@ -130,19 +132,14 @@ export async function runRecipe(target: TargetRange, recipe: Recipe, wholeSheet:
       try {
         table = await runStep(ctx, table, recipe, step, wholeSheet, aliases);
       } catch (error) {
-        return { ok: false, step: i, done, error };
+        return { ok: false, step: i, done, error, table };
       }
       done++;
     }
-    return { ok: true, steps: done };
+    return { ok: true, steps: done, table };
   };
   return oneUndo() ? Excel.run({ mergeUndoGroup: true }, batch) : Excel.run(batch);
 }
-
-const part = (table: TargetRange, more: Partial<TargetRange>): TargetRange => {
-  const x = { ...table, ...more };
-  return { ...x, address: rectText(x) };
-};
 
 /** Esegue un passaggio e restituisce la tabella com'è diventata. */
 async function runStep(ctx: Excel.RequestContext, table: TargetRange, recipe: Recipe, step: RecipeStep, wholeSheet: boolean, aliases: ColumnAliases): Promise<TargetRange> {
@@ -170,8 +167,8 @@ async function runStep(ctx: Excel.RequestContext, table: TargetRange, recipe: Re
 
   const skip = recipe.hasHeader && step.skipHeader ? 1 : 0;
   if (table.rows <= skip) return table;
-  const area = part(table, { row: table.row + skip, rows: table.rows - skip });
-  const blocks = columnBlocks(cols).map(([start, count]) => part(area, { col: area.col + start, cols: count }));
+  const area = resized(table, { row: table.row + skip, rows: table.rows - skip });
+  const blocks = columnBlocks(cols).map(([start, count]) => resized(area, { col: area.col + start, cols: count }));
 
   if (isCellRecipeTool(step.tool)) {
     const transform = recipeTransform(step.tool, step.options);
@@ -193,33 +190,26 @@ async function runStep(ctx: Excel.RequestContext, table: TargetRange, recipe: Re
       const x = o as SplitOptions;
       const r = await runSplit(blocks[0], x, run);
       const end = cols[0] + (x.keepOriginal ? 1 : 0) + r.cols;
-      return part(table, { cols: Math.max(table.cols + r.insertedCols, end) });
+      return resized(table, { cols: Math.max(table.cols + r.insertedCols, end) });
     }
     case "joinColumns": {
       if (cols.length < 2) throw new ToolError("join.min.columns");
       const r = await runJoin(area, { ...(o as JoinRunOptions), axis: "columns", inPlace: true }, cols, run);
       if (!r.ok) throw new ToolError(`join.${r.reason}`);
-      return part(table, { cols: table.cols - r.removed });
+      return resized(table, { cols: table.cols - r.removed });
     }
     case "duplicates": {
       const x = o as DuplicatesRunOptions & { useMinDupes: boolean };
       const r = await runDuplicates(area, { ...x, columns: keys, minDupes: x.useMinDupes ? Math.max(1, x.minDupes) : 0 }, run);
-      return part(table, { rows: table.rows - r.deleted });
+      return resized(table, { rows: table.rows - r.deleted });
     }
     case "deletePartial":
-      return part(table, { rows: table.rows - (await runDeletePartial(area, { ...(o as { hasHeader: boolean; advanced: boolean }), columns: keys }, run)) });
+      return resized(table, { rows: table.rows - (await runDeletePartial(area, { ...(o as { hasHeader: boolean; advanced: boolean }), columns: keys }, run)) });
     case "deleteLines": {
       const x = o as DeleteLinesOptions & { useFirstRows: boolean; useFirstCols: boolean };
-      const span = wholeSheet ? part(area, fromTop(area)) : area;
+      const span = wholeSheet ? resized(area, fromTop(area)) : area;
       const { lines } = await runDeleteLines(span, { ...x, firstRows: x.useFirstRows ? x.firstRows : 0, firstCols: x.useFirstCols ? x.firstCols : 0 }, run);
-      const before = (list: number[], start: number) => list.filter((i) => i < start).length;
-      const inside = (list: number[], start: number, count: number) => list.filter((i) => i >= start && i < start + count).length;
-      return part(table, {
-        row: table.row - before(lines.rows, table.row),
-        col: table.col - before(lines.cols, table.col),
-        rows: table.rows - inside(lines.rows, table.row, table.rows),
-        cols: table.cols - inside(lines.cols, table.col, table.cols),
-      });
+      return resized(table, rectAfterDeletion(table, lines));
     }
   }
   throw new ToolError("recipe.problem.invalid");

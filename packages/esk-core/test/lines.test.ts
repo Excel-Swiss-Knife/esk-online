@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { markFilled, partiallyEmptyRows, planDeletions, planInsertions, subtotalLines, transpose, type InsertOptions } from "../src";
+import { markFilled, partiallyEmptyRows, planDeletions, planInsertions, rectAfterDeletion, subtotalLines, transpose, type InsertOptions } from "../src";
 
 const base: InsertOptions = { header: 1, where: "every", step: 2, key: 0, count: 1, minusOne: false, extra: "none" };
 const rows = (...v: (string | number)[]) => v.map((x) => [x]);
 
 describe("eliminazione di righe e colonne", () => {
+  it("dice dove finisce un intervallo dopo le eliminazioni", () => {
+    const rect = { row: 5, col: 2, rows: 10, cols: 4 };
+    // Righe 1 e 3 sopra, 5 e 14 dentro (prima e ultima), 15 appena sotto; colonna 0 a sinistra, 6 a destra
+    expect(rectAfterDeletion(rect, { rows: [1, 3, 5, 14, 15], cols: [0, 6] })).toEqual({ row: 3, col: 1, rows: 8, cols: 4 });
+    expect(rectAfterDeletion(rect, { rows: [], cols: [] })).toEqual(rect);
+    expect(rectAfterDeletion(rect, { rows: [], cols: [2, 3, 4, 5] })).toMatchObject({ cols: 0 });
+  });
+
   it("trova righe e colonne piene, con e senza formule vuote", () => {
     const part = { values: [["a", "", ""], ["", "", ""], ["", "", ""]], formulas: [["a", "", ""], ["", '=""', ""], ["", "", ""]] };
     const [r1, c1, r2, c2] = [new Set<number>(), new Set<number>(), new Set<number>(), new Set<number>()];
