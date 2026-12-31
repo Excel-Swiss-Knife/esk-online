@@ -50,6 +50,10 @@ describe("planTrim", () => {
     expect(w).toEqual([]);
   });
 
+  it("i codici con zeri iniziali o più di 15 cifre restano testo", () => {
+    const values = [[" 1234567890123456789 "], [" 007 "], [" 12 "], [" 0 "]];
+    expect(planTrim(values, values, { mode: "all" }).map((w) => w.value)).toEqual(["'1234567890123456789", "'007", "12", "0"]);
+  });
   it("senza opzioni non fa nulla", () => {
     expect(planTrim(values, formulas, { mode: "custom" })).toEqual([]);
   });

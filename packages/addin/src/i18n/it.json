@@ -390,13 +390,14 @@
   "recode.replaced": "La sostituzione di \"{from}\" è stata aggiornata.",
   "recode.imported": "Importate {count} sostituzioni.",
 
-  "toNumbers.description": "Converte i numeri memorizzati come testo in veri numeri o viceversa, con separatori personalizzabili.",
+  "toNumbers.description": "Converte i numeri memorizzati come testo in veri numeri o viceversa, con separatori personalizzabili. I codici con più di 15 cifre restano testo, perché Excel ne perderebbe le ultime.",
   "toNumbers.direction": "Converti",
   "toNumbers.toNumber": "Da numeri testuali a numeri",
   "toNumbers.toText": "Da numeri a testo",
   "toNumbers.decimal": "Separatore dei decimali",
   "toNumbers.thousands": "Separatore delle migliaia",
   "toNumbers.sameSeparators": "I due separatori devono essere diversi.",
+  "toNumbers.tooLong": "Celle rimaste testo perché hanno più di 15 cifre: {count}.",
 
   "zeros.description": "Inserisce zeri all'inizio delle celle fino a raggiungere il numero di cifre impostato. I numeri diventano testo, anche quelli che hanno già N o più cifre.",
   "zeros.digits": "Ottieni un numero di N cifre",
