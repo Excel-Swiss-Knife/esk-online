@@ -31,17 +31,19 @@ export type ToolId =
   | "compact"
   | "shuffle"
   | "randomFill"
+  | "randomText"
   | "ifError"
   | "replaceResult"
   | "splitSheet"
   | "unpivot"
   | "sql"
+  | "copyAs"
   | "sheetIndex"
   | "addSheets"
   | "sortSheets"
   | "showSheets";
 
-export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
+export type Category = "text" | "numbers" | "rows" | "cells" | "sheets" | "exchange";
 
 /** Elenco completo, di una sola categoria, dei soli preferiti o delle sole Ricette. */
 export type ListId = "home" | "favorites" | "recipes" | `category-${Category}`;

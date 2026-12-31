@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from "react";
 import type { Category, ToolId } from "../store";
+import { CopyAsTool } from "./CopyAsTool";
 import { CopyVisibleTool } from "./CopyVisibleTool";
 import { DuplicatesTool } from "./DuplicatesTool";
 import { DeleteLinesTool, DeletePartialTool } from "./DeleteTools";
@@ -13,6 +14,7 @@ import { InsertTool } from "./InsertTool";
 import { JoinTool } from "./JoinTool";
 import { RoundTool, ToNumbersTool, ZerosTool } from "./NumberTools";
 import { RandomFillTool } from "./RandomFillTool";
+import { RandomTextTool } from "./RandomTextTool";
 import { CompactTool, MirrorTool, RandomSortTool, ShuffleTool } from "./RearrangeTools";
 import { RecodeTool } from "./RecodeTool";
 import { SheetIndexTool } from "./SheetIndexTool";
@@ -25,7 +27,7 @@ import { TrimTool } from "./TrimTool";
 import { UniqueListTool } from "./UniqueListTool";
 import { UnpivotTool } from "./UnpivotTool";
 
-export const CATEGORIES: Category[] = ["text", "numbers", "rows", "cells", "sheets"];
+export const CATEGORIES: Category[] = ["text", "numbers", "rows", "cells", "sheets", "exchange"];
 
 export interface ToolInfo {
   id: ToolId;
@@ -73,14 +75,16 @@ const ALL: ToolInfo[] = [
   { id: "compact", category: "cells", render: () => <CompactTool /> },
   { id: "shuffle", category: "cells", render: () => <ShuffleTool /> },
   { id: "randomFill", category: "cells", render: () => <RandomFillTool /> },
+  { id: "randomText", category: "cells", render: () => <RandomTextTool /> },
   { id: "ifError", category: "cells", render: () => <IfErrorTool /> },
   { id: "replaceResult", category: "cells", render: () => <ReplaceResultTool /> },
   { id: "splitSheet", category: "sheets", minApi: "1.9", render: () => <SplitSheetTool /> },
-  { id: "sql", category: "sheets", render: () => <SqlTool /> },
   { id: "sheetIndex", category: "sheets", render: () => <SheetIndexTool /> },
   { id: "addSheets", category: "sheets", render: () => <AddSheetsTool /> },
   { id: "sortSheets", category: "sheets", render: () => <SortSheetsTool /> },
   { id: "showSheets", category: "sheets", render: () => <ShowSheetsTool /> },
+  { id: "copyAs", category: "exchange", render: () => <CopyAsTool /> },
+  { id: "sql", category: "exchange", render: () => <SqlTool /> },
 ];
 
 export const TOOLS = window.eskDemoTools ? ALL.filter((x) => window.eskDemoTools!.includes(x.id)) : ALL;

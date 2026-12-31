@@ -8,6 +8,7 @@ import {
   planFill,
   planHighlight,
   randomFill,
+  randomText,
   rowsToProcess,
   uniqueList,
   type CellWrite,
@@ -15,6 +16,7 @@ import {
   type EmptyCellsOptions,
   type FillOptions,
   type RandomFillOptions,
+  type RandomTextOptions,
   type UniqueItem,
   type UniqueListOptions,
 } from "@esk/core";
@@ -46,6 +48,45 @@ export async function runRandomFill(target: TargetRange, o: RandomFillOptions, i
       .filter((w) => !hidden?.(w.row, w.col));
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
     return writes.length;
+  });
+}
+
+/** I testi pesano più dei numeri: si limitano le celle e i caratteri in tutto. */
+const MAX_TEXT_CELLS = 100000;
+const MAX_TEXT_CHARS = 10_000_000;
+/** Su Excel web una richiesta non può superare ~5 MB. */
+const CHARS_PER_WRITE = 1_000_000;
+
+/** Quante celle si possono riempire al massimo, secondo quanto può essere lungo ogni testo. */
+export function maxRandomTextCells(o: RandomTextOptions): number {
+  const longest = o.kind === "chars" ? o.maxWords * (o.maxChars + 1) : o.kind === "lorem" ? o.maxLorem : 1;
+  return Math.min(MAX_TEXT_CELLS, Math.floor(MAX_TEXT_CHARS / longest));
+}
+
+export async function runRandomText(target: TargetRange, o: RandomTextOptions, ignoreHidden: boolean, rnd: () => number): Promise<number> {
+  return Excel.run(async (ctx) => {
+    const hidden = ignoreHidden ? await hiddenCells(ctx, target) : undefined;
+    const sheet = ctx.workbook.worksheets.getItem(target.sheet);
+    let count = 0;
+    let part: CellWrite[] = [];
+    let chars = 0;
+    const flush = async () => {
+      await applyWrites(ctx, sheet, target, part);
+      count += part.length;
+      part = [];
+      chars = 0;
+    };
+    for (const [row, line] of randomText(target.rows, target.cols, o, rnd).entries()) {
+      line.forEach((text, col) => {
+        if (hidden?.(row, col)) return;
+        // Deve restare testo anche ciò che somiglia a un numero, a una data o a una formula
+        part.push({ row, col, value: literal(text) });
+        chars += text.length;
+      });
+      if (chars >= CHARS_PER_WRITE) await flush();
+    }
+    await flush();
+    return count;
   });
 }
 
