@@ -10,6 +10,13 @@ export function download(name: string, data: BlobPart, type?: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+/** Data e ora per il nome di un file, come 20261231_154500. */
+export function timestamp(): string {
+  const d = new Date();
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+}
+
 /** ESK desktop legge e scrive i suoi file in ANSI (Windows-1252). */
 export function toAnsi(s: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from([...s], (ch) => {

@@ -154,15 +154,26 @@ export function buildUniqueListPreview(grid: Grid, items: UniqueItem[], label: s
 }
 
 /** Prime righe dei numeri casuali; `numbers` può contenere solo quelle. */
-export function buildRandomFillPreview(grid: Grid, numbers: Matrix<number>, decimals: number, totalRows: number, origin: PreviewOrigin): { table: PreviewTable; overwritten: number } {
+export function buildRandomFillPreview(grid: Grid, numbers: Matrix<number>, decimals: number, totalRows: number, origin: PreviewOrigin): FillPreview {
+  return buildTextFillPreview(grid, numbers.map((line) => line.map((n) => valueToText(Number(n.toFixed(decimals)), grid.decimalSeparator))), totalRows, origin);
+}
+
+export interface FillPreview {
+  table: PreviewTable;
+  /** Celle già piene che verranno sostituite. */
+  overwritten: number;
+}
+
+/** Prime righe di un intervallo da riempire tutto; `texts` può contenere solo quelle. */
+export function buildTextFillPreview(grid: Grid, texts: Matrix<string>, totalRows: number, origin: PreviewOrigin): FillPreview {
   const cols = range(Math.min(width(grid), PREVIEW_COLS));
   const skip = (r: number, c: number) => !!grid.hidden?.(r, c);
   let overwritten = 0;
   grid.values.forEach((row, r) => row.forEach((v, c) => (v !== "" || readCell(grid, r, c).formula) && !skip(r, c) && overwritten++));
-  const rows = numbers.slice(0, Math.min(PREVIEW_ROWS, grid.values.length)).map((line, r): PreviewRow => ({
+  const rows = texts.slice(0, Math.min(PREVIEW_ROWS, grid.values.length)).map((line, r): PreviewRow => ({
     label: String(origin.row + r + 1),
     cells: cols.map((c) =>
-      skip(r, c) ? cell(shownText(grid, r, c)) : cell(valueToText(Number(line[c].toFixed(decimals)), grid.decimalSeparator), { state: grid.values[r][c] === "" ? "new" : "overwritten" }),
+      skip(r, c) ? cell(shownText(grid, r, c)) : cell(line[c], { state: grid.values[r][c] === "" ? "new" : "overwritten" }),
     ),
   }));
   return { table: { columns: cols.map((c) => ({ label: columnLetter(origin.col + c) })), rows, more: totalRows - rows.length }, overwritten };

@@ -218,7 +218,7 @@ Riferimento: `frmGenerateSQL` di ESK 27.0.0. La logica è in `esk-core/src/sql.t
 - TRUNCATE, CREATE e DROP sono una scelta sola, perché in VBA si escludevano già a vicenda. In Access e SQLite "Svuota" scrive `DELETE FROM`.
 - I nomi sono proposti già corretti, con le stesse regole e parole riservate di VBA; in più non possono ripetersi e la tabella può avere lo schema (`dbo.Vendite`).
 - I preset `.cpr` sono gli stessi di ESK desktop, che però non conosce i tipi "Data e ora" e "Vero/falso".
-- Sta nel menu Fogli: la categoria Importa/Esporta di ESK desktop online non c'è e aggiungerla vorrebbe dire cambiare il manifest.
+- Dalla 0.14.2 sta in "Importa ed esporta"; prima era in Fogli.
 
 ### Trasponi colonne in righe, unpivot (0.11.0)
 Riferimento: `frmAdvancedPivot` di ESK 27.0.0. La logica è in `esk-core/src/unpivot.ts`.
@@ -228,6 +228,23 @@ Riferimento: `frmAdvancedPivot` di ESK 27.0.0. La logica è in `esk-core/src/unp
 - I nomi delle nuove colonne si scelgono; in VBA erano "Var1" e "Data". Il risultato può andare anche a partire da una cella.
 - L'ordine predefinito è riga per riga; quello di VBA è "Una colonna di partenza alla volta". L'ordinamento crescente considera tutte le righe.
 - `frmRowsToColumns`, l'operazione inversa, non è ancora portata.
+
+### Riempi con testo casuale (0.14.2)
+Riferimento: `frmRandomTxtFill` di ESK 27.0.0. La logica è in `esk-core/src/randomText.ts`, gli elenchi in `names.ts`.
+- I nomi italiani sono quelli di ESK desktop; l'elenco inglese è nuovo. L'elenco proposto segue la lingua del riquadro.
+- Il testo resta testo anche se somiglia a un numero, a una data o a una formula.
+- Il Lorem ipsum finisce con una frase o una parola intera quando i limiti lo permettono.
+- Al massimo 100.000 celle, meno se i testi sono lunghi. Non è un generatore di password: i valori nascono da un seme, per poter mostrare l'anteprima.
+
+### Copia come (0.14.2)
+Riferimenti: `frmCopyRangeAs`, `RangeToTxt` e `frmExportRangeToASCII` di ESK 27.0.0, qui un solo strumento. La logica è in `esk-core/src/copyAs.ts`.
+- In JSON numeri e valori logici restano tali, le date sono nel formato ISO e gli errori diventano `null`. Le intestazioni ripetute ricevono un numero, altrimenti un valore andrebbe perso.
+- In Markdown si proteggono `|` e `\`, e gli a capo diventano `<br>`.
+- Il testo si copia subito; se Excel non lo permette resta nel riquadro, da copiare o salvare. I CSV hanno il BOM, senza il quale Excel sbaglia le lettere accentate.
+- Non portata: la divisione della tabella ASCII secondo le interruzioni di pagina.
+
+### Importa ed esporta (0.14.2)
+- Pulsante della barra in un gruppo a parte (`openCategoryExchange`), perché "Strumenti" ha già i 6 pulsanti ammessi, e voce "Copia come..." nel clic destro (`openCopyAs`).
 
 ## Confronto con le funzioni integrate di Excel
 
@@ -253,6 +270,13 @@ Verifica del 30/12/2026, per la 0.11.0:
 | Genera codice SQL (INSERT) | Nessuna funzione trovata | Tutto |
 | Trasponi colonne in righe | [Power Query](https://support.microsoft.com/en-us/Excel/unpivot-columns-power-query), su Windows e ora anche [sul web](https://support.microsoft.com/en-us/Excel/use-power-query-in-excel-for-the-web), dove però per creare le query serve un piano Business o Enterprise | Un solo passaggio senza query, anche con i piani personali sul web; intestazioni su più righe; celle vuote a scelta; formati conservati; risultato in qualsiasi cella. Power Query resta migliore se il risultato va aggiornato quando cambiano i dati |
 
+Verifica del 31/12/2026, per la 0.14.2:
+
+| Strumento | In Excel recente | Che cosa aggiunge ESK |
+|---|---|---|
+| Riempi con testo casuale | Nessuna funzione per i testi; solo formule con MATR.CASUALE e CODICE.CARATT, che si ricalcolano | Tutto |
+| Copia come | Salva con nome in CSV, per un foglio intero; per Markdown, JSON e ASCII nessuna funzione trovata | Un intervallo qualsiasi, anche filtrato, direttamente negli appunti; separatore a scelta; Markdown, JSON e ASCII |
+
 Verifica del 30/12/2026, per la 0.13.0:
 
 | Funzione | In Excel recente | Che cosa aggiunge ESK |
@@ -263,7 +287,7 @@ Verifica del 30/12/2026, per la 0.13.0:
 
 Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
-- [ ] La scheda **ESK Neo** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne, Celle, Fogli; ogni voce apre lo strumento giusto.
+- [ ] La scheda **ESK Neo** compare con "Tutti gli strumenti" e i menu Testo, Numeri, Righe e colonne, Celle, Fogli, Importa ed esporta; ogni voce apre lo strumento giusto.
 - [ ] Per ogni strumento della 0.2.0: l'anteprima corrisponde al risultato; Ctrl+Z annulla.
 - [ ] Ignora le celle nascoste: con un filtro attivo e con una colonna nascosta le celle non visibili restano intatte.
 - [ ] Ricodifica: importare un file `.sub` di ESK desktop; esportare (su desktop il download potrebbe non partire).
@@ -302,6 +326,9 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Routine: esporta e importa su web e desktop; la registrazione prosegue passando da uno strumento all'altro con i pulsanti della barra.
 - [ ] "Rimescola" in Mescola celle, Ordina in modo casuale e Riempi con numeri casuali: Esegui dà ciò che si vede.
 - [ ] Genera codice SQL: date, numeri con decimali e testi con apostrofi; "Copia" e "Salva in file .sql" su web e desktop; il codice funziona nel database; preset `.cpr` di ESK desktop.
+- [ ] Riempi con testo casuale: nomi, caratteri (solo cifre: restano testo) e Lorem ipsum; "Rimescola"; Ctrl+Z.
+- [ ] "Importa ed esporta" sulla barra e "Copia come..." nel clic destro compaiono dopo Ripara + Aggiungi e aprono il riquadro.
+- [ ] Copia come: ogni formato incollato in un altro programma; date e decimali; righe filtrate; "Copia" e "Salva" su web e desktop.
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
@@ -309,6 +336,6 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 
 ## Prove automatiche
 
-Le versioni 0.4.0, 0.5.0, 0.6.0, 0.8.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0 e 0.14.1 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
+Le versioni 0.4.0, 0.5.0, 0.6.0, 0.8.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.14.1 e 0.14.2 sono state provate con Excel simulato (un Office.js in memoria), non ancora in un Excel vero; i file .xlsx creati si aprono in LibreOffice, che ne ricalcola le formule, e openpyxl.
 Restano ipotesi da confermare in Excel: per la 0.4.0, le celle "fantasma" riconosciute con `valueTypes` e l'eliminazione di righe con un filtro attivo; per la 0.5.0, lo spostamento dei fogli nascosti e i formati spostati con `setCellProperties`; poi il download dal riquadro su desktop, `createWorkbook` su web e le righe filtrate lette con `rowHidden`.
 API oltre il minimo del manifest (ExcelApi 1.7; il runtime condiviso, richiesto anch'esso, porta il minimo effettivo a Excel 2021): 1.9 per Dividi foglio, Copia celle visibili, Elimina righe/colonne, Inserisci righe e Inserisci colonne (che altrimenti avvisano), 1.9 per le celle nascoste e 1.11 per il separatore decimale, entrambe con ripiego se mancano. 1.9 anche per spostare i formati (casella disattivata se manca), 1.12 per riconoscere le matrici dinamiche e 1.13 per le celle unite (controlli saltati se mancano).

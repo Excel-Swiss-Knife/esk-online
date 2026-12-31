@@ -195,7 +195,7 @@ function identifier(dialect: SqlDialect, name: string): string {
 }
 
 /** Data seriale di Excel. Excel crede che il 1900 sia bisestile, quindi prima di marzo 1900 conta un giorno in più. */
-function fromSerial(serial: number): { date: string; time: string } {
+export function fromSerial(serial: number): { date: string; time: string } {
   const days = serial < 60 ? serial + 1 : serial;
   const iso = new Date(Math.round((days - 25569) * 86400) * 1000).toISOString();
   return { date: iso.slice(0, 10), time: iso.slice(11, 19) };

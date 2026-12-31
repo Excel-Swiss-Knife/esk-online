@@ -16,12 +16,13 @@ il più esigente usa ExcelApi 1.13 ed [Excel 2021 arriva alla 1.14](https://lear
 Il manifest lo richiede, quindi Excel non propone ESK Neo dove il runtime condiviso manca.
 È la seconda linea di prodotto accanto a [ESK desktop (VBA)](https://github.com/Excel-Swiss-Knife/excelswissknife), che resta il prodotto completo.
 
-> **Stato: beta 0.14.1.** Contiene 38 strumenti portati da ESK desktop, con ricerca, preferiti e ultimi usati nel riquadro, categorie, preferiti e Routine (sequenze di strumenti registrate) sulla barra multifunzione e un menu nel clic destro sulle celle:
+> **Stato: beta 0.14.2.** Contiene 40 strumenti portati da ESK desktop, con ricerca, preferiti e ultimi usati nel riquadro, categorie, preferiti e Routine (sequenze di strumenti registrate) sulla barra multifunzione e un menu nel clic destro sulle celle:
 > - **Testo**: maiuscole/minuscole, vocali accentate, dividi colonna, aggiungi testo, elimina spazi, estrai caratteri, cancella/sostituisci caratteri, ricodifica
 > - **Numeri**: numeri testuali ↔ numeri, zeri iniziali, arrotonda, percentuali in numeri
 > - **Righe e colonne**: concatena colonne, concatena righe, righe duplicate, elimina righe/colonne vuote o nascoste, elimina righe parzialmente vuote, inserisci righe, inserisci colonne, specchia righe o colonne, ordina in modo casuale, trasponi colonne in righe (unpivot)
-> - **Celle**: copia/incolla celle visibili, riempi celle vuote (o togli le ripetizioni), svuota celle apparentemente vuote, celle duplicate, elenco univoco, compatta intervallo, mescola celle, riempi con numeri casuali, aggiungi SE.ERRORE, sostituisci risultato delle formule
-> - **Fogli**: dividi foglio in più fogli o file, genera codice SQL (INSERT), indice dei fogli di lavoro, crea fogli da un elenco, ordina i fogli, mostra i fogli nascosti
+> - **Celle**: copia/incolla celle visibili, riempi celle vuote (o togli le ripetizioni), svuota celle apparentemente vuote, celle duplicate, elenco univoco, compatta intervallo, mescola celle, riempi con numeri casuali, riempi con testo casuale, aggiungi SE.ERRORE, sostituisci risultato delle formule
+> - **Fogli**: dividi foglio in più fogli o file, indice dei fogli di lavoro, crea fogli da un elenco, ordina i fogli, mostra i fogli nascosti
+> - **Importa ed esporta**: copia come (CSV, Markdown, JSON, ASCII), genera codice SQL (INSERT)
 
 ## Struttura
 
@@ -91,7 +92,7 @@ Il caricamento resta nella memoria del browser: se si svuota la cache o si cambi
 Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della barra aprono una categoria il cui elenco arriva dal sito.
 **La barra e il menu del clic destro non vanno cambiati tra una versione e l'altra.** Excel per Windows ne conserva una copia: dopo una modifica al manifest nemmeno riavvio e
 "Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
-Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "ESK Neo" (donazioni, sito web, informazioni) dalla 0.7.0, il gruppo "I miei strumenti" (Preferiti e Routine) dalla 0.14.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo. **Ripara cancella i preferiti e le Routine**: prima conviene esportarle con "Esporta tutte".
+Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "ESK Neo" (donazioni, sito web, informazioni) dalla 0.7.0, il gruppo "I miei strumenti" (Preferiti e Routine) dalla 0.14.0, il pulsante "Importa ed esporta" e la voce "Copia come..." dalla 0.14.2: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo. **Ripara cancella i preferiti e le Routine**: prima conviene esportarle con "Esporta tutte".
 Il nome, la descrizione e i testi della barra stanno anch'essi nel manifest: chi aveva la versione chiamata ESK Online deve scaricare il nuovo installatore, usare **Ripara** e poi Aggiungi.
 Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
 
