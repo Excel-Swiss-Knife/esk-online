@@ -390,13 +390,14 @@
   "recode.replaced": "The replacement for \"{from}\" has been updated.",
   "recode.imported": "Replacements imported: {count}.",
 
-  "toNumbers.description": "Converts numbers stored as text to real numbers or vice versa, with customizable separators.",
+  "toNumbers.description": "Converts numbers stored as text to real numbers or vice versa, with customizable separators. Codes with more than 15 digits stay as text, because Excel would lose the last ones.",
   "toNumbers.direction": "Convert",
   "toNumbers.toNumber": "From text to numbers",
   "toNumbers.toText": "From numbers to text",
   "toNumbers.decimal": "Decimal separator",
   "toNumbers.thousands": "Thousands separator",
   "toNumbers.sameSeparators": "The two separators must be different.",
+  "toNumbers.tooLong": "Cells left as text because they have more than 15 digits: {count}.",
 
   "zeros.description": "Inserts zeros at the beginning of the cells until the set number of digits is reached. Numbers become text, including those that already have N or more digits.",
   "zeros.digits": "Get a number with N digits",

@@ -8,7 +8,7 @@
  * - Si scrivono solo le celle che cambiano: le formule non vengono mai sostituite se il risultato
  *   è già pulito, e una formula già racchiusa in TRIM non viene racchiusa di nuovo.
  */
-import type { Grid } from "./cells";
+import { isFragileCode, type Grid } from "./cells";
 import type { CellValue, CellWrite, Matrix } from "./types";
 
 export type TrimMode = "all" | "custom";
@@ -82,7 +82,7 @@ export function planTrim(values: Matrix, formulas: Matrix<CellValue>, opts: Trim
         if (TRIM_WRAPPED.test(f)) continue;
         writes.push({ row: r, col: c, formula: `=TRIM(${f.slice(1)})` });
       } else {
-        writes.push({ row: r, col: c, value: FORMULA_LIKE.test(trimmed) ? `'${trimmed}` : trimmed });
+        writes.push({ row: r, col: c, value: FORMULA_LIKE.test(trimmed) || isFragileCode(trimmed) ? `'${trimmed}` : trimmed });
       }
     }
   }

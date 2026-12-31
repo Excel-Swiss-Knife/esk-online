@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@fluentui/react-components";
-import { buildCellsPreview, planCells, type CellTransform } from "@esk/core";
+import { buildCellsPreview, planCells, type Cell, type CellTransform } from "@esk/core";
 import { usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
 import { runCells } from "../excel/tools";
 import { t } from "../i18n";
@@ -27,6 +27,8 @@ export interface CellToolProps<O extends object> {
   problem?: (o: O) => string | undefined;
   /** Elabora anche le celle con errori, che di norma si saltano. */
   includeErrors?: boolean;
+  /** Celle lasciate apposta come sono: dopo l'esecuzione si dice quante, con questo testo. */
+  kept?: { test: (cell: Cell, o: O) => boolean; text: (count: number) => string };
   children: (o: O, set: (patch: Partial<O>) => void, target: TargetRange | null) => ReactNode;
 }
 
@@ -52,11 +54,17 @@ export function CellTool<O extends object>(props: CellToolProps<O>) {
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const n = await recorded({ tool: props.id, options: o, target }, () => runCells(target, transform, o.ignoreHidden, props.includeErrors));
+      let keptCount = 0;
+      const counting: CellTransform = (cell) => {
+        if (props.kept?.test(cell, o)) keptCount++;
+        return transform(cell);
+      };
+      const n = await recorded({ tool: props.id, options: o, target }, () => runCells(target, counting, o.ignoreHidden, props.includeErrors));
       refresh();
+      const kept = keptCount ? ` ${props.kept!.text(keptCount)}` : "";
       return n === 0
-        ? { kind: "info", text: t("common.nothingToDo") }
-        : { kind: "success", text: `${t("common.cellsChanged", { count: n })} ${t("common.undoHint")}` };
+        ? { kind: "info", text: t("common.nothingToDo") + kept }
+        : { kind: "success", text: `${t("common.cellsChanged", { count: n })} ${t("common.undoHint")}${kept}` };
     });
 
   return (

@@ -43,7 +43,7 @@ e quanti giri di correzione servono. Con quel numero si ricalibrano le fasi del 
 
 ### Elimina spazi
 - "Spazi eccessivi all'interno": VBA comprimeva solo una sequenza su due quando erano vicine (`"a  b  c"` → `"a b  c"`, effetto della regex `(\S)\s{2,}(\S)`); qui si comprimono tutte.
-- Testo che sembra un numero (`" 12 "`): VBA lo saltava per via di `IsNumeric`; qui viene ripulito (e Excel lo converte in numero, come se si digitasse).
+- Testo che sembra un numero (`" 12 "`): VBA lo saltava per via di `IsNumeric`; qui viene ripulito (e Excel lo converte in numero, come se si digitasse). I codici con zeri iniziali o più di 15 cifre (`" 007 "`) restano testo.
 - Con le opzioni singole (iniziali/finali/interni) VBA sostituiva **sempre** le formule col valore; qui solo se il risultato cambia.
 - "Mantieni le formule" non racchiude di nuovo in TRIM una formula che lo è già.
 - Un risultato che inizia con `=`, `+`, `-` o `@` (`" -abc"`) si scrive come testo, altrimenti Excel lo leggerebbe come formula.
@@ -65,7 +65,7 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - **Estrai**: con "separa i gruppi con" non resta un separatore in fondo.
 - **Cancella/sostituisci caratteri**: sostituzione in un solo passaggio (il testo sostitutivo non viene sostituito a sua volta); l'opzione Unicode non cancella più `€`, `’` e gli altri caratteri che sono nell'elenco.
 - **Ricodifica**: aggiungere un valore già presente aggiorna la sostituzione. I file `.sub` sono compatibili con ESK desktop nei due sensi.
-- **Numeri testuali**: le migliaia devono essere a gruppi di tre (`192.168.1.1` non diventa un numero). Si accettano `€ 5`, `123-` e `7%`. Le date scritte come testo non si convertono. Il formato Generale si applica solo alle celle convertite (VBA lo applicava a tutte, date comprese).
+- **Numeri testuali**: le migliaia devono essere a gruppi di tre (`192.168.1.1` non diventa un numero). Si accettano `€ 5`, `123-` e `7%`. Le date scritte come testo non si convertono. Il formato Generale si applica solo alle celle convertite (VBA lo applicava a tutte, date comprese). I codici con più di 15 cifre intere restano testo, perché Excel ne perderebbe le ultime, e dopo l'esecuzione si dice quanti sono.
 - **Zeri iniziali**: con i negativi il segno resta davanti (`-5` → `-005`).
 - **Arrotonda**: le date non si toccano.
 
