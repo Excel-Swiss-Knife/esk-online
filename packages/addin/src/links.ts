@@ -1,3 +1,4 @@
+import { BUILD } from "./build";
 import { getLanguage } from "./i18n";
 
 const site = (path: string) => `https://www.excelswissknife.com/${getLanguage() === "it" ? "" : "en/"}${path}`;
@@ -20,7 +21,19 @@ export const LINKS = {
     return site("contatti/");
   },
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  licenseException: source("blob", "LICENSE-EXCEPTION.md"),
+  source: source("tree"),
+  /** Generato dalla compilazione. La BETA gira nella pagina della versione installata, ma ha i suoi componenti. */
+  get thirdParty() {
+    return new URL("third-party-licenses.txt", BUILD.channel === "beta" ? BUILD.betaUrl : document.baseURI).href;
+  },
 };
+
+/** Il codice su GitHub, nel ramo da cui nasce la versione in uso: la GPL chiede i sorgenti corrispondenti al programma. */
+function source(kind: "tree" | "blob", path = "") {
+  const branch = BUILD.channel === "beta" || BUILD.channel === "dev" ? BUILD.channel : "main";
+  return `https://github.com/Excel-Swiss-Knife/esk-online/${kind}/${branch}/${path}`;
+}
 
 /** Su Excel desktop apre il browser dell'utente; su Excel web questa API non c'è e basta una nuova scheda. */
 export const hasBrowserWindow = () => Office.context.requirements.isSetSupported("OpenBrowserWindowApi", "1.1");

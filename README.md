@@ -176,4 +176,9 @@ ESK Neo è in italiano per chi usa Excel in italiano, in inglese per tutti gli a
 
 ## Licenza
 
-GPL-3.0-or-later, come ESK desktop. © 2017-2026 Enrico Galli.
+GPL-3.0-or-later ([LICENSE](LICENSE)), come ESK desktop, con un permesso aggiuntivo per usare ESK Neo insieme a Office.js ([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). © 2017-2026 Enrico Galli.
+
+- **Office.js** è di Microsoft e non è libera. ESK Neo non la contiene: la pagina la carica dai server Microsoft. Non va copiata nel repository né nel programma compilato.
+- **Componenti di terze parti**: `npm run build` ne scrive l'elenco, con i testi delle licenze, in `dist/third-party-licenses.txt`. Comprende solo quelli finiti davvero nel programma.
+  Prima di aggiungere una dipendenza, controlla che la sua licenza sia compatibile con la GPL 3.0 (MIT, BSD, ISC, 0BSD e Apache-2.0 lo sono).
+- **Contributi**: l'eccezione vale solo se la concede ogni autore del codice. Chi propone una modifica la rilascia alle stesse condizioni, eccezione compresa.

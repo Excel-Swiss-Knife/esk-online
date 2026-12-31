@@ -52,6 +52,8 @@ export default defineConfig(async ({ command }) => {
     build: {
       outDir: "../../dist",
       emptyOutDir: true,
+      // Licenze dei componenti finiti davvero nel programma: MIT e simili chiedono di distribuirne il testo. Aperto da InfoPage.tsx
+      license: { fileName: "third-party-licenses.txt" },
       chunkSizeWarningLimit: 1000,
     },
   };
