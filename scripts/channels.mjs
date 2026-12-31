@@ -25,7 +25,7 @@ export function releaseDate() {
 export const NAME = "ESK Neo";
 
 // L'indirizzo pubblico si può cambiare con la variabile ESK_BASE_URL.
-const site = (process.env.ESK_BASE_URL ?? "https://excel-swiss-knife.github.io/esk-online/").replace(/\/*$/, "/");
+const site = (process.env.ESK_BASE_URL ?? "https://app.eskneo.com/").replace(/\/*$/, "/");
 
 // Excel mostra un solo catalogo di tipo cartella condivisa: tutte le versioni usano questo e la cartella %LOCALAPPDATA%\ESK Neo,
 // ognuna con il proprio file. Il pulsante in ESK desktop usa gli stessi valori: non cambiarli.

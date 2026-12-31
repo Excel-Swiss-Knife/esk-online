@@ -41,17 +41,19 @@ Il manifest lo richiede, quindi Excel non propone ESK Neo dove il runtime condiv
 ### 1. Pubblicare il sito (una volta sola)
 
 Il task pane è una pagina web: deve stare su un sito HTTPS. Il workflow `.github/workflows/pages.yml` lo pubblica su
-GitHub Pages a ogni push su `main`, `beta` o `dev`, all'indirizzo `https://excel-swiss-knife.github.io/esk-online/`.
+GitHub Pages a ogni push su `main`, `beta` o `dev`, all'indirizzo `https://app.eskneo.com/`.
 
 1. GitHub Pages su un repository **privato** richiede un piano a pagamento dell'organizzazione. Con il piano gratuito il repository deve essere pubblico
    (Settings → General → Danger Zone → Change visibility). ESK è GPL, quindi pubblico è coerente con ESK desktop.
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+   Nella stessa pagina, Custom domain: `app.eskneo.com`. Solo dopo, nel DNS di eskneo.com, un record CNAME `app` verso `excel-swiss-knife.github.io`; infine Enforce HTTPS.
+   L'indirizzo è nel manifest installato dagli utenti: dopo il lancio non va più cambiato.
 3. Fai il merge della PR (o lancia a mano il workflow "Pubblica su GitHub Pages" da Actions).
-4. Controlla che si apra `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
+4. Controlla che si apra `https://app.eskneo.com/manifest.xml`.
 
 ### 2. Installarlo
 
-Apri **https://excel-swiss-knife.github.io/esk-online/**.
+Apri **https://app.eskneo.com/**.
 
 **Excel per Windows** (senza privilegi di amministratore, una volta sola)
 1. Scarica l'installatore (`installa-esk-neo.cmd`), aprilo e segui le istruzioni.
@@ -93,7 +95,7 @@ Tutto si aggiorna da solo: il riquadro è una pagina web, e i pulsanti della bar
 "Aggiungi" la rinnovano, serve svuotare la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
 Lo fa la voce **Ripara** dell'installatore. Chi ha una barra vecchia può continuare a usarla: i suoi comandi restano validi. Il menu del clic destro c'è dalla 0.6.0 e il gruppo "ESK Neo" (donazioni, sito web, informazioni) dalla 0.7.0, il gruppo "I miei strumenti" (Preferiti e Routine) dalla 0.14.0: chi aveva installato prima deve usare **Ripara** (o ricaricare il manifest su Excel web) per vederlo. **Ripara cancella i preferiti e le Routine**: prima conviene esportarle con "Esporta tutte".
 Il nome, la descrizione e i testi della barra stanno anch'essi nel manifest: chi aveva la versione chiamata ESK Online deve scaricare il nuovo installatore, usare **Ripara** e poi Aggiungi.
-Indirizzo fisso del manifest: `https://excel-swiss-knife.github.io/esk-online/manifest.xml`.
+Indirizzo fisso del manifest: `https://app.eskneo.com/manifest.xml`.
 
 ### 4. Cosa provare
 
@@ -103,9 +105,9 @@ Vedi la checklist in [docs/porting-notes.md](docs/porting-notes.md#checklist-di-
 
 | Ramo | Contenuto | Indirizzo | In Excel |
 |---|---|---|---|
-| `main` | Solo versioni rilasciate | `https://excel-swiss-knife.github.io/esk-online/` | ESK Neo |
-| `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://excel-swiss-knife.github.io/esk-online/beta/` | ESK Neo, con il codice |
-| `dev` | Sviluppo in corso | `https://excel-swiss-knife.github.io/esk-online/dev/` | ESK Neo DEV |
+| `main` | Solo versioni rilasciate | `https://app.eskneo.com/` | ESK Neo |
+| `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://app.eskneo.com/beta/` | ESK Neo, con il codice |
+| `dev` | Sviluppo in corso | `https://app.eskneo.com/dev/` | ESK Neo DEV |
 
 ESK Neo e ESK Neo DEV hanno id diversi e si possono installare insieme.
 
