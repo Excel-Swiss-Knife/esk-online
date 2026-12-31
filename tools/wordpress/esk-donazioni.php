@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ESK Donazioni
  * Description: Elenco pubblico delle donazioni, con i nomi mascherati, aggiornato da solo da PayPal e Ko-fi. Shortcode: [esk_donazioni] e [esk_donazioni_top].
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  *
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ESK_DN_VER = '1.2.0';
+const ESK_DN_VER = '1.3.0';
 
 function esk_dn_table() {
 	global $wpdb;
@@ -69,8 +69,8 @@ function esk_dn_mask( $name ) {
 	return $out ? implode( ' ', $out ) : 'Anonimo';
 }
 
-// Lunghezza delle barre, una per parola, da 0 a 7. Dipende da una chiave segreta e non dalla lunghezza vera del nome:
-// e' sempre la stessa per lo stesso donatore, ma dalla barra non si risale a nulla.
+// Lunghezza della parte sfocata, una per parola, da 0 a 7. Dipende da una chiave segreta e non dalla lunghezza vera del nome:
+// e' sempre la stessa per lo stesso donatore, ma non dice nulla del nome.
 function esk_dn_bars( $nome, $key ) {
 	$h   = hash_hmac( 'sha256', $nome, $key, true );
 	$out = array();
@@ -110,14 +110,22 @@ function esk_dn_key() {
 	return $key;
 }
 
-// Nome da pubblicare (HTML): per ogni parola solo l'iniziale e una barra piena. Del resto del nome nella pagina non c'e' nulla.
+// Nome da pubblicare (HTML): per ogni parola solo l'iniziale vera, poi lettere FINTE sfocate, ricavate dalla chiave segreta.
+// Chi toglie la sfocatura o guarda il codice trova solo quelle. Stanno in un attributo, cosi' non si copiano e non si leggono ad alta voce.
 function esk_dn_public( $nome ) {
 	if ( 'Anonimo' === $nome ) {
 		return esk_dn_en() ? 'Anonymous' : 'Anonimo';
 	}
+	$h   = hash_hmac( 'sha512', 'lettere|' . $nome, esk_dn_key(), true );
+	$p   = 0;
 	$out = array();
 	foreach ( esk_dn_bars( $nome, esk_dn_key() ) as $b ) {
-		$out[] = '<span class="esk-dn-w">' . esc_html( $b[0] ) . '<i style="width:' . number_format( 1.4 + $b[1] * 0.55, 2, '.', '' ) . 'em"></i></span>';
+		$f = '';
+		for ( $i = 0; $i < 3 + $b[1]; $i++ ) {
+			$set = $i % 2 ? 'nrsmcdbvp' : 'aeou';
+			$f  .= $set[ ord( $h[ $p++ % 64 ] ) % strlen( $set ) ];
+		}
+		$out[] = '<span class="esk-dn-w">' . esc_html( $b[0] ) . '<i data-l="' . $f . '" aria-hidden="true"></i></span>';
 	}
 	return implode( ' ', $out );
 }
@@ -315,7 +323,8 @@ function esk_dn_css() {
 .esk-dn-a{font-weight:700;color:var(--c);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .esk-dn-n{font-weight:600;overflow-wrap:anywhere}
 .esk-dn-w{white-space:nowrap;margin-right:.35em}
-.esk-dn-w i{display:inline-block;height:.78em;margin-left:.12em;border-radius:.16em;background:var(--c);vertical-align:-.04em}
+.esk-dn-w i{font-style:normal}
+.esk-dn-w i::before{content:attr(data-l);display:inline-block;padding:0 .12em;filter:blur(.24em);-webkit-user-select:none;user-select:none}
 .esk-dn-d{font-size:.88em;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .esk-dn-m{grid-column:2/-1;margin:2px 0 0;line-height:1.5;color:#33435a;overflow-wrap:anywhere}
 .esk-dn-more{margin:16px 0 0;text-align:center}
