@@ -11,9 +11,11 @@ import { ErrorDetails } from "./ErrorDetails";
 import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
 import { InfoPage } from "./InfoPage";
+import { NewsBar } from "./NewsBar";
 import { RecipeEditView, RecipeRunView, RecordView, RecordingBar } from "./RecipeViews";
 import { openedRecipe } from "../recipes";
 import { CATEGORIES, TOOLS } from "./registry";
+import { startNews } from "../whatsNew";
 
 // Serve solo nel browser: Excel non scarica né la pagina né i suoi caratteri
 const InstallPage = lazy(() => import("./InstallPage"));
@@ -60,6 +62,9 @@ export function App({ inExcel }: { inExcel: boolean }) {
     [],
   );
   useEffect(() => subscribeReminder(() => setReminder(true)), []);
+  useEffect(() => {
+    if (inExcel) startNews();
+  }, [inExcel]);
 
   if (!inExcel) {
     return (
@@ -117,6 +122,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
           {/* L'elenco è lungo: in fondo il sito non lo troverebbe nessuno */}
           {isHome && website}
         </div>
+        <NewsBar />
         <RecordingBar />
         {message}
         {/* key: passando da un elenco all'altro la ricerca riparte vuota */}
