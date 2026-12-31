@@ -35,7 +35,14 @@ export interface ToolInfo {
   render: () => ReactNode;
 }
 
-export const TOOLS: ToolInfo[] = [
+declare global {
+  interface Window {
+    /** Nella dimostrazione del sito (cartella demo/) si offrono solo questi strumenti. */
+    eskDemoTools?: ToolId[];
+  }
+}
+
+const ALL: ToolInfo[] = [
   { id: "case", category: "text", render: () => <CaseTool /> },
   { id: "accents", category: "text", render: () => <AccentsTool /> },
   { id: "split", category: "text", render: () => <SplitTool /> },
@@ -75,3 +82,5 @@ export const TOOLS: ToolInfo[] = [
   { id: "sortSheets", category: "sheets", render: () => <SortSheetsTool /> },
   { id: "showSheets", category: "sheets", render: () => <ShowSheetsTool /> },
 ];
+
+export const TOOLS = window.eskDemoTools ? ALL.filter((x) => window.eskDemoTools!.includes(x.id)) : ALL;

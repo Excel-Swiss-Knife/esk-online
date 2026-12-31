@@ -303,6 +303,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
+- [ ] Dimostrazione (`/demo/`): su computer e telefono, in italiano e in inglese; i quattro strumenti, una Routine, Annulla e Ricomincia.
 
 ## Prove automatiche
 
