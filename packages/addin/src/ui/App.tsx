@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { BUILD } from "../build";
@@ -10,10 +10,12 @@ import { DonateCard } from "./DonateCard";
 import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
 import { InfoPage } from "./InfoPage";
-import { InstallPage } from "./InstallPage";
 import { RecipeEditView, RecipeRunView, RecordView, RecordingBar } from "./RecipeViews";
 import { openedRecipe } from "../recipes";
 import { CATEGORIES, TOOLS } from "./registry";
+
+// Serve solo nel browser: Excel non scarica né la pagina né i suoi caratteri
+const InstallPage = lazy(() => import("./InstallPage"));
 
 const useStyles = makeStyles({
   root: { padding: tokens.spacingHorizontalM, display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
@@ -58,7 +60,13 @@ export function App({ inExcel }: { inExcel: boolean }) {
   );
   useEffect(() => subscribeReminder(() => setReminder(true)), []);
 
-  if (!inExcel) return <InstallPage />;
+  if (!inExcel) {
+    return (
+      <Suspense fallback={null}>
+        <InstallPage />
+      </Suspense>
+    );
+  }
 
   const message = notice && (
     <MessageBar intent="info">

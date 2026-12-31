@@ -55,6 +55,7 @@ GitHub Pages a ogni push su `main`, `beta` o `dev`, all'indirizzo `https://app.e
 ### 2. Installarlo
 
 Apri **https://app.eskneo.com/**.
+La pagina (`packages/addin/src/ui/InstallPage.tsx`) ha lo stile di eskneo.com e si carica solo nel browser, non dentro Excel. I caratteri Outfit e Figtree sono in `packages/addin/public/assets/fonts`, con la loro licenza (SIL OFL 1.1).
 
 **Excel per Windows** (senza privilegi di amministratore, una volta sola)
 1. Scarica l'installatore (`installa-esk-neo.cmd`), aprilo e segui le istruzioni.
