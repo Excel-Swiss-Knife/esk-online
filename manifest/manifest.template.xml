@@ -106,6 +106,15 @@
                     <FunctionName>openCategoryNumbers</FunctionName>
                   </Action>
                 </Control>
+              </Group>
+              <!-- Tre pulsanti per gruppo al massimo: con di piu' Excel ne rimpicciolisce alcuni -->
+              <Group id="ESK.Group.Sheet">
+                <Label resid="Group.Sheet.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Category.Rows.16"/>
+                  <bt:Image size="32" resid="Category.Rows.32"/>
+                  <bt:Image size="80" resid="Category.Rows.80"/>
+                </Icon>
                 <Control xsi:type="Button" id="ESK.Category.Rows">
                   <Label resid="Category.Rows.Label"/>
                   <Supertip>
@@ -152,7 +161,6 @@
                   </Action>
                 </Control>
               </Group>
-              <!-- Gruppi a parte: Excel ammette al massimo 6 pulsanti per gruppo -->
               <Group id="ESK.Group.Exchange">
                 <Label resid="Category.Exchange.Label"/>
                 <Icon>
@@ -564,6 +572,9 @@
         <bt:String id="Tab.Label" DefaultValue="ESK Neo{{NAME_SUFFIX}}"/>
         <bt:String id="Group.Tools.Label" DefaultValue="Tools">
           <bt:Override Locale="it-IT" Value="Strumenti"/>
+        </bt:String>
+        <bt:String id="Group.Sheet.Label" DefaultValue="Worksheet">
+          <bt:Override Locale="it-IT" Value="Foglio di lavoro"/>
         </bt:String>
         <bt:String id="Group.Mine.Label" DefaultValue="My tools">
           <bt:Override Locale="it-IT" Value="I miei strumenti"/>
