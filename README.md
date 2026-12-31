@@ -109,9 +109,13 @@ Vedi la checklist in [docs/porting-notes.md](docs/porting-notes.md#checklist-di-
 |---|---|---|---|
 | `main` | Solo versioni rilasciate | `https://app.eskneo.com/` | ESK Neo |
 | `beta` | Novità pronte, in accesso anticipato per chi ha donato | `https://app.eskneo.com/beta/` | ESK Neo, con il codice |
-| `dev` | Sviluppo in corso | `https://app.eskneo.com/dev/` | ESK Neo DEV |
+| `dev` | Sviluppo in corso | Solo per chi sviluppa | ESK Neo DEV |
 
 ESK Neo e ESK Neo DEV hanno id diversi e si possono installare insieme.
+
+La **DEV** non è per il pubblico: nessuna pagina la collega, i motori di ricerca non devono indicizzarla e chi ne apre l'indirizzo trova solo un rimando alla versione pubblica.
+Per installarla si aggiunge `?installa` al suo indirizzo. Non è una protezione: per una password GitHub Pages richiede
+[GitHub Enterprise Cloud](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site).
 
 La **BETA** non si installa: Excel conserva i componenti già aggiunti, quindi un secondo componente lascerebbe due schede. Chi ha donato riceve un codice e lo scrive
 nella casella di ricerca del riquadro. Da quel momento la versione installata carica il programma pubblicato in `/beta/`; un pulsante in fondo all'elenco riporta alla versione normale.
