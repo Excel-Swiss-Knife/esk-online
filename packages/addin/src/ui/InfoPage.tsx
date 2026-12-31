@@ -38,6 +38,16 @@ export function InfoPage() {
         <dt className={ps.label}>{t("info.license")}</dt>
         <dd>
           <ExternalLink href={LINKS.license}>GNU GPL 3.0</ExternalLink>
+          {", "}
+          <ExternalLink href={LINKS.licenseException}>{t("info.license.exception")}</ExternalLink>
+        </dd>
+        <dt className={ps.label}>{t("info.source")}</dt>
+        <dd>
+          <ExternalLink href={LINKS.source}>GitHub</ExternalLink>
+        </dd>
+        <dt className={ps.label}>{t("info.thirdParty")}</dt>
+        <dd>
+          <ExternalLink href={LINKS.thirdParty}>{t("info.thirdParty.link")}</ExternalLink>
         </dd>
       </dl>
       <div className={`${s.section} ${ps.links}`}>
