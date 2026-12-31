@@ -206,8 +206,13 @@ function esk_dn_receive_paypal( WP_REST_Request $q ) {
 	$raw = $q->get_body();
 	parse_str( $raw, $p );
 	$me = strtolower( esk_dn_opt( 'paypal' ) );
-	if ( '' === $me || empty( $p['txn_id'] ) || ! is_string( $p['txn_id'] ) || strlen( $raw ) > 20000 ) {
+	if ( '' === $me || strlen( $raw ) > 20000 ) {
 		return new WP_REST_Response( null, 400 );
+	}
+	// Iscrizione, disdetta e sospensione di una donazione mensile non hanno un pagamento: si risponde "ricevuto",
+	// altrimenti PayPal continuerebbe a riprovare per giorni.
+	if ( empty( $p['txn_id'] ) || ! is_string( $p['txn_id'] ) ) {
+		return new WP_REST_Response( null, 200 );
 	}
 	// PayPal chiede di rimandargli il messaggio identico: solo se risponde VERIFIED e' autentico.
 	$res = wp_remote_post( 'https://ipnpb.paypal.com/cgi-bin/webscr', array(
