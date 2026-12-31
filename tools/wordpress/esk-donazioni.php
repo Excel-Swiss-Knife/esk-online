@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ESK Donazioni
  * Description: Elenco pubblico delle donazioni, con i nomi mascherati, aggiornato da solo da PayPal e Ko-fi. Shortcode: [esk_donazioni] e [esk_donazioni_top].
- * Version: 1.3.1
+ * Version: 1.4.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  *
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ESK_DN_VER = '1.3.1';
+const ESK_DN_VER = '1.4.0';
 
 function esk_dn_table() {
 	global $wpdb;
@@ -317,7 +317,7 @@ function esk_dn_css() {
 	$done = true;
 	return '<style>
 .esk-dn{--c:var(--theme-palette-color-1,#1c5796);--ink:var(--theme-palette-color-4,#12243a);--soft:#55637a;--line:#dde6ef;color:var(--ink)}
-.esk-dn-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+.esk-dn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 14px}
 .esk-dn [hidden]{display:none!important}
 .esk-dn button{font:inherit;font-size:.92em;line-height:1.3;padding:8px 16px;min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--c);cursor:pointer}
 .esk-dn button:hover{border-color:var(--c)}
@@ -334,6 +334,9 @@ function esk_dn_css() {
 .esk-dn-d{font-size:.88em;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .esk-dn-m{grid-column:2/-1;margin:2px 0 0;line-height:1.5;color:#33435a;overflow-wrap:anywhere}
 .esk-dn-more{margin:16px 0 0;text-align:center}
+.esk-dn-c{font-size:.88em;color:var(--soft);font-variant-numeric:tabular-nums}
+.esk-dn-bar .esk-dn-c{margin-left:auto}
+.esk-dn-more .esk-dn-c{display:block;margin-bottom:8px}
 .esk-dn-top{list-style:none;margin:0;padding:0}
 .esk-dn-top li{display:flex;justify-content:space-between;gap:12px;margin:0;padding:7px 2px;border-bottom:1px solid var(--line)}
 .esk-dn-top li:last-child{border-bottom:0}
@@ -350,15 +353,15 @@ add_shortcode( 'esk_donazioni', function ( $atts ) {
 		return '';
 	}
 	$en = esk_dn_en();
-	$h  = esk_dn_css() . '<div class="esk-dn" data-n="' . $n . '"><div class="esk-dn-bar" hidden><button type="button" data-f="0" aria-pressed="true">' . ( $en ? 'All' : 'Tutte' ) . '</button><button type="button" data-f="1" aria-pressed="false">' . ( $en ? 'With a message' : 'Con un messaggio' ) . '</button></div><ul class="esk-dn-l">';
+	$h  = esk_dn_css() . '<div class="esk-dn" data-n="' . $n . '" data-c="' . ( $en ? 'Donations|Donations with a message|of' : 'Donazioni|Donazioni con un messaggio|di' ) . '" data-no-translation><div class="esk-dn-bar" hidden><button type="button" data-f="0" aria-pressed="true">' . ( $en ? 'All' : 'Tutte' ) . '</button><button type="button" data-f="1" aria-pressed="false">' . ( $en ? 'With a message' : 'Con un messaggio' ) . '</button><span class="esk-dn-c" aria-live="polite"></span></div><ul class="esk-dn-l">';
 	foreach ( $rows as $r ) {
 		$ts = strtotime( $r->data );
 		$h .= '<li' . ( '' !== $r->messaggio ? ' data-m' : '' ) . '><span class="esk-dn-a">' . esc_html( esk_dn_money( $r->importo, $r->valuta ) ) . '</span><span class="esk-dn-n" translate="no" data-no-translation>' . esk_dn_public( $r->nome ) . '</span><time class="esk-dn-d" datetime="' . gmdate( 'Y-m-d', $ts ) . '">' . gmdate( $en ? 'd M Y' : 'd/m/Y', $ts ) . '</time>'
 			. ( '' !== $r->messaggio ? '<p class="esk-dn-m" data-no-translation>' . convert_smilies( esc_html( $r->messaggio ) ) . '</p>' : '' ) . '</li>';
 	}
-	$h .= '</ul><p class="esk-dn-more" hidden><button type="button">' . ( $en ? 'Show more' : 'Mostra altre' ) . '</button></p></div>';
+	$h .= '</ul><p class="esk-dn-more" hidden><span class="esk-dn-c" aria-hidden="true"></span><button type="button">' . ( $en ? 'Show more' : 'Mostra altre' ) . '</button></p></div>';
 	// Senza JavaScript si vede l'elenco intero.
-	return $h . '<script>(function(){document.querySelectorAll(".esk-dn[data-n]").forEach(function(b){if(b.dataset.ok)return;b.dataset.ok=1;var s=+b.dataset.n,n=s,f=0,li=[].slice.call(b.querySelectorAll(".esk-dn-l>li")),bar=b.querySelector(".esk-dn-bar"),more=b.querySelector(".esk-dn-more");function draw(){var k=0;li.forEach(function(x){var ok=!f||x.hasAttribute("data-m");if(ok)k++;x.hidden=!ok||k>n;});more.hidden=k<=n;}bar.hidden=false;bar.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;f=+t.dataset.f;n=s;[].forEach.call(bar.children,function(x){x.setAttribute("aria-pressed",x===t);});draw();});more.addEventListener("click",function(e){if(e.target.closest("button")){n+=s*3;draw();}});draw();});})();</script>';
+	return $h . '<script>(function(){document.querySelectorAll(".esk-dn[data-n]").forEach(function(b){if(b.dataset.ok)return;b.dataset.ok=1;var s=+b.dataset.n,n=s,f=0,c=b.dataset.c.split("|"),li=[].slice.call(b.querySelectorAll(".esk-dn-l>li")),bar=b.querySelector(".esk-dn-bar"),more=b.querySelector(".esk-dn-more");function draw(){var k=0;li.forEach(function(x){var ok=!f||x.hasAttribute("data-m");if(ok)k++;x.hidden=!ok||k>n;});more.hidden=k<=n;b.querySelectorAll(".esk-dn-c").forEach(function(x){x.textContent=c[f]+" "+(k?"1-"+Math.min(k,n):"0")+" "+c[2]+" "+k;});}bar.hidden=false;bar.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;f=+t.dataset.f;n=s;bar.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===t);});draw();});more.addEventListener("click",function(e){if(e.target.closest("button")){n+=s*3;draw();}});draw();});})();</script>';
 } );
 
 add_shortcode( 'esk_donazioni_top', function ( $atts ) {
