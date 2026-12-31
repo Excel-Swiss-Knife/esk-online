@@ -144,6 +144,29 @@
                 </Control>
               </Group>
               <!-- Gruppi a parte: Excel ammette al massimo 6 pulsanti per gruppo -->
+              <Group id="ESK.Group.Exchange">
+                <Label resid="Category.Exchange.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Category.Exchange.16"/>
+                  <bt:Image size="32" resid="Category.Exchange.32"/>
+                  <bt:Image size="80" resid="Category.Exchange.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ESK.Category.Exchange">
+                  <Label resid="Category.Exchange.Label"/>
+                  <Supertip>
+                    <Title resid="Category.Exchange.Label"/>
+                    <Description resid="Category.Exchange.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Category.Exchange.16"/>
+                    <bt:Image size="32" resid="Category.Exchange.32"/>
+                    <bt:Image size="80" resid="Category.Exchange.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openCategoryExchange</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
               <Group id="ESK.Group.Mine">
                 <Label resid="Group.Mine.Label"/>
                 <Icon>
@@ -403,6 +426,21 @@
                         <FunctionName>openCopyVisible</FunctionName>
                       </Action>
                     </Item>
+                    <Item id="ESK.Context.CopyAs">
+                      <Label resid="Ctx.CopyAs.Label"/>
+                      <Supertip>
+                        <Title resid="Ctx.CopyAs.Label"/>
+                        <Description resid="Ctx.Open.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Category.Exchange.16"/>
+                        <bt:Image size="32" resid="Category.Exchange.32"/>
+                        <bt:Image size="80" resid="Category.Exchange.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>openCopyAs</FunctionName>
+                      </Action>
+                    </Item>
                     <Item id="ESK.Context.Fill">
                       <Label resid="Ctx.Fill.Label"/>
                       <Supertip>
@@ -490,6 +528,9 @@
         <bt:Image id="Category.Sheets.16" DefaultValue="https://localhost:3000/assets/menu-sheets-blue-16.png"/>
         <bt:Image id="Category.Sheets.32" DefaultValue="https://localhost:3000/assets/menu-sheets-blue-32.png"/>
         <bt:Image id="Category.Sheets.80" DefaultValue="https://localhost:3000/assets/menu-sheets-blue-80.png"/>
+        <bt:Image id="Category.Exchange.16" DefaultValue="https://localhost:3000/assets/menu-exchange-blue-16.png"/>
+        <bt:Image id="Category.Exchange.32" DefaultValue="https://localhost:3000/assets/menu-exchange-blue-32.png"/>
+        <bt:Image id="Category.Exchange.80" DefaultValue="https://localhost:3000/assets/menu-exchange-blue-80.png"/>
         <bt:Image id="Favorites.16" DefaultValue="https://localhost:3000/assets/menu-favorites-blue-16.png"/>
         <bt:Image id="Favorites.32" DefaultValue="https://localhost:3000/assets/menu-favorites-blue-32.png"/>
         <bt:Image id="Favorites.80" DefaultValue="https://localhost:3000/assets/menu-favorites-blue-80.png"/>
@@ -552,6 +593,9 @@
         <bt:String id="Category.Sheets.Label" DefaultValue="Sheets">
           <bt:Override Locale="it-IT" Value="Fogli"/>
         </bt:String>
+        <bt:String id="Category.Exchange.Label" DefaultValue="Import and export">
+          <bt:Override Locale="it-IT" Value="Importa ed esporta"/>
+        </bt:String>
         <bt:String id="Ctx.Upper.Label" DefaultValue="UPPERCASE">
           <bt:Override Locale="it-IT" Value="MAIUSCOLO"/>
         </bt:String>
@@ -581,6 +625,9 @@
         </bt:String>
         <bt:String id="Ctx.CopyVisible.Label" DefaultValue="Copy/paste visible cells...">
           <bt:Override Locale="it-IT" Value="Copia/incolla celle visibili..."/>
+        </bt:String>
+        <bt:String id="Ctx.CopyAs.Label" DefaultValue="Copy as...">
+          <bt:Override Locale="it-IT" Value="Copia come..."/>
         </bt:String>
         <bt:String id="Ctx.Fill.Label" DefaultValue="Fill empty cells...">
           <bt:Override Locale="it-IT" Value="Riempi celle vuote..."/>
@@ -631,6 +678,9 @@
         </bt:String>
         <bt:String id="Category.Sheets.Tooltip" DefaultValue="Opens the tools for worksheets.">
           <bt:Override Locale="it-IT" Value="Apre gli strumenti per i fogli di lavoro."/>
+        </bt:String>
+        <bt:String id="Category.Exchange.Tooltip" DefaultValue="Opens the tools for exchanging data with other programs.">
+          <bt:Override Locale="it-IT" Value="Apre gli strumenti per scambiare dati con altri programmi."/>
         </bt:String>
         <bt:String id="Ctx.Tooltip" DefaultValue="ESK Neo tools for the selected cells.">
           <bt:Override Locale="it-IT" Value="Strumenti di ESK Neo per le celle selezionate."/>

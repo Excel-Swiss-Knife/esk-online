@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Checkbox, Dropdown, Field, Input, Option, Radio, RadioGroup, Text, Textarea, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
+import { Button, Checkbox, Dropdown, Field, Input, Option, Radio, RadioGroup, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import {
   SQL_DIALECTS,
   SQL_KINDS,
@@ -25,8 +25,9 @@ import { getLanguage, t } from "../i18n";
 import { SITE_NAME } from "../links";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
-import { copyText, download, readTextFile, toAnsi } from "./files";
+import { download, readTextFile, timestamp, toAnsi } from "./files";
 import { PreviewPanel, usePreviewData } from "./Preview";
+import { TextResult } from "./TextResult";
 
 interface Form {
   dialect: SqlDialect;
@@ -39,8 +40,6 @@ const DEFAULTS: Form = { dialect: "oracle", mode: "insert", separate: true, whol
 const DIALECT_NAMES: Record<SqlDialect, string> = { oracle: "Oracle", sqlserver: "SQL Server", access: "Access", mysql: "MySQL / MariaDB", postgresql: "PostgreSQL", sqlite: "SQLite" };
 const MODES: SqlTableMode[] = ["insert", "empty", "create", "recreate"];
 const PREVIEW_ROWS = 3;
-/** Oltre questa lunghezza la casella di testo rallenterebbe il riquadro: si copia o si salva comunque tutto. */
-const MAX_SHOWN = 50000;
 const MAX_PROBLEMS = 5;
 
 /** Ciò che l'utente ha cambiato rispetto a quanto proposto per una colonna. */
@@ -67,7 +66,6 @@ const useSqlStyles = makeStyles({
   length: { width: "56px", minWidth: 0, flexShrink: 0 },
   invalid: { backgroundColor: tokens.colorPaletteYellowBackground2 },
   buttons: { display: "flex", flexWrap: "wrap", gap: tokens.spacingHorizontalS },
-  code: { "& textarea": { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, whiteSpace: "pre" } },
 });
 
 /** Le colonne come le vede l'utente: quelle ricavate dai dati con le sue modifiche. */
@@ -81,37 +79,6 @@ function withChanges(infos: SqlColumnInfo[], changes: Record<number, Change>) {
     kind: changes[index]?.kind ?? info.kind,
     length: changes[index]?.length ?? "",
   }));
-}
-
-const twoDigits = (n: number) => String(n).padStart(2, "0");
-function fileName(): string {
-  const d = new Date();
-  return `sql_insert_script_${d.getFullYear()}${twoDigits(d.getMonth() + 1)}${twoDigits(d.getDate())}_${twoDigits(d.getHours())}${twoDigits(d.getMinutes())}${twoDigits(d.getSeconds())}.sql`;
-}
-
-function Result({ sql, dialect }: { sql: string; dialect: SqlDialect }) {
-  const s = useStyles();
-  const ss = useSqlStyles();
-  const [note, setNote] = useState("");
-  // SQL Server Management Studio riconosce UTF-8 solo dal BOM, che invece dà fastidio agli altri
-  const save = () => download(fileName(), (dialect === "sqlserver" ? "\ufeff" : "") + sql, "application/sql");
-  return (
-    <div className={s.section}>
-      <Field label={t("sql.code")}>
-        <Textarea className={ss.code} readOnly rows={10} resize="vertical" value={sql.slice(0, MAX_SHOWN)} />
-      </Field>
-      {sql.length > MAX_SHOWN && <Description text={t("sql.truncated")} />}
-      <div className={ss.buttons}>
-        <Button appearance="primary" onClick={() => void copyText(sql).then((ok) => setNote(t(ok ? "sql.copied" : "sql.notCopied")))}>
-          {t("sql.copy")}
-        </Button>
-        <Button onClick={save}>{t("sql.save")}</Button>
-      </div>
-      <Text size={200} role="status">
-        {note}
-      </Text>
-    </div>
-  );
 }
 
 export function SqlTool() {
@@ -350,7 +317,15 @@ export function SqlTool() {
 
       <PreviewPanel data={data} code={preview ? preview.sql.trimEnd() : undefined} summary={summary} warning={!!preview?.problems.length} problem={problem} />
       <RunBar busy={runner.busy} disabled={!ready} onRun={onRun} outcome={runner.outcome} label={t("sql.run")} />
-      {sql && <Result sql={sql} dialect={o.dialect} />}
+      {sql && (
+        <TextResult
+          label={t("sql.code")}
+          text={sql}
+          saveLabel={t("sql.save")}
+          // SQL Server Management Studio riconosce UTF-8 solo dal BOM, che invece dà fastidio agli altri
+          onSave={() => download(`sql_insert_script_${timestamp()}.sql`, (o.dialect === "sqlserver" ? "\ufeff" : "") + sql, "application/sql")}
+        />
+      )}
     </div>
   );
 }
