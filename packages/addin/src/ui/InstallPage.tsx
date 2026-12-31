@@ -1,120 +1,231 @@
-import { useState, type ReactNode } from "react";
-import { Button, Text, makeStyles, tokens } from "@fluentui/react-components";
-import { t } from "../i18n";
+import { useEffect, useState, type ReactNode } from "react";
+import { getLanguage, t } from "../i18n";
 import { BUILD } from "../build";
+import { LINKS } from "../links";
+import logo from "../assets/logo.svg";
+import screenshotEn from "../assets/screenshot-en.webp";
+import screenshotIt from "../assets/screenshot-it.webp";
+import "./InstallPage.css";
 
 /**
  * Cartella uguale per tutti, così i passaggi si possono copiare senza conoscere il nome utente.
  * Excel accetta come catalogo solo un percorso di rete: \\localhost\C$ è la condivisione predefinita di Windows.
  */
-const FOLDER = "C:\\Users\\Public\\Documents\\ESK Online";
+const FOLDER = "C:\\Users\\Public\\Documents\\ESK Neo";
 const CATALOG = `\\\\localhost\\${FOLDER.replace(":", "$")}`;
 
-const useStyles = makeStyles({
-  root: { maxWidth: "680px", margin: "0 auto", padding: "32px 20px", display: "flex", flexDirection: "column", gap: "16px" },
-  steps: { margin: 0, paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "10px", lineHeight: "1.5" },
-  path: { display: "flex", alignItems: "center", gap: "8px", marginTop: "6px", flexWrap: "wrap" },
-  code: {
-    fontFamily: tokens.fontFamilyMonospace,
-    backgroundColor: tokens.colorNeutralBackground3,
-    padding: "4px 8px",
-    borderRadius: tokens.borderRadiusMedium,
-    overflowWrap: "anywhere",
-  },
-  summary: { cursor: "pointer", marginBottom: "10px" },
-  title: { margin: "8px 0 0", fontSize: tokens.fontSizeBase500 },
-});
+const FEATURES = ["clean", "arrange", "routines"] as const;
+const FACTS = ["compat", "privacy", "update"] as const;
 
 function CopyPath({ value }: { value: string }) {
-  const s = useStyles();
   const [copied, setCopied] = useState(false);
   return (
-    <div className={s.path}>
-      <code className={s.code}>{value}</code>
-      <Button size="small" onClick={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}>
+    <div className="ip-path">
+      <code>{value}</code>
+      <button type="button" className="ip-button ip-small" onClick={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}>
         {t(copied ? "install.copied" : "install.copy")}
-      </Button>
+      </button>
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Steps({ children }: { children: ReactNode }) {
+  return <ol className="ip-steps">{children}</ol>;
+}
+
+/**
+ * La DEV serve solo a chi sviluppa: aprendo il suo indirizzo si trova un rimando alla versione pubblica.
+ * La pagina per installarla si apre aggiungendo ?installa. Non è una protezione: il sito e il repository sono pubblici.
+ */
+const devInstall = BUILD.channel === "dev" && new URLSearchParams(location.search).has("installa");
+const hiddenDev = BUILD.channel === "dev" && !devInstall;
+
+/** Testata e piè di pagina, uguali per la pagina di installazione e per le altre. */
+function Layout({ children }: { children: ReactNode }) {
+  const other = getLanguage() === "it" ? "en" : "it";
   return (
-    <>
-      <h2 className={useStyles().title}>{title}</h2>
-      {children}
-    </>
+    <div className="ip">
+      <header className="ip-header">
+        <div className="ip-wrap">
+          <span className="ip-brand">
+            <img src={logo} alt="" width="38" height="38" />
+            {hiddenDev ? "ESK Neo" : BUILD.name}
+          </span>
+          <nav>
+            <a href={LINKS.website}>{t("app.website")}</a>
+            {/* L'indirizzo con ?lang= si può anche condividere */}
+            <a href={`?${devInstall ? "installa&" : ""}lang=${other}`} hrefLang={other} lang={other}>
+              {other === "it" ? "Italiano" : "English"}
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main>{children}</main>
+      <footer className="ip-footer">
+        <div className="ip-wrap">
+          <span>
+            © 2017-{BUILD.date.slice(0, 4)} Enrico Galli · <a href={LINKS.license}>GNU GPL 3.0</a>
+          </span>
+          <nav>
+            <a href="https://github.com/Excel-Swiss-Knife/esk-online">{t("install.source")}</a>
+            <a href={LINKS.contacts}>{t("info.contacts")}</a>
+            <a href={LINKS.donate}>{t("donate.button")}</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function BetaPage() {
+  return (
+    <Layout>
+      <section className="ip-hero">
+        <div className="ip-wrap ip-narrow">
+          <h1>{BUILD.name}</h1>
+          <p className="ip-lead">{t("install.beta.intro")}</p>
+          <div className="ip-card">
+            <Steps>
+              <li>
+                {t("install.beta.install")} <a href={`../?lang=${getLanguage()}`}>{t("install.beta.link")}</a>
+              </li>
+              <li>{t("install.beta.code")}</li>
+              <li>{t("install.beta.enter")}</li>
+            </Steps>
+            <p className="ip-note">{t("install.beta.back")}</p>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}
+
+function HiddenDevPage() {
+  return (
+    <Layout>
+      <section className="ip-hero">
+        <div className="ip-wrap ip-narrow">
+          <h1>{t("install.hidden.title")}</h1>
+          <p className="ip-lead">{t("install.hidden.text")}</p>
+          <div className="ip-actions">
+            <a className="ip-button ip-primary" href={`../?lang=${getLanguage()}`}>
+              {t("install.hidden.link")}
+            </a>
+          </div>
+        </div>
+      </section>
+    </Layout>
   );
 }
 
 /** Pagina mostrata quando il sito si apre nel browser invece che dentro Excel. */
-export function InstallPage() {
-  const s = useStyles();
+export default function InstallPage() {
   const { name } = BUILD;
-  const beta = BUILD.channel === "beta";
+  const lang = getLanguage();
+  const installer = BUILD.installers?.[lang];
+  useEffect(() => {
+    document.title = `${hiddenDev ? "ESK Neo" : name} - ${t("install.motto")}`;
+  }, [name]);
+  if (BUILD.channel === "beta") return <BetaPage />;
+  if (hiddenDev) return <HiddenDevPage />;
+
   // Download diretto: il file scaricato è l'XML originale, non la pagina del browser
   const manifestButton = (
-    <Button as="a" href="manifest.xml" download={`${name.toLowerCase().replaceAll(" ", "-")}-manifest.xml`}>
+    <a className="ip-button" href="manifest.xml" download={`${name.toLowerCase().replaceAll(" ", "-")}-manifest.xml`}>
       {t("install.download")}
-    </Button>
+    </a>
   );
   return (
-    <div className={s.root}>
-      <Text as="h1" size={700} weight="semibold" style={{ margin: 0 }}>
-        {name}
-      </Text>
-      {beta && <Text>{t("install.beta.intro")}</Text>}
-      <Text>{t("install.intro")}</Text>
-      <Section title={t("install.windows")}>
-        <div>
-          <Button appearance="primary" size="large" as="a" href={BUILD.installer} download={BUILD.installer}>
-            {t("install.windows.download")}
-          </Button>
+    <Layout>
+      <section className="ip-hero">
+        <div className="ip-wrap ip-hero-grid">
+          <div>
+            <h1>{t("install.motto")}</h1>
+            <p className="ip-lead">{t("install.lead")}</p>
+            <div className="ip-actions">
+              <a className="ip-button ip-primary" href="#install">
+                {t("install.go")}
+              </a>
+              <a className="ip-button" href={`demo/?lang=${lang}`}>
+                {t("install.try")}
+              </a>
+            </div>
+            <p className="ip-note">{t("install.free")}</p>
+          </div>
+          <img className="ip-shot" src={lang === "it" ? screenshotIt : screenshotEn} alt={t("install.screenshot")} width="1792" height="828" />
         </div>
-        <ol className={s.steps}>
-          <li>{t("install.windows.open")}</li>
-          <li>{t("install.windows.restart")}</li>
-          <li>{t("install.windows.add", { name })}</li>
-        </ol>
-        <Text>{t("install.windows.done", { name })}</Text>
-        <Text>{t("install.windows.remove")}</Text>
-        <details>
-          <summary className={s.summary}>{t("install.windows.manual")}</summary>
-          <ol className={s.steps}>
-            <li>
-              {t("install.windows.folder")}
-              <CopyPath value={FOLDER} />
-              <div className={s.path}>{manifestButton}</div>
-            </li>
-            <li>{t("install.windows.trust")}</li>
-            <li>
-              {t("install.windows.catalog")}
-              <CopyPath value={CATALOG} />
-            </li>
-            <li>{t("install.windows.restart")}</li>
-            <li>{t("install.windows.add", { name })}</li>
-          </ol>
-        </details>
-      </Section>
-      <Section title={t("install.web")}>
-        <div>{manifestButton}</div>
-        <ol className={s.steps}>
-          <li>{t("install.web.open")}</li>
-          <li>{t("install.web.upload")}</li>
-        </ol>
-        <Text>{t("install.web.done")}</Text>
-        {beta && <Text>{t("install.beta.web")}</Text>}
-      </Section>
-      <Section title={t("install.update")}>
-        <Text>{t("install.update.how")}</Text>
-      </Section>
-      {beta && (
-        <Section title={t("install.beta.back")}>
-          <Text>
-            {t("install.beta.back.how")} <a href="../">{t("install.beta.back.link")}</a>
-          </Text>
-        </Section>
-      )}
-    </div>
+      </section>
+
+      <section className="ip-wrap ip-three">
+        {FEATURES.map((x) => (
+          <div key={x}>
+            <h2>{t(`install.${x}`)}</h2>
+            <p>{t(`install.${x}.text`)}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="ip-band" id="install">
+        <div className="ip-wrap">
+          <h2 className="ip-title">{t("install.title")}</h2>
+          <p className="ip-lead">{t("install.intro")}</p>
+          <div className="ip-two">
+            <div className="ip-card">
+              <h3>{t("install.windows")}</h3>
+              <p className="ip-note">{t("install.compat.windows")}</p>
+              <a className="ip-button ip-primary" href={installer} download={installer}>
+                {t("install.windows.download")}
+              </a>
+              <Steps>
+                <li>{t("install.windows.open")}</li>
+                <li>{t("install.windows.restart")}</li>
+                <li>{t("install.windows.add", { name })}</li>
+              </Steps>
+              <p className="ip-note">{t("install.windows.warning")}</p>
+              <p className="ip-note">{t("install.windows.done", { name })}</p>
+              <p className="ip-note">{t("install.windows.remove")}</p>
+            </div>
+            <div className="ip-column">
+              <div className="ip-card">
+                <h3>{t("install.web")}</h3>
+                <p className="ip-note">{t("install.compat.web")}</p>
+                {manifestButton}
+                <Steps>
+                  <li>{t("install.web.open")}</li>
+                  <li>{t("install.web.upload")}</li>
+                </Steps>
+                <p className="ip-note">{t("install.web.done")}</p>
+              </div>
+              <details className="ip-card">
+                <summary>{t("install.windows.manual")}</summary>
+                <Steps>
+                  <li>
+                    {t("install.windows.folder")}
+                    <CopyPath value={FOLDER} />
+                    <div className="ip-path">{manifestButton}</div>
+                  </li>
+                  <li>{t("install.windows.trust")}</li>
+                  <li>
+                    {t("install.windows.catalog")}
+                    <CopyPath value={CATALOG} />
+                  </li>
+                  <li>{t("install.windows.restart")}</li>
+                  <li>{t("install.windows.add", { name })}</li>
+                </Steps>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="ip-wrap ip-three">
+        {FACTS.map((x) => (
+          <div key={x}>
+            <h2>{t(`install.${x}`)}</h2>
+            <p>{t(`install.${x}.text`)}</p>
+          </div>
+        ))}
+      </section>
+    </Layout>
   );
 }

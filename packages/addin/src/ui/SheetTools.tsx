@@ -1,10 +1,15 @@
 /** Ordina i fogli, Mostra i fogli nascosti, Crea fogli da un elenco. */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Field, Radio, RadioGroup, Select, Text } from "@fluentui/react-components";
-import { addSheets, listSheets, showSheets, sortSheets, type SheetInfo } from "../excel/sheetTools";
+import { buildListPreview, planNewSheets, planSheetOrder } from "@esk/core";
+import { addSheets, listSheets, sheetLabels, showSheets, sortSheets, type SheetInfo } from "../excel/sheetTools";
+import { MAX_SHEETS } from "../excel/splitSheet";
 import { t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, useLive, usePreviewData } from "./Preview";
+
+const someNames = (names: string[]) => names.slice(0, 10).join(", ") + (names.length > 10 ? "…" : "");
 
 /** Fogli della cartella, letti all'apertura e con `reload`. */
 function useSheets() {
@@ -26,6 +31,16 @@ export function SortSheetsTool() {
   const pick = (name: string, fallback: string) => (listed.includes(name) ? name : fallback);
   const first = pick(ends.first, listed[0] ?? "");
   const last = pick(ends.last, listed[listed.length - 1] ?? "");
+
+  const preview = useMemo(() => {
+    if (!sheets.length) return null;
+    const names = sheets.map((x) => x.name);
+    const veryHidden = new Set(sheets.filter((x) => x.visibility === "VeryHidden").map((x) => x.name));
+    const order = planSheetOrder(names, veryHidden, all ? names[0] : first, all ? names[names.length - 1] : last, o.descending);
+    if (!order) return null;
+    const rows = order.names.filter((n) => !veryHidden.has(n)).map((n) => [n, String(listed.indexOf(n) + 1)]);
+    return { moves: order.moves.length, table: buildListPreview([t("splitSheet.preview.sheets"), t("sortSheets.preview.now")], rows) };
+  }, [sheets, all, first, last, o]);
 
   const onRun = () =>
     runner.run(async () => {
@@ -65,6 +80,7 @@ export function SortSheetsTool() {
             </Select>
           </Field>
         ))}
+      <PreviewPanel data={null} table={preview?.table} summary={[t(preview?.moves ? "sortSheets.preview" : "sortSheets.already")]} />
       <RunBar busy={runner.busy} onRun={onRun} outcome={runner.outcome} />
     </div>
   );
@@ -126,11 +142,27 @@ export function AddSheetsTool() {
   const [o, setO] = useState(() => loadOptions("addSheets", { ignoreHidden: false }));
   useEffect(() => saveOptions("addSheets", o), [o]);
 
+  const { data, refresh } = usePreviewData(range.target, o);
+  const sheets = useLive(listSheets, [range.target]);
+  const preview = useMemo(() => {
+    if (!data || !sheets.value) return null;
+    const plan = planNewSheets(sheetLabels(data.grid), sheets.value.map((x) => x.name));
+    return { ...plan, table: buildListPreview([t("splitSheet.preview.sheets")], plan.create.map((n) => [n])) };
+  }, [data, sheets.value]);
+  const summary: string[] = [];
+  if (preview) {
+    if (!preview.create.length) summary.push(t("addSheets.none"));
+    else if (data?.onlyRows === undefined) summary.push(t("splitSheet.count.sheets", { count: preview.create.length }));
+    if (preview.existing.length) summary.push(t("addSheets.existing", { names: someNames(preview.existing) }));
+  }
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
       const { created, existing } = await addSheets(range.target, o.ignoreHidden);
-      const skipped = existing.length ? ` ${t("addSheets.existing", { names: existing.slice(0, 10).join(", ") + (existing.length > 10 ? "…" : "") })}` : "";
+      refresh();
+      sheets.refresh();
+      const skipped = existing.length ? ` ${t("addSheets.existing", { names: someNames(existing) })}` : "";
       return created ? { kind: "success", text: t("splitSheet.done.sheets", { count: created }) + skipped } : { kind: "info", text: t("addSheets.none") + skipped };
     });
 
@@ -139,6 +171,12 @@ export function AddSheetsTool() {
       <Description text={t("addSheets.description")} />
       <RangeField label={t("addSheets.range")} state={range} />
       <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => setO({ ignoreHidden })} />
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={summary}
+        problem={preview && preview.create.length > MAX_SHEETS ? t("addSheets.tooMany", { count: preview.create.length, max: MAX_SHEETS }) : undefined}
+      />
       <RunBar busy={runner.busy} disabled={!range.target} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

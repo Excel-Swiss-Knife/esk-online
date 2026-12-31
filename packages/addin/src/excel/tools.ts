@@ -6,6 +6,7 @@ import {
   columnLetter,
   joinTooLong,
   joinWrites,
+  pickColumns,
   planCells,
   planJoin,
   contiguousBlocksDesc,
@@ -22,12 +23,13 @@ import {
   type SplitOptions,
   type TrimOptions,
 } from "@esk/core";
+import { ownContext } from "./errors";
 import { hiddenCells, loadGrid } from "./grid";
 import { cleanAddress, getRange, type TargetRange } from "./range";
 import { applyWrites } from "./writes";
 
-export async function runTrim(target: TargetRange, opts: TrimOptions & { ignoreHidden?: boolean }): Promise<number> {
-  return Excel.run(async (ctx) => {
+export async function runTrim(target: TargetRange, opts: TrimOptions & { ignoreHidden?: boolean }, run = ownContext): Promise<number> {
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const rng = getRange(ctx, target);
     rng.load("values,formulas");
@@ -40,8 +42,8 @@ export async function runTrim(target: TargetRange, opts: TrimOptions & { ignoreH
 }
 
 /** Esegue uno strumento che trasforma una cella alla volta. Restituisce il numero di celle modificate. */
-export async function runCells(target: TargetRange, transform: CellTransform, ignoreHidden: boolean, includeErrors = false): Promise<number> {
-  return Excel.run(async (ctx) => {
+export async function runCells(target: TargetRange, transform: CellTransform, ignoreHidden: boolean, includeErrors = false, run = ownContext): Promise<number> {
+  return run(async (ctx) => {
     const grid = await loadGrid(ctx, target, ignoreHidden);
     const writes = planCells(grid, transform, includeErrors);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
@@ -56,16 +58,23 @@ export interface JoinRunOptions extends JoinOptions {
   overwrite: boolean;
 }
 
-export type JoinOutcome = { ok: true; count: number } | { ok: false; reason: "tooLong" | "occupied" | "destinationDeleted" };
+/** `removed`: colonne (o righe) eliminate, tutte dentro l'intervallo. */
+export type JoinOutcome = { ok: true; count: number; removed: number } | { ok: false; reason: "tooLong" | "occupied" | "destinationDeleted" };
 
-export async function runJoin(target: TargetRange, opts: JoinRunOptions): Promise<JoinOutcome> {
-  return Excel.run(async (ctx) => {
+/** @param order colonne da unire, relative all'intervallo e nell'ordine voluto; se manca, tutte (solo per colonne, sul posto) */
+export async function runJoin(target: TargetRange, opts: JoinRunOptions, order?: number[], run = ownContext): Promise<JoinOutcome> {
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const byCols = opts.axis === "columns";
-    const plan = planJoin(await loadGrid(ctx, target, opts.ignoreHidden), opts);
+    const loaded = await loadGrid(ctx, target, opts.ignoreHidden);
+    const plan = planJoin(order ? pickColumns(loaded, order) : loaded, opts);
     if (joinTooLong(plan)) return { ok: false, reason: "tooLong" };
 
-    let dest = { row: target.row, col: target.col, rows: byCols ? target.rows : 1, cols: byCols ? 1 : target.cols };
+    if (order) {
+      plan.clear = plan.clear.map((w) => ({ ...w, col: order[w.col] }));
+      plan.remove = plan.remove.map((i) => order[i]).sort((a, b) => a - b);
+    }
+    let dest = { row: target.row, col: target.col + (order?.[0] ?? 0), rows: byCols ? target.rows : 1, cols: byCols ? 1 : target.cols };
     if (!opts.inPlace) {
       const first = sheet.getRange(cleanAddress(opts.destination)).getCell(0, 0);
       first.load("rowIndex,columnIndex");
@@ -78,9 +87,9 @@ export async function runJoin(target: TargetRange, opts: JoinRunOptions): Promis
       if (lost) return { ok: false, reason: "destinationDeleted" };
       if (!opts.overwrite) {
         const destRange = sheet.getRangeByIndexes(dest.row, dest.col, dest.rows, dest.cols);
-        destRange.load("values");
+        destRange.load("formulas");
         await ctx.sync();
-        if (destRange.values.some((r) => r.some((v) => v !== ""))) return { ok: false, reason: "occupied" };
+        if (destRange.formulas.some((r) => r.some((v) => v !== ""))) return { ok: false, reason: "occupied" };
       }
     }
     // Prima si svuotano gli originali, poi si scrive: la destinazione può stare tra le celle svuotate
@@ -91,7 +100,7 @@ export async function runJoin(target: TargetRange, opts: JoinRunOptions): Promis
       else sheet.getRangeByIndexes(target.row + start, 0, count, 1).getEntireRow().delete(Excel.DeleteShiftDirection.up);
     }
     await ctx.sync();
-    return { ok: true, count: plan.results.length };
+    return { ok: true, count: plan.results.length, removed: plan.remove.length };
   });
 }
 
@@ -101,8 +110,8 @@ export interface SplitResult {
   insertedCols: number;
 }
 
-export async function runSplit(target: TargetRange, opts: SplitOptions): Promise<SplitResult> {
-  return Excel.run(async (ctx) => {
+export async function runSplit(target: TargetRange, opts: SplitOptions, run = ownContext): Promise<SplitResult> {
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const src = getRange(ctx, target);
     src.load("values,valueTypes");
@@ -150,13 +159,14 @@ export interface DuplicatesRunOptions {
   color: string;
 }
 
-export async function runDuplicates(target: TargetRange, opts: DuplicatesRunOptions): Promise<DuplicateRowsReport> {
-  return Excel.run(async (ctx) => {
+export async function runDuplicates(target: TargetRange, opts: DuplicatesRunOptions, run = ownContext): Promise<DuplicateRowsReport & { deleted: number }> {
+  return run(async (ctx) => {
     const sheet = ctx.workbook.worksheets.getItem(target.sheet);
     const rng = getRange(ctx, target);
     rng.load("values");
     await ctx.sync();
     const result = findDuplicateRows(rng.values, opts);
+    let deleted = 0;
     const rowRange = (r: number, count = 1) => sheet.getRangeByIndexes(target.row + r, target.col, count, target.cols);
 
     switch (opts.action) {
@@ -176,6 +186,7 @@ export async function runDuplicates(target: TargetRange, opts: DuplicatesRunOpti
           rowRange(start, count).delete(Excel.DeleteShiftDirection.up);
           const inserted = rowRange(target.rows - count, count).insert(Excel.InsertShiftDirection.down);
           inserted.clear(Excel.ClearApplyTo.all);
+          deleted += count;
         }
         break;
       }
@@ -183,6 +194,6 @@ export async function runDuplicates(target: TargetRange, opts: DuplicatesRunOpti
         break;
     }
     await ctx.sync();
-    return result.report;
+    return { ...result.report, deleted };
   });
 }

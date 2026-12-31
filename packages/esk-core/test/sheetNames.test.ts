@@ -18,8 +18,9 @@ describe("nomi dei fogli", () => {
 });
 
 describe("nomi dei file", () => {
-  it("evita caratteri e nomi non ammessi da Windows", () => {
+  it("evita caratteri e nomi non ammessi da Windows o da Excel", () => {
     expect(cleanFileName('a/b:"c".')).toBe("a_b__c_");
+    expect(cleanFileName("Sud: isole [2]")).toBe("Sud_ isole _2_");
     expect(cleanFileName("CON")).toBe("CON_");
     expect(cleanFileName(" . ")).toBe("_");
     expect(uniqueNames(["a", "A"])).toEqual(["a", "A_001"]);

@@ -8,6 +8,7 @@ import {
   planFill,
   planHighlight,
   randomFill,
+  randomText,
   rowsToProcess,
   uniqueList,
   type CellWrite,
@@ -15,19 +16,21 @@ import {
   type EmptyCellsOptions,
   type FillOptions,
   type RandomFillOptions,
+  type RandomTextOptions,
   type UniqueItem,
   type UniqueListOptions,
 } from "@esk/core";
 import { t } from "../i18n";
-import { ToolError, checkStructure } from "./errors";
+import { ToolError, checkStructure, ownContext } from "./errors";
+import { addSheetAfter } from "./newSheet";
 import { hiddenCells, loadGrid } from "./grid";
 import { SHEET_ROWS, getRange, type CellPosition, type TargetRange } from "./range";
 import { applyWrites } from "./writes";
 
 const FORMATS_PER_SYNC = 500;
 
-export async function runFill(target: TargetRange, o: FillOptions): Promise<number> {
-  return Excel.run(async (ctx) => {
+export async function runFill(target: TargetRange, o: FillOptions, run = ownContext): Promise<number> {
+  return run(async (ctx) => {
     const writes = planFill(await loadGrid(ctx, target, true), o);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
     return writes.length;
@@ -37,10 +40,10 @@ export async function runFill(target: TargetRange, o: FillOptions): Promise<numb
 /** Oltre questo numero di celle la scrittura diventa troppo lenta, soprattutto su Excel web. */
 export const MAX_RANDOM_CELLS = 500000;
 
-export async function runRandomFill(target: TargetRange, o: RandomFillOptions, ignoreHidden: boolean): Promise<number> {
+export async function runRandomFill(target: TargetRange, o: RandomFillOptions, ignoreHidden: boolean, rnd: () => number): Promise<number> {
   return Excel.run(async (ctx) => {
     const hidden = ignoreHidden ? await hiddenCells(ctx, target) : undefined;
-    const writes = randomFill(target.rows, target.cols, o)
+    const writes = randomFill(target.rows, target.cols, o, rnd)
       .flatMap((line, row) => line.map((value, col): CellWrite => ({ row, col, value })))
       .filter((w) => !hidden?.(w.row, w.col));
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, writes);
@@ -48,14 +51,50 @@ export async function runRandomFill(target: TargetRange, o: RandomFillOptions, i
   });
 }
 
-/** Svuota le celle che sembrano vuote. Restituisce quante avevano un contenuto invisibile e quante sono state riscritte. */
-export async function runEmptyCells(target: TargetRange, o: EmptyCellsOptions): Promise<{ count: number; written: number }> {
+/** I testi pesano più dei numeri: si limitano le celle e i caratteri in tutto. */
+const MAX_TEXT_CELLS = 100000;
+const MAX_TEXT_CHARS = 10_000_000;
+/** Su Excel web una richiesta non può superare ~5 MB. */
+const CHARS_PER_WRITE = 1_000_000;
+
+/** Quante celle si possono riempire al massimo, secondo quanto può essere lungo ogni testo. */
+export function maxRandomTextCells(o: RandomTextOptions): number {
+  const longest = o.kind === "chars" ? o.maxWords * (o.maxChars + 1) : o.kind === "lorem" ? o.maxLorem : 1;
+  return Math.min(MAX_TEXT_CELLS, Math.floor(MAX_TEXT_CHARS / longest));
+}
+
+export async function runRandomText(target: TargetRange, o: RandomTextOptions, ignoreHidden: boolean, rnd: () => number): Promise<number> {
   return Excel.run(async (ctx) => {
+    const hidden = ignoreHidden ? await hiddenCells(ctx, target) : undefined;
+    const sheet = ctx.workbook.worksheets.getItem(target.sheet);
+    let count = 0;
+    let part: CellWrite[] = [];
+    let chars = 0;
+    const flush = async () => {
+      await applyWrites(ctx, sheet, target, part);
+      count += part.length;
+      part = [];
+      chars = 0;
+    };
+    for (const [row, line] of randomText(target.rows, target.cols, o, rnd).entries()) {
+      line.forEach((text, col) => {
+        if (hidden?.(row, col)) return;
+        // Deve restare testo anche ciò che somiglia a un numero, a una data o a una formula
+        part.push({ row, col, value: literal(text) });
+        chars += text.length;
+      });
+      if (chars >= CHARS_PER_WRITE) await flush();
+    }
+    await flush();
+    return count;
+  });
+}
+
+/** Svuota le celle che sembrano vuote. Restituisce quante avevano un contenuto invisibile e quante sono state riscritte. */
+export async function runEmptyCells(target: TargetRange, o: EmptyCellsOptions, run = ownContext): Promise<{ count: number; written: number }> {
+  return run(async (ctx) => {
     const grid = await loadGrid(ctx, target, false);
-    const rng = getRange(ctx, target);
-    rng.load("valueTypes");
-    await ctx.sync();
-    const plan = planEmptyCells(grid, o, (r, c) => rng.valueTypes[r][c] !== Excel.RangeValueType.empty);
+    const plan = planEmptyCells(grid, o, (r, c) => grid.filled![r][c]);
     await applyWrites(ctx, ctx.workbook.worksheets.getItem(target.sheet), target, plan.writes);
     return { count: plan.count, written: plan.writes.length };
   });
@@ -173,16 +212,7 @@ export async function runUniqueList(target: TargetRange, dest: CellPosition | nu
       return { count: items.length, sheet: dest.sheet };
     }
 
-    await checkStructure(ctx);
-    const source = ctx.workbook.worksheets.getItem(target.sheet);
-    source.load("position");
-    await ctx.sync();
-    const now = new Date();
-    const stamp = [now.getFullYear() % 100, now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("");
-    const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join("");
-    const name = `ESK_UniqueList_${stamp} ${time}`;
-    const sheet = ctx.workbook.worksheets.add(name);
-    sheet.position = source.position + 1;
+    const { sheet, name } = await addSheetAfter(ctx, target.sheet, "ESK_UniqueList");
     await writeItems(ctx, sheet, { row: 0, col: 0 }, items);
     sheet.getRange("A:A").format.autofitColumns();
     sheet.activate();

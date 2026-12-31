@@ -1,0 +1,308 @@
+/* Pagina aperta nel browser: colori e caratteri di eskneo.com. Il riquadro in Excel usa invece Fluent UI e non carica questo file. */
+@font-face {
+  font-family: "Outfit";
+  src: url("/assets/fonts/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("/assets/fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+}
+
+.ip {
+  --blue: #1c5796;
+  --navy: #123a6b;
+  --ink: #12243a;
+  --text: #3d4651;
+  --line: #dde6ef;
+  --tint: #f3f8fd;
+  color: var(--text);
+  background: #fff;
+  font: 400 17px/1.6 Figtree, "Segoe UI", system-ui, sans-serif;
+}
+.ip *,
+.ip *::before {
+  box-sizing: border-box;
+}
+.ip-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.ip-narrow {
+  max-width: 760px;
+}
+.ip h1,
+.ip h2,
+.ip h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Outfit, "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ip h1 {
+  font-size: clamp(36px, 4.6vw, 54px);
+  letter-spacing: -0.02em;
+}
+.ip h2 {
+  font-size: 22px;
+}
+.ip h2.ip-title {
+  font-size: clamp(28px, 3.4vw, 38px);
+  letter-spacing: -0.01em;
+}
+.ip h3 {
+  font-size: 24px;
+}
+.ip p {
+  margin: 0;
+}
+.ip a {
+  color: var(--blue);
+}
+.ip :focus-visible {
+  outline: 3px solid #55aef0;
+  outline-offset: 2px;
+}
+
+.ip-header .ip-wrap,
+.ip-footer .ip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 16px;
+}
+.ip nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.ip nav a {
+  padding: 6px 0;
+  text-decoration: none;
+}
+.ip nav a:hover {
+  text-decoration: underline;
+}
+.ip-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 600 23px/1 Outfit, "Segoe UI", system-ui, sans-serif;
+}
+.ip-footer {
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.ip-hero,
+.ip-band {
+  background: var(--tint);
+  border-block: 1px solid var(--line);
+}
+.ip-hero {
+  padding: 64px 0;
+}
+.ip-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 48px;
+}
+.ip-lead {
+  max-width: 62ch;
+  font-size: 19px;
+}
+.ip h1 + .ip-lead {
+  margin-top: 20px;
+}
+.ip-title + .ip-lead {
+  margin-top: 12px;
+}
+.ip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0 16px;
+}
+.ip-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -18px rgb(18 58 107 / 35%);
+}
+.ip-note {
+  font-size: 15px;
+}
+
+.ip .ip-button {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 1px solid #b9cadb;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--navy);
+  font: 600 17px/1.3 Figtree, "Segoe UI", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ip .ip-button:hover {
+  border-color: var(--blue);
+}
+.ip .ip-primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.ip .ip-primary:hover {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+.ip .ip-small {
+  padding: 5px 12px;
+  font-size: 15px;
+}
+
+.ip-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  padding-block: 56px;
+}
+.ip-three p {
+  margin-top: 10px;
+}
+
+.ip-band {
+  padding: 56px 0;
+}
+.ip-two {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 32px;
+}
+.ip-column {
+  display: grid;
+  gap: 24px;
+}
+.ip-card {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.ip-lead + .ip-card {
+  margin-top: 28px;
+}
+.ip-card h3 + .ip-note {
+  margin: 6px 0 20px;
+}
+.ip-steps + .ip-note,
+.ip-card .ip-note + .ip-note {
+  margin-top: 12px;
+}
+.ip-steps + .ip-note {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ip-steps {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.ip-steps li {
+  position: relative;
+  min-height: 30px;
+  padding: 1px 0 0 44px;
+  counter-increment: step;
+}
+.ip-steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e1eefa;
+  color: var(--navy);
+  font: 600 16px/30px Outfit, "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+.ip summary {
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ip-card > .ip-steps:first-child {
+  margin-top: 0;
+}
+.ip details .ip-steps {
+  margin-bottom: 0;
+}
+.ip-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ip-path code {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--ink);
+  font: 15px/1.5 Consolas, ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .ip-hero {
+    padding: 40px 0;
+  }
+  .ip-hero-grid,
+  .ip-three,
+  .ip-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ip-hero-grid {
+    gap: 32px;
+  }
+  .ip-three {
+    gap: 28px;
+    padding-block: 40px;
+  }
+  .ip-band {
+    padding: 40px 0;
+  }
+  .ip-card {
+    padding: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, Combobox, Field, Input, Option, Text, makeStyles, tokens } from "@fluentui/react-components";
-import { ANSI_CHARS, mergeSubsFile, readCell, recodeTransform, serializeSubs, type RecodeOptions, type Substitution } from "@esk/core";
+import { mergeSubsFile, readCell, recodeTransform, serializeSubs, type RecodeOptions, type Substitution } from "@esk/core";
 import { loadWholeGrid } from "../excel/grid";
 import type { TargetRange } from "../excel/range";
 import { t } from "../i18n";
 import { CellTool } from "./CellTool";
 import { useStyles } from "./common";
+import { download, readTextFile, toAnsi } from "./files";
 
 const DEFAULTS: RecodeOptions = { subs: [], wholeCell: true, caseSensitive: false };
 /** Oltre questo numero l'elenco a discesa sarebbe inutilizzabile: si può comunque digitare. */
@@ -26,23 +27,6 @@ async function distinctValues(target: TargetRange): Promise<string[]> {
   );
   seen.delete("");
   return [...seen].sort((a, b) => a.localeCompare(b, "it", { numeric: true }));
-}
-
-/** ESK desktop legge e scrive i file .sub in ANSI (Windows-1252). */
-function toAnsi(s: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from([...s], (ch) => {
-    const i = ANSI_CHARS.indexOf(ch);
-    return i < 0 ? 63 : i;
-  });
-}
-
-async function readSubsFile(file: File): Promise<string> {
-  const bytes = await file.arrayBuffer();
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder("windows-1252").decode(bytes);
-  }
 }
 
 function SubsEditor({ subs, target, onChange }: { subs: Substitution[]; target: TargetRange | null; onChange: (s: Substitution[]) => void }) {
@@ -74,12 +58,7 @@ function SubsEditor({ subs, target, onChange }: { subs: Substitution[]; target: 
   const options = values.filter((v) => !subs.some((x) => x.from === v) && v.toLowerCase().includes(from.toLowerCase())).slice(0, MAX_VALUES);
 
   const exportFile = () => {
-    const url = URL.createObjectURL(new Blob([toAnsi(serializeSubs(subs))], { type: "text/plain" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Replace_list.sub";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    download("Replace_list.sub", toAnsi(serializeSubs(subs)), "text/plain");
   };
 
   return (
@@ -136,7 +115,7 @@ function SubsEditor({ subs, target, onChange }: { subs: Substitution[]; target: 
           const f = e.target.files?.[0];
           e.target.value = "";
           if (!f) return;
-          const merged = mergeSubsFile(subs, await readSubsFile(f));
+          const merged = mergeSubsFile(subs, await readTextFile(f));
           setNote(t("recode.imported", { count: merged.length - subs.length }));
           onChange(merged);
         }}

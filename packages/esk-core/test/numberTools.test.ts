@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addLeadingZeros, leadingZerosTransform, parseNumber, planCells, roundNumber, roundTransform, textToNumberTransform } from "../src";
+import { addLeadingZeros, isTooLongNumber, leadingZerosTransform, parseNumber, planCells, roundNumber, roundTransform, textToNumberTransform } from "../src";
 
 describe("Testo in numeri", () => {
   it("separatori italiani, inglesi e personalizzati", () => {
@@ -18,6 +18,18 @@ describe("Testo in numeri", () => {
   });
   it("rifiuta ciò che non è un numero", () => {
     for (const s of ["", "abc", "192.168.1.1", "1.23", "-", ",", "01/02/2026", "1,2,3"]) expect(parseNumber(s, ",", ".")).toBeNull();
+  });
+  it("lascia testo i codici con più di 15 cifre, che Excel troncherebbe", () => {
+    const o = { direction: "toNumber", decimal: ",", thousands: "." } as const;
+    const values = ["1234567890123456789", "1234567890123456", "1.234.567.890.123.456", "123456789012345", "000000000000000012", "0,12345678901234567890", "abc"];
+    const left: number[] = [];
+    const transform = textToNumberTransform(o);
+    const changes = planCells({ values: values.map((v) => [v]) }, (cell) => {
+      if (isTooLongNumber(cell, o)) left.push(values.indexOf(cell.value as string));
+      return transform(cell);
+    });
+    expect(changes.map((w) => [w.row, w.value])).toEqual([[3, 123456789012345], [4, 12], [5, 0.12345678901234568]]);
+    expect(left).toEqual([0, 1, 2]);
   });
   it("converte nei due sensi", () => {
     const toNum = textToNumberTransform({ direction: "toNumber", decimal: ",", thousands: "." });

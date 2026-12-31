@@ -31,28 +31,41 @@ export type ToolId =
   | "compact"
   | "shuffle"
   | "randomFill"
+  | "randomText"
   | "ifError"
   | "replaceResult"
   | "splitSheet"
+  | "unpivot"
+  | "sql"
+  | "copyAs"
   | "sheetIndex"
   | "addSheets"
   | "sortSheets"
   | "showSheets";
 
-export type Category = "text" | "numbers" | "rows" | "cells" | "sheets";
+export type Category = "text" | "numbers" | "rows" | "cells" | "sheets" | "exchange";
 
-/** Elenco completo o di una sola categoria. */
-export type ListId = "home" | `category-${Category}`;
+/** Elenco completo, di una sola categoria, dei soli preferiti o delle sole Ricette. */
+export type ListId = "home" | "favorites" | "recipes" | `category-${Category}`;
 
-/** Schermata del riquadro: un elenco o uno strumento. */
-export type ViewId = ListId | ToolId;
+/** Schermata del riquadro: un elenco, le informazioni sul programma o uno strumento. */
+export type ViewId = ListId | OtherView | ToolId;
+
+/** Schermate che non sono né elenchi né strumenti: informazioni, avvio di una registrazione, uso e modifica di una Ricetta. */
+const OTHER_VIEWS = ["info", "record", "recipe", "recipeEdit"] as const;
+type OtherView = (typeof OTHER_VIEWS)[number];
 
 export function isList(view: ViewId): view is ListId {
-  return view === "home" || view.startsWith("category-");
+  return view === "home" || view === "favorites" || view === "recipes" || view.startsWith("category-");
+}
+
+export function isTool(view: ViewId): view is ToolId {
+  return !isList(view) && !(OTHER_VIEWS as readonly string[]).includes(view);
 }
 
 type Listener = (view: ViewId, notice: string | null) => void;
 let current: ViewId = "home";
+let currentNotice: string | null = null;
 let lastList: ListId = "home";
 const listeners = new Set<Listener>();
 
@@ -60,15 +73,24 @@ export function getView(): ViewId {
   return current;
 }
 
+/** Messaggio della schermata attiva: un comando può averlo scritto prima che il riquadro fosse disegnato. */
+export function getNotice(): string | null {
+  return currentNotice;
+}
+
 /** Elenco da cui si è arrivati allo strumento, per tornare indietro. */
 export function getLastList(): ListId {
   return lastList;
 }
 
+/** Da dove si gestiscono le Ricette: il loro elenco, se si è arrivati da lì, altrimenti quello completo. */
+export const recipesHome = (): ListId => (lastList === "recipes" ? "recipes" : "home");
+
 /** @param notice messaggio da mostrare sopra lo strumento, per i comandi del clic destro che non hanno potuto lavorare */
 export function setView(view: ViewId, notice: string | null = null): void {
   if (isList(view)) lastList = view;
   current = view;
+  currentNotice = notice;
   listeners.forEach((l) => l(view, notice));
 }
 
@@ -79,7 +101,7 @@ export function subscribeView(l: Listener): () => void {
 
 /**
  * Tutte le versioni stanno sullo stesso sito e condividono l'archivio. I dati della DEV vanno tenuti separati;
- * la BETA prende il posto della pubblica (e viceversa) e ne eredita preferiti e opzioni.
+ * la BETA prende il posto della pubblica e ne eredita preferiti e opzioni.
  */
 const storagePrefix = BUILD.channel === "dev" ? "esk-dev" : "esk";
 
@@ -91,22 +113,38 @@ export function read(key: string): unknown {
   }
 }
 
-export function write(key: string, value: unknown): void {
+/** Restituisce false se l'archiviazione non è disponibile o è piena. */
+export function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(`${storagePrefix}.${key}`, JSON.stringify(value));
+    return true;
   } catch {
-    /* archiviazione non disponibile: si ignora */
+    return false;
   }
+}
+
+/** Opzioni di un passaggio di una Ricetta che si sta modificando: prendono il posto di quelle dell'ultimo utilizzo. */
+let editedOptions: { tool: ToolId; options: object } | null = null;
+
+export function editOptions(tool: ToolId, options: object): void {
+  editedOptions = { tool, options };
+}
+
+/** Le opzioni come sono ora nella maschera; poi le maschere tornano a quelle dell'ultimo utilizzo. */
+export const getEditedOptions = () => editedOptions?.options;
+export function stopEditingOptions(): void {
+  editedOptions = null;
 }
 
 /** Opzioni dell'ultimo utilizzo, come "Ultime" in ESK desktop. Restano nel browser dell'utente. */
 export function loadOptions<T>(tool: ToolId, defaults: T): T {
-  const saved = read(`options.${tool}`);
+  const saved = editedOptions?.tool === tool ? editedOptions.options : read(`options.${tool}`);
   return saved ? { ...defaults, ...saved } : defaults;
 }
 
 export function saveOptions<T>(tool: ToolId, options: T): void {
-  write(`options.${tool}`, options);
+  if (editedOptions?.tool === tool) editedOptions = { tool, options: options as object };
+  else write(`options.${tool}`, options);
 }
 
 /**

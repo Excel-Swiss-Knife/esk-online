@@ -16,6 +16,12 @@ function toRect(range: Excel.Range): Rect {
   return { row: range.rowIndex, col: range.columnIndex, rows: range.rowCount, cols: range.columnCount };
 }
 
+/** Lo stesso intervallo con posizione o dimensioni diverse. */
+export function resized(target: TargetRange, more: Partial<Rect>): TargetRange {
+  const x = { ...target, ...more };
+  return { ...x, address: rectText(x) };
+}
+
 const RECT_PROPS = "rowIndex,columnIndex,rowCount,columnCount";
 
 export const SHEET_ROWS = 1048576;
@@ -97,6 +103,19 @@ export async function rangeFromSelection(opts: SelectionOptions & { selectIt?: b
   });
 }
 
+/** Seleziona `after` se nel foglio è ancora selezionato `before`: una selezione diversa è dell'utente e non si tocca. */
+export async function moveSelection(before: TargetRange, after: TargetRange): Promise<void> {
+  await Excel.run(async (ctx) => {
+    const sel = ctx.workbook.getSelectedRange();
+    sel.load(RECT_PROPS);
+    sel.worksheet.load("name");
+    await ctx.sync();
+    if (sel.worksheet.name !== before.sheet || rectText(toRect(sel)) !== rectText(before)) return;
+    getRange(ctx, after).select();
+    await ctx.sync();
+  });
+}
+
 /** Indirizzo completo del nome del foglio, es. 'Foglio 1'!A1:C20. */
 export function fullAddress(t: { sheet: string; address: string }): string {
   return `${/^[\p{L}_][\p{L}\d_]*$/u.test(t.sheet) ? t.sheet : quoteSheetName(t.sheet)}!${t.address}`;
@@ -156,10 +175,10 @@ export async function selectedCellAddress(): Promise<string> {
   });
 }
 
-/** Area usata dell'intero foglio attivo (opzione "Intero foglio"). */
-export async function usedRangeOfActiveSheet(clip?: Clip): Promise<TargetRange | null> {
+/** Area usata dell'intero foglio attivo (opzione "Intero foglio") o di quello indicato. */
+export async function usedRangeOfActiveSheet(clip?: Clip, name?: string): Promise<TargetRange | null> {
   return Excel.run(async (ctx) => {
-    const sheet = ctx.workbook.worksheets.getActiveWorksheet();
+    const sheet = name === undefined ? ctx.workbook.worksheets.getActiveWorksheet() : ctx.workbook.worksheets.getItem(name);
     sheet.load("name");
     const used = sheet.getUsedRangeOrNullObject(true);
     used.load(RECT_PROPS);
@@ -188,5 +207,25 @@ export function onSelectionChanged(handler: () => void): () => void {
   }
   return () => {
     selectionListeners.delete(handler);
+  };
+}
+
+const changeListeners = new Set<() => void>();
+let changeHandlerAdded = false;
+
+/** Avvisa quando cambia il contenuto di un foglio, anche con Ctrl+Z. Dove manca ExcelApi 1.9 non avvisa mai. */
+export function onContentChanged(handler: () => void): () => void {
+  changeListeners.add(handler);
+  if (!changeHandlerAdded && Office.context.requirements.isSetSupported("ExcelApi", "1.9")) {
+    changeHandlerAdded = true;
+    Excel.run(async (ctx) => {
+      ctx.workbook.worksheets.onChanged.add(async () => changeListeners.forEach((l) => l()));
+      await ctx.sync();
+    }).catch(() => {
+      changeHandlerAdded = false;
+    });
+  }
+  return () => {
+    changeListeners.delete(handler);
   };
 }
