@@ -206,7 +206,7 @@ In ESK desktop non esistono. Una Routine è una sequenza di strumenti che si reg
 ### Preferiti e Routine sulla barra (0.14.0)
 - Il gruppo "I miei strumenti" ha due pulsanti, che aprono il riquadro sui soli preferiti o sulle sole Routine (`openFavorites`, `openRoutines`). Mentre si registra una Routine il secondo apre l'elenco completo, perché servono gli strumenti.
 - I pulsanti di una barra sono fissi: i singoli preferiti non possono comparirvi uno per uno.
-- È un gruppo a parte perché "Strumenti" ha già i 6 pulsanti ammessi.
+- È un gruppo a parte: vedi "Pulsanti grandi sulla barra".
 
 ### Genera codice SQL (INSERT) (0.11.0)
 Riferimento: `frmGenerateSQL` di ESK 27.0.0. La logica è in `esk-core/src/sql.ts`.
@@ -244,7 +244,12 @@ Riferimenti: `frmCopyRangeAs`, `RangeToTxt` e `frmExportRangeToASCII` di ESK 27.
 - Non portata: la divisione della tabella ASCII secondo le interruzioni di pagina.
 
 ### Importa ed esporta (0.14.2)
-- Pulsante della barra in un gruppo a parte (`openCategoryExchange`), perché "Strumenti" ha già i 6 pulsanti ammessi, e voce "Copia come..." nel clic destro (`openCopyAs`).
+- Pulsante della barra in un gruppo a parte (`openCategoryExchange`) e voce "Copia come..." nel clic destro (`openCopyAs`).
+
+### Pulsanti grandi sulla barra (0.15.1)
+- La dimensione delle icone non si imposta nel manifest: la decide Excel. Con più di tre pulsanti in un gruppo ne può mostrare alcuni piccoli ([Microsoft](https://learn.microsoft.com/office/dev/add-ins/design/add-in-commands)).
+- Per questo "Strumenti" è diviso in due: "Strumenti" (Tutti gli strumenti, Testo, Numeri) e "Foglio di lavoro" (Righe e colonne, Celle, Fogli). Nessun gruppo ha più di tre pulsanti.
+- Se la finestra è stretta Excel li rimpicciolisce comunque. Microsoft consiglia al massimo sei gruppi per scheda: ora sono cinque.
 
 ## Confronto con le funzioni integrate di Excel
 
@@ -328,6 +333,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Genera codice SQL: date, numeri con decimali e testi con apostrofi; "Copia" e "Salva in file .sql" su web e desktop; il codice funziona nel database; preset `.cpr` di ESK desktop.
 - [ ] Riempi con testo casuale: nomi, caratteri (solo cifre: restano testo) e Lorem ipsum; "Rimescola"; Ctrl+Z.
 - [ ] "Importa ed esporta" sulla barra e "Copia come..." nel clic destro compaiono dopo Ripara + Aggiungi e aprono il riquadro.
+- [ ] Con la finestra a tutto schermo i pulsanti della barra sono tutti grandi, anche "Righe e colonne", "Celle" e "Fogli" (0.15.1, dopo Ripara + Aggiungi).
 - [ ] Copia come: ogni formato incollato in un altro programma; date e decimali; righe filtrate; "Copia" e "Salva" su web e desktop.
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
 - [ ] Tema scuro di Office: il riquadro è leggibile.
