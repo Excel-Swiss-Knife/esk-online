@@ -12,8 +12,15 @@ export class ToolError extends Error {
   }
 }
 
+/** Errori di Excel che dipendono dalla situazione e non dal programma. Tutti gli altri restano imprevisti. */
+function expected(e: unknown): unknown {
+  // Excel rifiuta ogni operazione mentre l'utente sta scrivendo in una cella
+  return (e as { code?: unknown } | null)?.code === "InvalidOperationInCellEditMode" ? new ToolError("common.cellEditing") : e;
+}
+
 /** Messaggio di un errore, senza la frase introduttiva. */
-export function errorMessage(e: unknown): string {
+export function errorMessage(error: unknown): string {
+  const e = expected(error);
   if (e instanceof ToolError) return t(e.key, e.params);
   return e instanceof Error ? e.message : String(e);
 }
@@ -25,7 +32,8 @@ export function placeName(view: ViewId): string {
 }
 
 /** Che cosa dire all'utente. Gli errori previsti si spiegano da soli; gli altri hanno i dettagli da segnalare. */
-export function explain(e: unknown, where: string): Notice {
+export function explain(error: unknown, where: string): Notice {
+  const e = expected(error);
   if (e instanceof ToolError) return { text: errorMessage(e) };
   return { text: t("common.error", { message: errorMessage(e) }), details: errorDetails(e, where) };
 }

@@ -232,6 +232,7 @@
   "common.wholeSheet": "Intero foglio",
   "common.done": "Fatto.",
   "common.error": "Si è verificato un errore: {message}",
+  "common.cellEditing": "Stai ancora scrivendo in una cella: premi Invio per confermare, oppure Esc, e riprova.",
   "common.cellsChanged": "{count} celle modificate.",
   "common.nothingToDo": "Nessuna cella da modificare.",
   "common.structureProtected": "La struttura della cartella di lavoro è protetta: rimuovi la protezione (Revisione → Proteggi cartella di lavoro) e riprova.",

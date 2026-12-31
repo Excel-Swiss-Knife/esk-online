@@ -232,6 +232,7 @@
   "common.wholeSheet": "Whole sheet",
   "common.done": "Done.",
   "common.error": "An error occurred: {message}",
+  "common.cellEditing": "You are still editing a cell: press Enter to confirm, or Esc, and try again.",
   "common.cellsChanged": "Cells changed: {count}.",
   "common.nothingToDo": "No cells to change.",
   "common.structureProtected": "The workbook structure is protected: remove the protection (Review → Protect Workbook) and try again.",
