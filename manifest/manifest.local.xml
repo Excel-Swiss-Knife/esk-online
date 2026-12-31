@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd9</Id>
-  <Version>1.0.14.2</Version>
+  <Version>1.0.15.0</Version>
   <ProviderName>Enrico Galli</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ESK Neo (locale)"/>
@@ -14,7 +14,7 @@
   </Description>
   <IconUrl DefaultValue="https://localhost:3000/assets/esk-online-blue-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/esk-online-blue-64.png"/>
-  <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+  <SupportUrl DefaultValue="https://www.eskneo.com/contatti/"/>
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
@@ -549,7 +549,7 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/index.html"/>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://www.eskneo.com/help/"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Neo (locale)"/>

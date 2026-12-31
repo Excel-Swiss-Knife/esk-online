@@ -5,16 +5,16 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>4969434b-5a1c-476f-90e1-fb490688dfd8</Id>
-  <Version>1.0.14.2</Version>
+  <Version>1.0.15.0</Version>
   <ProviderName>Enrico Galli</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ESK Neo"/>
   <Description DefaultValue="ESK Neo: tools to transform your data in Excel.">
     <Override Locale="it-IT" Value="ESK Neo: strumenti per trasformare i dati in Excel."/>
   </Description>
-  <IconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-blue-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-blue-64.png"/>
-  <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+  <IconUrl DefaultValue="https://app.eskneo.com/assets/esk-online-blue-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://app.eskneo.com/assets/esk-online-blue-64.png"/>
+  <SupportUrl DefaultValue="https://www.eskneo.com/contatti/"/>
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
@@ -26,7 +26,7 @@
     </Sets>
   </Requirements>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
+    <SourceLocation DefaultValue="https://app.eskneo.com/index.html"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -510,46 +510,46 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-blue-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-blue-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/esk-online-blue-80.png"/>
-        <bt:Image id="Category.Text.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-blue-16.png"/>
-        <bt:Image id="Category.Text.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-blue-32.png"/>
-        <bt:Image id="Category.Text.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-text-blue-80.png"/>
-        <bt:Image id="Category.Numbers.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-blue-16.png"/>
-        <bt:Image id="Category.Numbers.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-blue-32.png"/>
-        <bt:Image id="Category.Numbers.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-numbers-blue-80.png"/>
-        <bt:Image id="Category.Rows.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-blue-16.png"/>
-        <bt:Image id="Category.Rows.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-blue-32.png"/>
-        <bt:Image id="Category.Rows.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-rows-blue-80.png"/>
-        <bt:Image id="Category.Cells.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-cells-blue-16.png"/>
-        <bt:Image id="Category.Cells.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-cells-blue-32.png"/>
-        <bt:Image id="Category.Cells.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-cells-blue-80.png"/>
-        <bt:Image id="Category.Sheets.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-16.png"/>
-        <bt:Image id="Category.Sheets.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-32.png"/>
-        <bt:Image id="Category.Sheets.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-sheets-blue-80.png"/>
-        <bt:Image id="Category.Exchange.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-exchange-blue-16.png"/>
-        <bt:Image id="Category.Exchange.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-exchange-blue-32.png"/>
-        <bt:Image id="Category.Exchange.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-exchange-blue-80.png"/>
-        <bt:Image id="Favorites.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-16.png"/>
-        <bt:Image id="Favorites.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-32.png"/>
-        <bt:Image id="Favorites.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-favorites-blue-80.png"/>
-        <bt:Image id="Routines.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-16.png"/>
-        <bt:Image id="Routines.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-32.png"/>
-        <bt:Image id="Routines.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-routines-blue-80.png"/>
-        <bt:Image id="Site.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-16.png"/>
-        <bt:Image id="Site.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-32.png"/>
-        <bt:Image id="Site.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-site-blue-80.png"/>
-        <bt:Image id="Donate.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-donate-blue-16.png"/>
-        <bt:Image id="Donate.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-donate-blue-32.png"/>
-        <bt:Image id="Donate.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-donate-blue-80.png"/>
-        <bt:Image id="Info.16" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-info-blue-16.png"/>
-        <bt:Image id="Info.32" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-info-blue-32.png"/>
-        <bt:Image id="Info.80" DefaultValue="https://excel-swiss-knife.github.io/esk-online/assets/menu-info-blue-80.png"/>
+        <bt:Image id="Icon.16" DefaultValue="https://app.eskneo.com/assets/esk-online-blue-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://app.eskneo.com/assets/esk-online-blue-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://app.eskneo.com/assets/esk-online-blue-80.png"/>
+        <bt:Image id="Category.Text.16" DefaultValue="https://app.eskneo.com/assets/menu-text-blue-16.png"/>
+        <bt:Image id="Category.Text.32" DefaultValue="https://app.eskneo.com/assets/menu-text-blue-32.png"/>
+        <bt:Image id="Category.Text.80" DefaultValue="https://app.eskneo.com/assets/menu-text-blue-80.png"/>
+        <bt:Image id="Category.Numbers.16" DefaultValue="https://app.eskneo.com/assets/menu-numbers-blue-16.png"/>
+        <bt:Image id="Category.Numbers.32" DefaultValue="https://app.eskneo.com/assets/menu-numbers-blue-32.png"/>
+        <bt:Image id="Category.Numbers.80" DefaultValue="https://app.eskneo.com/assets/menu-numbers-blue-80.png"/>
+        <bt:Image id="Category.Rows.16" DefaultValue="https://app.eskneo.com/assets/menu-rows-blue-16.png"/>
+        <bt:Image id="Category.Rows.32" DefaultValue="https://app.eskneo.com/assets/menu-rows-blue-32.png"/>
+        <bt:Image id="Category.Rows.80" DefaultValue="https://app.eskneo.com/assets/menu-rows-blue-80.png"/>
+        <bt:Image id="Category.Cells.16" DefaultValue="https://app.eskneo.com/assets/menu-cells-blue-16.png"/>
+        <bt:Image id="Category.Cells.32" DefaultValue="https://app.eskneo.com/assets/menu-cells-blue-32.png"/>
+        <bt:Image id="Category.Cells.80" DefaultValue="https://app.eskneo.com/assets/menu-cells-blue-80.png"/>
+        <bt:Image id="Category.Sheets.16" DefaultValue="https://app.eskneo.com/assets/menu-sheets-blue-16.png"/>
+        <bt:Image id="Category.Sheets.32" DefaultValue="https://app.eskneo.com/assets/menu-sheets-blue-32.png"/>
+        <bt:Image id="Category.Sheets.80" DefaultValue="https://app.eskneo.com/assets/menu-sheets-blue-80.png"/>
+        <bt:Image id="Category.Exchange.16" DefaultValue="https://app.eskneo.com/assets/menu-exchange-blue-16.png"/>
+        <bt:Image id="Category.Exchange.32" DefaultValue="https://app.eskneo.com/assets/menu-exchange-blue-32.png"/>
+        <bt:Image id="Category.Exchange.80" DefaultValue="https://app.eskneo.com/assets/menu-exchange-blue-80.png"/>
+        <bt:Image id="Favorites.16" DefaultValue="https://app.eskneo.com/assets/menu-favorites-blue-16.png"/>
+        <bt:Image id="Favorites.32" DefaultValue="https://app.eskneo.com/assets/menu-favorites-blue-32.png"/>
+        <bt:Image id="Favorites.80" DefaultValue="https://app.eskneo.com/assets/menu-favorites-blue-80.png"/>
+        <bt:Image id="Routines.16" DefaultValue="https://app.eskneo.com/assets/menu-routines-blue-16.png"/>
+        <bt:Image id="Routines.32" DefaultValue="https://app.eskneo.com/assets/menu-routines-blue-32.png"/>
+        <bt:Image id="Routines.80" DefaultValue="https://app.eskneo.com/assets/menu-routines-blue-80.png"/>
+        <bt:Image id="Site.16" DefaultValue="https://app.eskneo.com/assets/menu-site-blue-16.png"/>
+        <bt:Image id="Site.32" DefaultValue="https://app.eskneo.com/assets/menu-site-blue-32.png"/>
+        <bt:Image id="Site.80" DefaultValue="https://app.eskneo.com/assets/menu-site-blue-80.png"/>
+        <bt:Image id="Donate.16" DefaultValue="https://app.eskneo.com/assets/menu-donate-blue-16.png"/>
+        <bt:Image id="Donate.32" DefaultValue="https://app.eskneo.com/assets/menu-donate-blue-32.png"/>
+        <bt:Image id="Donate.80" DefaultValue="https://app.eskneo.com/assets/menu-donate-blue-80.png"/>
+        <bt:Image id="Info.16" DefaultValue="https://app.eskneo.com/assets/menu-info-blue-16.png"/>
+        <bt:Image id="Info.32" DefaultValue="https://app.eskneo.com/assets/menu-info-blue-32.png"/>
+        <bt:Image id="Info.80" DefaultValue="https://app.eskneo.com/assets/menu-info-blue-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://excel-swiss-knife.github.io/esk-online/index.html"/>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://app.eskneo.com/index.html"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://www.eskneo.com/help/"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Neo"/>

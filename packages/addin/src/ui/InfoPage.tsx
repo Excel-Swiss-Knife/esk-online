@@ -1,7 +1,7 @@
 import { Field, Select, Text, makeStyles, tokens } from "@fluentui/react-components";
 import { BUILD } from "../build";
 import { chooseLanguage, chosenLanguage, getLanguage, t, type Language, type TextKey } from "../i18n";
-import { LINKS } from "../links";
+import { LAUNCHED, LINKS } from "../links";
 import { thankReminder } from "../reminder";
 import { useStyles } from "./common";
 import { ExternalLink } from "./ExternalLink";
@@ -43,6 +43,7 @@ export function InfoPage() {
       <div className={`${s.section} ${ps.links}`}>
         <ExternalLink href={LINKS.contacts}>{t("info.contacts")}</ExternalLink>
         <ExternalLink href={LINKS.website}>{t("app.website")}</ExternalLink>
+        {LAUNCHED && <ExternalLink href={LINKS.newsletter}>{t("info.newsletter")}</ExternalLink>}
         <ExternalLink href={LINKS.donate} onOpen={thankReminder}>
           {t("donate.button")}
         </ExternalLink>

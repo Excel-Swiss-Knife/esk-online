@@ -23,7 +23,7 @@
   </Description>
   <IconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-32.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}assets/esk-online-blue-64.png"/>
-  <SupportUrl DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+  <SupportUrl DefaultValue="https://www.eskneo.com/contatti/"/>
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
@@ -558,7 +558,7 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}index.html"/>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/Excel-Swiss-Knife/excelswissknife"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://www.eskneo.com/help/"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="ESK Neo{{NAME_SUFFIX}}"/>
