@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ESK Donazioni
  * Description: Elenco pubblico delle donazioni, con i nomi mascherati, aggiornato da solo da PayPal e Ko-fi. Shortcode: [esk_donazioni] e [esk_donazioni_top].
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  *
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ESK_DN_VER = '1.0.0';
+const ESK_DN_VER = '1.0.1';
 
 function esk_dn_table() {
 	global $wpdb;
@@ -250,7 +250,8 @@ function esk_dn_css() {
 	$done = true;
 	return '<style>
 .esk-dn{--c:var(--theme-palette-color-1,#1c5796);--ink:var(--theme-palette-color-4,#12243a);--soft:#55637a;--line:#dde6ef;color:var(--ink)}
-.esk-dn-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.esk-dn-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+.esk-dn [hidden]{display:none!important}
 .esk-dn button{font:inherit;font-size:.92em;line-height:1.3;padding:8px 16px;min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--c);cursor:pointer}
 .esk-dn button:hover{border-color:var(--c)}
 .esk-dn button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
