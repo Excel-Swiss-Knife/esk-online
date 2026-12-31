@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ESK Donazioni
  * Description: Elenco pubblico delle donazioni, con i nomi mascherati, aggiornato da solo da PayPal e Ko-fi. Shortcode: [esk_donazioni] e [esk_donazioni_top].
- * Version: 1.3.0
+ * Version: 1.3.1
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  *
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ESK_DN_VER = '1.3.0';
+const ESK_DN_VER = '1.3.1';
 
 function esk_dn_table() {
 	global $wpdb;
@@ -240,8 +240,9 @@ function esk_dn_receive_paypal( WP_REST_Request $q ) {
 		esk_dn_log( 'PayPal', $n ? 'rimborso: donazione nascosta' : 'rimborso di una donazione non in elenco' );
 		return new WP_REST_Response( null, 200 );
 	}
-	// web_accept = pulsanti di donazione. Tutto il resto (acquisti, trasferimenti, Ko-fi) non interessa.
-	if ( 'web_accept' !== $g( 'txn_type' ) || 'Completed' !== $st || (float) $g( 'mc_gross' ) <= 0 ) {
+	// web_accept = donazione singola; subscr_payment e recurring_payment = rata di una donazione mensile.
+	// Tutto il resto (acquisti, trasferimenti, Ko-fi, attivazione o disdetta di una mensile) non interessa.
+	if ( ! in_array( $g( 'txn_type' ), array( 'web_accept', 'subscr_payment', 'recurring_payment' ), true ) || 'Completed' !== $st || (float) $g( 'mc_gross' ) <= 0 ) {
 		esk_dn_log( 'PayPal', 'ignorata: non è una donazione completata' );
 		return new WP_REST_Response( null, 200 );
 	}
