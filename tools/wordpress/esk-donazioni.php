@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ESK Donazioni
  * Description: Elenco pubblico delle donazioni, con i nomi mascherati, aggiornato da solo da PayPal e Ko-fi. Shortcode: [esk_donazioni] e [esk_donazioni_top].
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  *
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ESK_DN_VER = '1.1.0';
+const ESK_DN_VER = '1.2.0';
 
 function esk_dn_table() {
 	global $wpdb;
@@ -69,16 +69,55 @@ function esk_dn_mask( $name ) {
 	return $out ? implode( ' ', $out ) : 'Anonimo';
 }
 
-// Nome da pubblicare: sempre 5 asterischi, cosi' non si capisce quanto e' lungo ("M*****o R*****i").
-// Nel database resta la forma con la lunghezza vera, che serve a non sommare persone diverse nella Top 10.
+// Lunghezza delle barre, una per parola, da 0 a 7. Dipende da una chiave segreta e non dalla lunghezza vera del nome:
+// e' sempre la stessa per lo stesso donatore, ma dalla barra non si risale a nulla.
+function esk_dn_bars( $nome, $key ) {
+	$h   = hash_hmac( 'sha256', $nome, $key, true );
+	$out = array();
+	foreach ( explode( ' ', $nome ) as $i => $w ) {
+		$out[] = array( mb_strtoupper( mb_substr( $w, 0, 1 ) ), ord( $h[ $i % 32 ] ) % 8 );
+	}
+	return $out;
+}
+
+// La chiave si crea una volta sola. Fra 300 tentativi si tiene quella che distingue meglio i donatori con le stesse iniziali.
+function esk_dn_key() {
+	$key = (string) get_option( 'esk_dn_key', '' );
+	if ( '' !== $key ) {
+		return $key;
+	}
+	global $wpdb;
+	$names = $wpdb->get_col( 'SELECT DISTINCT nome FROM ' . esk_dn_table() );
+	$best  = PHP_INT_MAX;
+	for ( $t = 0; $t < 300 && $best > 0; $t++ ) {
+		$k    = bin2hex( random_bytes( 32 ) );
+		$seen = array();
+		$dup  = 0;
+		foreach ( $names as $n ) {
+			$id = '';
+			foreach ( esk_dn_bars( $n, $k ) as $b ) {
+				$id .= $b[0] . $b[1];
+			}
+			$dup        += isset( $seen[ $id ] ) ? 1 : 0;
+			$seen[ $id ] = 1;
+		}
+		if ( $dup < $best ) {
+			$best = $dup;
+			$key  = $k;
+		}
+	}
+	update_option( 'esk_dn_key', $key, false );
+	return $key;
+}
+
+// Nome da pubblicare (HTML): per ogni parola solo l'iniziale e una barra piena. Del resto del nome nella pagina non c'e' nulla.
 function esk_dn_public( $nome ) {
 	if ( 'Anonimo' === $nome ) {
-		return esk_dn_en() ? 'Anonymous' : $nome;
+		return esk_dn_en() ? 'Anonymous' : 'Anonimo';
 	}
 	$out = array();
-	foreach ( explode( ' ', $nome ) as $w ) {
-		$solo  = mb_strlen( $w ) < 2 || '.' === mb_substr( $w, -1 ); // Un'iniziale, come "C.".
-		$out[] = $solo ? $w : mb_substr( $w, 0, 1 ) . '*****' . mb_substr( $w, -1 );
+	foreach ( esk_dn_bars( $nome, esk_dn_key() ) as $b ) {
+		$out[] = '<span class="esk-dn-w">' . esc_html( $b[0] ) . '<i style="width:' . number_format( 1.4 + $b[1] * 0.55, 2, '.', '' ) . 'em"></i></span>';
 	}
 	return implode( ' ', $out );
 }
@@ -275,6 +314,8 @@ function esk_dn_css() {
 .esk-dn ul.esk-dn-l>li[hidden]{display:none}
 .esk-dn-a{font-weight:700;color:var(--c);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .esk-dn-n{font-weight:600;overflow-wrap:anywhere}
+.esk-dn-w{white-space:nowrap;margin-right:.35em}
+.esk-dn-w i{display:inline-block;height:.78em;margin-left:.12em;border-radius:.16em;background:var(--c);vertical-align:-.04em}
 .esk-dn-d{font-size:.88em;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .esk-dn-m{grid-column:2/-1;margin:2px 0 0;line-height:1.5;color:#33435a;overflow-wrap:anywhere}
 .esk-dn-more{margin:16px 0 0;text-align:center}
@@ -297,7 +338,7 @@ add_shortcode( 'esk_donazioni', function ( $atts ) {
 	$h  = esk_dn_css() . '<div class="esk-dn" data-n="' . $n . '"><div class="esk-dn-bar" hidden><button type="button" data-f="0" aria-pressed="true">' . ( $en ? 'All' : 'Tutte' ) . '</button><button type="button" data-f="1" aria-pressed="false">' . ( $en ? 'With a message' : 'Con un messaggio' ) . '</button></div><ul class="esk-dn-l">';
 	foreach ( $rows as $r ) {
 		$ts = strtotime( $r->data );
-		$h .= '<li' . ( '' !== $r->messaggio ? ' data-m' : '' ) . '><span class="esk-dn-a">' . esc_html( esk_dn_money( $r->importo, $r->valuta ) ) . '</span><span class="esk-dn-n" translate="no" data-no-translation>' . esc_html( esk_dn_public( $r->nome ) ) . '</span><time class="esk-dn-d" datetime="' . gmdate( 'Y-m-d', $ts ) . '">' . gmdate( $en ? 'd M Y' : 'd/m/Y', $ts ) . '</time>'
+		$h .= '<li' . ( '' !== $r->messaggio ? ' data-m' : '' ) . '><span class="esk-dn-a">' . esc_html( esk_dn_money( $r->importo, $r->valuta ) ) . '</span><span class="esk-dn-n" translate="no" data-no-translation>' . esk_dn_public( $r->nome ) . '</span><time class="esk-dn-d" datetime="' . gmdate( 'Y-m-d', $ts ) . '">' . gmdate( $en ? 'd M Y' : 'd/m/Y', $ts ) . '</time>'
 			. ( '' !== $r->messaggio ? '<p class="esk-dn-m" data-no-translation>' . convert_smilies( esc_html( $r->messaggio ) ) . '</p>' : '' ) . '</li>';
 	}
 	$h .= '</ul><p class="esk-dn-more" hidden><button type="button">' . ( $en ? 'Show more' : 'Mostra altre' ) . '</button></p></div>';
@@ -316,7 +357,7 @@ add_shortcode( 'esk_donazioni_top', function ( $atts ) {
 		if ( (float) $r->t < $min ) {
 			break;
 		}
-		$h .= '<li><span class="esk-dn-n" translate="no" data-no-translation>' . esc_html( esk_dn_public( $r->nome ) ) . '</span><span class="esk-dn-a">' . esc_html( esk_dn_money( $r->t ) ) . '</span></li>';
+		$h .= '<li><span class="esk-dn-n" translate="no" data-no-translation>' . esk_dn_public( $r->nome ) . '</span><span class="esk-dn-a">' . esc_html( esk_dn_money( $r->t ) ) . '</span></li>';
 	}
 	return $h ? esk_dn_css() . '<div class="esk-dn"><ol class="esk-dn-top">' . $h . '</ol></div>' : '';
 } );
