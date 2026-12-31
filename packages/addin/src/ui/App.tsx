@@ -3,10 +3,11 @@ import { Button, Link, MessageBar, MessageBarBody, Text, makeStyles, tokens } fr
 import { t } from "../i18n";
 import { BUILD } from "../build";
 import { canLeaveBeta, leaveBeta } from "../channel";
-import { getLastList, getNotice, getView, recipesHome, setView, subscribeView, type ListId, type ViewId } from "../store";
+import { getLastList, getNotice, getView, recipesHome, setView, subscribeView, type ListId, type Notice, type ViewId } from "../store";
 import { subscribeReminder, thankReminder } from "../reminder";
 import { LINKS } from "../links";
 import { DonateCard } from "./DonateCard";
+import { ErrorDetails } from "./ErrorDetails";
 import { ExternalLink } from "./ExternalLink";
 import { Home } from "./Home";
 import { InfoPage } from "./InfoPage";
@@ -48,7 +49,7 @@ function BackButton({ to }: { to: ListId }) {
 
 export function App({ inExcel }: { inExcel: boolean }) {
   const s = useStyles();
-  const [{ view, notice }, setScreen] = useState<{ view: ViewId; notice: string | null }>({ view: getView(), notice: getNotice() });
+  const [{ view, notice }, setScreen] = useState<{ view: ViewId; notice: Notice | null }>({ view: getView(), notice: getNotice() });
   const [reminder, setReminder] = useState(false);
   useEffect(
     () =>
@@ -69,9 +70,12 @@ export function App({ inExcel }: { inExcel: boolean }) {
   }
 
   const message = notice && (
-    <MessageBar intent="info">
-      <MessageBarBody>{notice}</MessageBarBody>
-    </MessageBar>
+    <>
+      <MessageBar intent={notice.details ? "error" : "info"}>
+        <MessageBarBody>{notice.text}</MessageBarBody>
+      </MessageBar>
+      {notice.details && <ErrorDetails key={notice.details} details={notice.details} />}
+    </>
   );
   if (view === "info") {
     return (
@@ -129,7 +133,7 @@ export function App({ inExcel }: { inExcel: boolean }) {
         <Text size={200}>{t("app.version", { version: BUILD.version + (BUILD.channel === "prod" ? "" : ` ${BUILD.channel.toUpperCase()}`) })}</Text>
         {canLeaveBeta() && (
           <Button className={s.back} appearance="subtle" size="small" onClick={leaveBeta}>
-            {t("beta.leave")}
+            {t("error.leaveBeta")}
           </Button>
         )}
       </div>

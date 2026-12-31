@@ -1,4 +1,5 @@
 import { betaProgram, ownKey, wantsBeta } from "./channel";
+import { showCrash } from "./crash";
 
 /** Primo codice eseguito: sceglie quale programma avviare (vedi channel.ts). */
 async function start(): Promise<void> {
@@ -15,4 +16,4 @@ async function start(): Promise<void> {
   await import("./main");
 }
 
-void start();
+start().catch((e: unknown) => showCrash(e));

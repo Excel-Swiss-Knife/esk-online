@@ -6,8 +6,8 @@ import { caseTransform, textToNumberTransform, type CaseMode, type CellTransform
 import { t, usesDecimalComma } from "../i18n";
 import { recorded } from "../recording";
 import { noteRun } from "../reminder";
-import { loadOptions, markUsed, setView, type ToolId } from "../store";
-import { ToolError } from "./errors";
+import { loadOptions, markUsed, setView, type Notice, type ToolId } from "../store";
+import { ToolError, explain, placeName } from "./errors";
 import { canSkipHidden } from "./grid";
 import { rangeFromSelection, type TargetRange } from "./range";
 import { runCells, runTrim } from "./tools";
@@ -54,7 +54,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
 
 /** Esegue l'azione. Se non c'era nulla da fare o qualcosa va storto, apre lo strumento e lo dice lì. */
 export async function runQuickAction(action: QuickAction): Promise<void> {
-  let notice: string;
+  let notice: Notice;
   try {
     // Senza sapere quali celle sono nascoste si lascia decidere all'utente nel riquadro
     if (!canSkipHidden()) throw new ToolError("quick.unsupported");
@@ -65,9 +65,9 @@ export async function runQuickAction(action: QuickAction): Promise<void> {
       noteRun(false);
       return;
     }
-    notice = t("quick.nothing");
+    notice = { text: t("quick.nothing") };
   } catch (e) {
-    notice = e instanceof ToolError ? t(e.key, e.params) : t("common.error", { message: e instanceof Error ? e.message : String(e) });
+    notice = explain(e, placeName(action.tool));
   }
   setView(action.tool, notice);
   await Office.addin.showAsTaskpane();

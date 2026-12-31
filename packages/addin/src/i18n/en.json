@@ -53,7 +53,6 @@
   "beta.text": "The code is valid. With the BETA version you get new features before everyone else. Your favorites and options are kept, and you can go back to the regular version whenever you like.",
   "beta.enter": "Switch to the BETA version",
   "beta.failed": "The BETA version could not be activated. Check your connection and try again.",
-  "beta.leave": "Go back to the regular version",
   "install.copy": "Copy",
   "install.copied": "Copied",
   "app.tools": "All tools",

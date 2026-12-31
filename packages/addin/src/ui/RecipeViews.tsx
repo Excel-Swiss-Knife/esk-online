@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, Checkbox, Dropdown, Field, Input, MessageBar, MessageBarBody, Option, Radio, RadioGroup, Text, makeStyles, mergeClasses, tokens } from "@fluentui/react-components";
 import { columnText, parseColumns, refKey, simulateRecipe, stepObstacle, type ColumnRef, type Recipe, type RecipeStep } from "@esk/core";
-import { errorText, loadRecipeInput, oneUndo, recipeTable, rowsBelow, runRecipe, tableAt, tableHeaders, type TableAnchor } from "../excel/recipes";
+import { errorMessage, explain, placeName } from "../excel/errors";
+import { loadRecipeInput, oneUndo, recipeTable, rowsBelow, runRecipe, tableAt, tableHeaders, type TableAnchor } from "../excel/recipes";
 import { fullAddress, onSelectionChanged, usedRangeOfActiveSheet, type TargetRange } from "../excel/range";
 import { t } from "../i18n";
 import { cancelRecording, dropLastStep, finishRecording, getRecording, startRecording, subscribeRecording } from "../recording";
@@ -287,8 +288,9 @@ export function RecipeRunView() {
       refresh();
       setDone({ table: fullAddress(r.table), wholeSheet });
       if (r.ok) return { kind: "success", text: `${t(r.steps === 1 ? "recipe.done.one" : "recipe.done", { count: r.steps })} ${undo}` };
-      const failed = t("recipe.failed", { step: r.step + 1, tool: toolName(recipe.steps[r.step]), message: errorText(r.error).replace(/\.?\s*$/, ".") });
-      return { kind: "error", text: `${failed} ${r.done ? `${t("recipe.failed.done", { count: r.done })} ${undo}` : ""}` };
+      const failed = t("recipe.failed", { step: r.step + 1, tool: toolName(recipe.steps[r.step]), message: errorMessage(r.error).replace(/\.?\s*$/, ".") });
+      const where = `${t("recipe.title")} ${r.step + 1}/${recipe.steps.length}: ${placeName(recipe.steps[r.step].tool)}`;
+      return { kind: "error", details: explain(r.error, where).details, text: `${failed} ${r.done ? `${t("recipe.failed.done", { count: r.done })} ${undo}` : ""}` };
     });
 
   return (

@@ -1,5 +1,5 @@
 import { BUILD } from "./build";
-import { getLanguage } from "./i18n";
+import { getLanguage } from "./i18n/language";
 
 /**
  * Da mettere a true il giorno del lancio, quando eskneo.com è aperto a tutti: i collegamenti passano al sito nuovo

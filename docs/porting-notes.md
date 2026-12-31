@@ -251,6 +251,12 @@ Riferimenti: `frmCopyRangeAs`, `RangeToTxt` e `frmExportRangeToASCII` di ESK 27.
 - Per questo "Strumenti" è diviso in due: "Strumenti" (Tutti gli strumenti, Testo, Numeri) e "Foglio di lavoro" (Righe e colonne, Celle, Fogli). Nessun gruppo ha più di tre pulsanti.
 - Se la finestra è stretta Excel li rimpicciolisce comunque. Microsoft consiglia al massimo sei gruppi per scheda: ora sono cinque.
 
+### Errori imprevisti
+- Un errore durante il disegno, o un file del programma che non si carica, lasciava il riquadro bianco. Ora `crash.ts` mostra che cosa è successo con **Ricarica**, senza usare React né Fluent UI; se manca anche il primo file ci pensa uno script in `index.html`. Se è in uso la BETA c'è anche il pulsante per tornare alla versione normale.
+- Sotto gli errori imprevisti di strumenti, clic destro e Routine ci sono **Copia dettagli** e il collegamento ai Contatti. Gli errori previsti (`ToolError`) restano com'erano: si spiegano da soli.
+- I dettagli contengono versione, strumento, tipo di Excel, tipo e codice dell'errore e punto del programma. Il messaggio completo no, perché può citare dati del foglio: `esk-core/src/errorSummary.ts` ne riporta solo parti fisse riconosciute. Non contengono nemmeno il nome della Routine. Nulla viene inviato in automatico.
+- Per risalire dal punto (`main-….js:riga:colonna`) al codice: ricompilare lo stesso commit e canale con `vite build --sourcemap`.
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -336,6 +342,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Con la finestra a tutto schermo i pulsanti della barra sono tutti grandi, anche "Righe e colonne", "Celle" e "Fogli" (0.15.1, dopo Ripara + Aggiungi).
 - [ ] Copia come: ogni formato incollato in un altro programma; date e decimali; righe filtrate; "Copia" e "Salva" su web e desktop.
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
+- [ ] Copia dettagli negli appunti, su web e desktop, e collegamento ai Contatti (serve un errore imprevisto: per esempio Esegui mentre si sta scrivendo in una cella).
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 - [ ] Dimostrazione (`/demo/`): su computer e telefono, in italiano e in inglese; i quattro strumenti, una Routine, Annulla e Ricomincia.
