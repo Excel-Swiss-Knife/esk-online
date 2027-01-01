@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Field, Text, Textarea, makeStyles, tokens } from "@fluentui/react-components";
 import { t } from "../i18n";
 import { Description, useStyles } from "./common";
-import { copyText } from "./files";
+import { copyText } from "../clipboard";
 
 /** Oltre questa lunghezza la casella di testo rallenterebbe il riquadro: si copia o si salva comunque tutto. */
 const MAX_SHOWN = 50000;

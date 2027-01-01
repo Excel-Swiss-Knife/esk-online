@@ -1,5 +1,5 @@
 import { BUILD } from "./build";
-import { getLanguage } from "./i18n";
+import { getLanguage } from "./i18n/language";
 
 /**
  * Da mettere a true il giorno del lancio, quando eskneo.com è aperto a tutti: i collegamenti passano al sito nuovo
@@ -25,6 +25,10 @@ export const LINKS = {
   },
   get newsletter() {
     return site("iscriviti/");
+  },
+  /** Solo sul sito nuovo: su quello vecchio questa pagina non esiste. */
+  get news() {
+    return `https://${SITE_NAME}/${getLanguage() === "it" ? "" : "en/"}novita/`;
   },
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   licenseException: source("blob", "LICENSE-EXCEPTION.md"),

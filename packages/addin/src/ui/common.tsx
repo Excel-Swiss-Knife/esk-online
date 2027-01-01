@@ -12,7 +12,7 @@ import {
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
-import { ToolError } from "../excel/errors";
+import { explain, placeName } from "../excel/errors";
 import { fullAddress, moveSelection, onContentChanged, onSelectionChanged, rangeFromAddress, rangeFromSelection, type SelectionOptions, type TargetRange } from "../excel/range";
 import { canSkipHidden, fingerprint } from "../excel/grid";
 import { t } from "../i18n";
@@ -20,6 +20,7 @@ import { isRecipeTool } from "@esk/core";
 import { noteRun } from "../reminder";
 import { isRecording, noteNotRecorded } from "../recording";
 import { getView, isTool, markUsed } from "../store";
+import { ErrorDetails } from "./ErrorDetails";
 
 export const useStyles = makeStyles({
   form: { display: "flex", flexDirection: "column", gap: tokens.spacingVerticalM },
@@ -182,12 +183,13 @@ export function RangeField(props: {
   );
 }
 
-export type Outcome = { kind: "success" | "error" | "info"; text: ReactNode } | null;
+export type Outcome = { kind: "success" | "error" | "info"; text: ReactNode; details?: string } | null;
 
 export function useRunner() {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const run = useCallback(async (fn: () => Promise<Outcome>) => {
+    const view = getView();
     setBusy(true);
     setOutcome(null);
     try {
@@ -195,8 +197,7 @@ export function useRunner() {
       setOutcome(result);
       if (result?.kind === "success") noteRun(true);
     } catch (e) {
-      if (e instanceof ToolError) setOutcome({ kind: "error", text: t(e.key, e.params) });
-      else setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
+      setOutcome({ kind: "error", ...explain(e, placeName(view)) });
     } finally {
       setBusy(false);
     }
@@ -245,6 +246,7 @@ export function RunBar(props: { busy: boolean; disabled?: boolean; onRun: () => 
           <MessageBarBody>{props.outcome.text}</MessageBarBody>
         </MessageBar>
       )}
+      {props.outcome?.details && <ErrorDetails key={props.outcome.details} details={props.outcome.details} />}
     </>
   );
 }

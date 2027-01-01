@@ -63,9 +63,15 @@ export function isTool(view: ViewId): view is ToolId {
   return !isList(view) && !(OTHER_VIEWS as readonly string[]).includes(view);
 }
 
-type Listener = (view: ViewId, notice: string | null) => void;
+/** Messaggio sopra una schermata; `details` c'è solo per gli errori imprevisti ed è il testo da copiare per segnalarli. */
+export interface Notice {
+  text: string;
+  details?: string;
+}
+
+type Listener = (view: ViewId, notice: Notice | null) => void;
 let current: ViewId = "home";
-let currentNotice: string | null = null;
+let currentNotice: Notice | null = null;
 let lastList: ListId = "home";
 const listeners = new Set<Listener>();
 
@@ -74,7 +80,7 @@ export function getView(): ViewId {
 }
 
 /** Messaggio della schermata attiva: un comando può averlo scritto prima che il riquadro fosse disegnato. */
-export function getNotice(): string | null {
+export function getNotice(): Notice | null {
   return currentNotice;
 }
 
@@ -87,7 +93,7 @@ export function getLastList(): ListId {
 export const recipesHome = (): ListId => (lastList === "recipes" ? "recipes" : "home");
 
 /** @param notice messaggio da mostrare sopra lo strumento, per i comandi del clic destro che non hanno potuto lavorare */
-export function setView(view: ViewId, notice: string | null = null): void {
+export function setView(view: ViewId, notice: Notice | null = null): void {
   if (isList(view)) lastList = view;
   current = view;
   currentNotice = notice;

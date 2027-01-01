@@ -13,10 +13,10 @@ import { t } from "./i18n";
 import { LINKS, openSite } from "./links";
 import { getRecording } from "./recording";
 import { thankReminder } from "./reminder";
-import { setView, type ViewId } from "./store";
+import { setView, type Notice, type ViewId } from "./store";
 import { CATEGORIES, TOOLS } from "./ui/registry";
 
-function openView(view: ViewId, notice: string | null = null) {
+function openView(view: ViewId, notice: Notice | null = null) {
   return async (event: Office.AddinCommands.Event) => {
     setView(view, notice);
     try {
@@ -30,7 +30,7 @@ function openView(view: ViewId, notice: string | null = null) {
 /** Pulsanti della barra che aprono un sito. Se il browser blocca la nuova scheda si aprono le informazioni, che hanno gli stessi collegamenti. */
 function openLink(page: "website" | "donate", onOpen?: () => void) {
   return async (event: Office.AddinCommands.Event) => {
-    if (!openSite(LINKS[page])) return openView("info", t("app.blocked"))(event);
+    if (!openSite(LINKS[page])) return openView("info", { text: t("app.blocked") })(event);
     onOpen?.();
     event.completed();
   };

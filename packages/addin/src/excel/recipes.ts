@@ -21,7 +21,6 @@ import {
   type SplitOptions,
   type TrimOptions,
 } from "@esk/core";
-import { t } from "../i18n";
 import { runEmptyCells, runFill } from "./cellContents";
 import { ToolError, type Runner } from "./errors";
 import { loadPreview, type PreviewData } from "./grid";
@@ -214,10 +213,3 @@ async function runStep(ctx: Excel.RequestContext, table: TargetRange, recipe: Re
   }
   throw new ToolError("recipe.problem.invalid");
 }
-
-/** Descrizione di un errore durante l'esecuzione. */
-export function errorText(e: unknown): string {
-  if (e instanceof ToolError) return t(e.key, e.params);
-  return e instanceof Error ? e.message : String(e);
-}
-

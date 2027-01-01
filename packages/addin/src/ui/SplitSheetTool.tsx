@@ -16,6 +16,7 @@ import {
   type OutputFile,
   type SheetsOptions,
 } from "../excel/splitSheet";
+import { explain, placeName } from "../excel/errors";
 import { t, usesDecimalComma } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
@@ -174,7 +175,7 @@ export function SplitSheetTool() {
       return { kind: "info", text: t("splitSheet.deleted", { count: created.length }) };
     });
 
-  const onOpenError = (e: unknown) => runner.setOutcome({ kind: "error", text: t("common.error", { message: e instanceof Error ? e.message : String(e) }) });
+  const onOpenError = (e: unknown) => runner.setOutcome({ kind: "error", ...explain(e, placeName("splitSheet")) });
 
   const toggle = (k: string, on: boolean) =>
     setExcluded((prev) => {

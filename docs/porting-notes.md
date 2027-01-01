@@ -179,6 +179,10 @@ Maiuscole, Vocali accentate, Aggiungi testo, Estrai, Cancella/sostituisci caratt
 - La data di rilascio è quella dell'ultimo commit del ramo pubblicato: non va scritta a mano.
 - I siti si aprono con `openBrowserWindow` su desktop, che accetta solo http e https, e in una nuova scheda su Excel web, dove l'API non c'è; se il browser la blocca, i pulsanti della barra aprono le informazioni con i collegamenti ([Microsoft](https://learn.microsoft.com/javascript/api/requirement-sets/common/open-browser-window-api-requirement-sets)).
 
+### Avviso dopo un aggiornamento
+- `whatsNew.ts` ricorda sul dispositivo l'ultima versione vista e, se cambia il primo o il secondo numero, mostra negli elenchi una riga con il collegamento a eskneo.com/novita/. Resta finché non la si chiude o non si apre il collegamento.
+- Non compare a chi usa ESK Neo per la prima volta, per le correzioni (1.0.1) e nella BETA, le cui versioni non sono nella pagina Novità. Nella pubblica si accende con `LAUNCHED`; la DEV la mostra anche prima, per poterla provare.
+
 ### Anteprima dal vivo (0.8.0, su tutti gli strumenti dalla 0.12.0)
 - In ESK desktop non c'è. Elimina spazi e gli strumenti cella per cella mostrano le celle che cambiano, prima e dopo; Dividi colonna le colonne che si otterranno; Righe duplicate i gruppi trovati, con l'originale seguito dai duplicati.
 - Gli altri strumenti di righe, colonne, celle e fogli mostrano il risultato nella sua posizione: in verde ciò che si aggiunge, barrato ciò che sparisce, in azzurro ciò che si sposta, in giallo ciò che verrà sovrascritto. Se la destinazione contiene già dei dati il riquadro lo dice prima di eseguire.
@@ -251,6 +255,12 @@ Riferimenti: `frmCopyRangeAs`, `RangeToTxt` e `frmExportRangeToASCII` di ESK 27.
 - Per questo "Strumenti" è diviso in due: "Strumenti" (Tutti gli strumenti, Testo, Numeri) e "Foglio di lavoro" (Righe e colonne, Celle, Fogli). Nessun gruppo ha più di tre pulsanti.
 - Se la finestra è stretta Excel li rimpicciolisce comunque. Microsoft consiglia al massimo sei gruppi per scheda: ora sono cinque.
 
+### Errori imprevisti
+- Un errore durante il disegno, o un file del programma che non si carica, lasciava il riquadro bianco. Ora `crash.ts` mostra che cosa è successo con **Ricarica**, senza usare React né Fluent UI; se manca anche il primo file ci pensa uno script in `index.html`. Se è in uso la BETA c'è anche il pulsante per tornare alla versione normale.
+- Sotto gli errori imprevisti di strumenti, clic destro e Routine ci sono **Copia dettagli** e il collegamento ai Contatti. Gli errori previsti (`ToolError`) restano com'erano: si spiegano da soli. Tra questi c'è una cella ancora in modifica, riconosciuta dal codice `InvalidOperationInCellEditMode`.
+- I dettagli contengono versione, strumento, tipo di Excel, tipo e codice dell'errore e punto del programma. Il messaggio completo no, perché può citare dati del foglio: `esk-core/src/errorSummary.ts` ne riporta solo parti fisse riconosciute. Non contengono nemmeno il nome della Routine. Nulla viene inviato in automatico.
+- Per risalire dal punto (`main-….js:riga:colonna`) al codice: ricompilare lo stesso commit e canale con `vite build --sourcemap`.
+
 ## Confronto con le funzioni integrate di Excel
 
 Verifica del 26/12/2026 sulla documentazione Microsoft, per gli strumenti della 0.5.0.
@@ -322,6 +332,7 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Preferiti e ultimi usati restano dopo il riavvio di Excel e in un'altra cartella di lavoro.
 - [ ] "Preferiti" e "Routine" sulla barra: compaiono dopo Ripara + Aggiungi; aprono il riquadro anche come primo clic dopo l'avvio.
 - [ ] "Donazioni" e "Sito web" sulla barra aprono il browser, "Informazioni" il riquadro; con quali avvisi (web e desktop).
+- [ ] Avviso dopo un aggiornamento: alla prima versione DEV con il secondo numero più alto compare in cima agli elenchi; "Scopri le novità" apre il browser; una volta chiuso non torna, nemmeno riavviando Excel.
 - [ ] Anteprima dal vivo in Elimina spazi, Dividi colonna e Righe duplicate: si aggiorna cambiando opzioni, selezione, una cella del foglio e con Ctrl+Z; corrisponde al risultato.
 - [ ] Dopo Esegui in Righe duplicate (eliminare), Elimina righe parzialmente vuote, Elimina righe/colonne, Concatena con eliminazione e nelle Routine: il campo intervallo e la selezione si accorciano, l'anteprima non propone altro; con Ctrl+Z tornano quelli di prima. In Inserisci righe e Inserisci colonne si allungano.
 - [ ] Anteprima dal vivo negli altri strumenti (0.12.0): corrisponde al risultato, soprattutto con righe filtrate (Copia/incolla celle visibili, Elimina righe/colonne, Inserisci righe con subtotali), formule che si espandono e tabelle (Specchia, Compatta), date nei formati del PC.
@@ -336,6 +347,8 @@ Su un foglio con dati di prova, su Excel web e su Excel per Windows:
 - [ ] Con la finestra a tutto schermo i pulsanti della barra sono tutti grandi, anche "Righe e colonne", "Celle" e "Fogli" (0.15.1, dopo Ripara + Aggiungi).
 - [ ] Copia come: ogni formato incollato in un altro programma; date e decimali; righe filtrate; "Copia" e "Salva" su web e desktop.
 - [ ] Trasponi colonne in righe: tabella semplice; due righe di intestazione con celle unite; colonne con date; in un nuovo foglio e a partire da una cella; Ctrl+Z.
+- [ ] Copia dettagli negli appunti, su web e desktop, e collegamento ai Contatti (serve un errore imprevisto: per esempio Elimina spazi su un foglio protetto).
+- [ ] Esegui mentre si sta scrivendo in una cella: il messaggio dice di confermare la modifica, senza "Copia dettagli".
 - [ ] Tema scuro di Office: il riquadro è leggibile.
 - [ ] Intervallo di 10.000+ righe: tempi accettabili su web.
 - [ ] Dimostrazione (`/demo/`): su computer e telefono, in italiano e in inglese; i quattro strumenti, una Routine, Annulla e Ricomincia.

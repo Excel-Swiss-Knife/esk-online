@@ -31,3 +31,4 @@ export * from "./sql";
 export * from "./unpivot";
 export * from "./recipes";
 export * from "./recipeSimulation";
+export * from "./whatsNew";

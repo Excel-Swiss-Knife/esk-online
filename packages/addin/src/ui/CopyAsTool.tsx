@@ -6,7 +6,8 @@ import { resized, type TargetRange } from "../excel/range";
 import { getLanguage, t } from "../i18n";
 import { loadOptions, saveOptions } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
-import { copyText, download, timestamp } from "./files";
+import { copyText } from "../clipboard";
+import { download, timestamp } from "./files";
 import { PreviewPanel, useLive } from "./Preview";
 import { TextResult } from "./TextResult";
 
