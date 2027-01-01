@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; color: #252b33; background: #fff; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, #grid:focus-visible { outline: 2px solid #1f78c8; outline-offset: 1px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 10px 14px; background: #e6eff8; }
+#steps { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; padding: 0 0 0 18px; color: #123a6b; }
+#steps li { padding-right: 14px; }
+#tools { display: flex; flex-wrap: wrap; gap: 6px; }
+#tools button { padding: 7px 13px; border: 1px solid #b7cee4; border-radius: 6px; background: #fff; color: #123a6b; font-weight: 600; }
+#tools button:hover { border-color: #1f78c8; }
+#tools button[aria-pressed="true"] { background: #1f5fa8; border-color: #1f5fa8; color: #fff; }
+main { flex: 1; min-height: 0; display: flex; }
+#sheet { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#bar { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border-bottom: 1px solid #d5dce4; }
+#address { min-width: 44px; font-weight: 400; color: #4a5563; }
+#content { flex: 1; min-width: 0; padding-left: 10px; border-left: 1px solid #d5dce4; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+#bar button { flex: none; padding: 5px 11px; border: 1px solid #c3ccd6; border-radius: 5px; background: #fff; color: #252b33; }
+#bar button:disabled { opacity: 0.45; cursor: default; }
+#grid { flex: 1; min-height: 0; overflow: auto; }
+#grid table { border-collapse: separate; border-spacing: 0; font-family: Calibri, Carlito, "Segoe UI", sans-serif; font-size: 16px; user-select: none; }
+#grid th, #grid td { height: 26px; min-width: 76px; padding: 0 7px; border-right: 1px solid #dfe4ea; border-bottom: 1px solid #dfe4ea; white-space: pre; text-align: left; }
+#grid th { position: sticky; z-index: 1; background: #f3f5f8; color: #5b6673; font-size: 14px; font-weight: 400; text-align: center; }
+#grid thead th { top: 0; }
+#grid thead th:first-child { left: 0; z-index: 2; }
+#grid tbody th { left: 0; }
+#grid tr > th:first-child { min-width: 40px; }
+#grid th.in { background: #d9e8f7; color: #1f5fa8; }
+#grid td.head { font-weight: 700; background: #eaf3fc; }
+#grid td.num { text-align: right; }
+#grid td.in { box-shadow: inset 0 0 0 100px rgba(31, 120, 200, 0.09); }
+#grid td.one { box-shadow: inset 0 0 0 2px #1f78c8; }
+#grid td.hot { animation: hot 2s ease-out; }
+#grid td input { width: 100%; min-width: 60px; padding: 0; border: 0; outline: 0; font: inherit; background: transparent; }
+@keyframes hot { from { background: #7fd3f0; } }
+#note { margin: 0; padding: 7px 12px; border-top: 1px solid #d5dce4; color: #56616e; font-size: 13px; }
+#root { flex: none; width: 370px; border-left: 1px solid #cfd8e2; overflow: auto; overscroll-behavior: contain; position: relative; }
+/* Il riquadro di Excel è una pagina intera, qui è una colonna */
+#root > div { min-height: 100% !important; }
+@media (max-width: 760px) {
+  main { flex-direction: column; }
+  #sheet { flex: 0 0 32%; min-height: 0; }
+  #root { flex: 1; min-height: 0; width: auto; border-left: 0; border-top: 3px solid #1f78c8; }
+  #steps { display: none; }
+  #tools { flex-wrap: nowrap; overflow-x: auto; }
+  #tools button { flex: none; }
+  #note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #grid td.hot { animation: none; } }

@@ -1,6 +1,7 @@
 /** Maschere degli strumenti sui numeri: testo ↔ numeri, zeri iniziali, arrotonda. */
 import { Checkbox, Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
 import {
+  isTooLongNumber,
   leadingZerosTransform,
   roundTransform,
   textToNumberTransform,
@@ -9,11 +10,10 @@ import {
   type RoundOptions,
   type TextToNumberOptions,
 } from "@esk/core";
+import { toNumberDefaults } from "../excel/quickActions";
 import { t } from "../i18n";
 import { CellTool } from "./CellTool";
 import { NumberField, useStyles } from "./common";
-
-const TO_NUMBER_DEFAULTS: TextToNumberOptions = { direction: "toNumber", decimal: ",", thousands: "." };
 
 export function ToNumbersTool() {
   const s = useStyles();
@@ -21,8 +21,9 @@ export function ToNumbersTool() {
     <CellTool
       id="toNumbers"
       description={t("toNumbers.description")}
-      defaults={TO_NUMBER_DEFAULTS}
+      defaults={toNumberDefaults()}
       transform={textToNumberTransform}
+      kept={{ test: isTooLongNumber, text: (count) => t("toNumbers.tooLong", { count }) }}
       problem={(o) => (o.direction === "toNumber" && o.decimal !== "" && o.decimal === o.thousands ? t("toNumbers.sameSeparators") : undefined)}
     >
       {(o, set) => (

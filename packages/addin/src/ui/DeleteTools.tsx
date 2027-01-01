@@ -1,12 +1,15 @@
 /** Elimina righe/colonne vuote o nascoste ed Elimina righe parzialmente vuote. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Text } from "@fluentui/react-components";
+import { buildDeletionPreview, partiallyEmptyRows, planLineDeletions, rectAfterDeletion } from "@esk/core";
 import { runDeleteLines, runDeletePartial, type DeleteLinesOptions } from "../excel/lines";
-import { usedRangeOfActiveSheet } from "../excel/range";
+import { resized, usedRangeOfActiveSheet } from "../excel/range";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
 import { ColumnList, useColumnList } from "./ColumnList";
-import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, NumberField, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
+import { PreviewPanel, usePreviewData } from "./Preview";
 
 interface LinesForm extends DeleteLinesOptions {
   wholeSheet: boolean;
@@ -44,11 +47,37 @@ export function DeleteLinesTool() {
   const hidden = o.hiddenRows || o.hiddenCols;
   const something = empties || hidden || o.useFirstRows || o.useFirstCols;
 
+  // Una riga è vuota solo se lo è in tutto il foglio: si legge da A1, non solo l'intervallo
+  const { data, refresh } = usePreviewData(range.target, { wholeSheet: o.wholeSheet, fromTop: true, ignoreHidden: hidden });
+  const partial = data?.onlyRows !== undefined;
+  const preview = useMemo(() => {
+    const span = o.wholeSheet ? data?.target : range.target;
+    if (!data || !span || !something) return null;
+    // Con le sole prime righe non si può dire che una colonna è vuota
+    const plan = planLineDeletions(data.grid, span, { ...o, emptyCols: o.emptyCols && !partial, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 });
+    return plan ? { ...plan, table: buildDeletionPreview(data.grid, plan.rows, plan.cols, { row: 0, col: 0 }) } : null;
+  }, [data, o, range.target]);
+  const summary = preview
+    ? [
+        preview.rows.length || preview.cols.length ? t("deleteLines.preview", { rows: preview.rows.length, cols: preview.cols.length }) : t("deleteLines.none"),
+        ...(partial && o.emptyCols ? [t("deleteLines.preview.colsUnknown")] : []),
+      ]
+    : [];
+
   const onRun = () =>
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet("fromTop") : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const r = await runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 });
+      const r = await range.resizing(
+        () =>
+          recorded(
+            { tool: "deleteLines", options: o, target },
+            () => runDeleteLines(target, { ...o, firstRows: o.useFirstRows ? o.firstRows : 0, firstCols: o.useFirstCols ? o.firstCols : 0 }),
+            (x) => x.lines,
+          ),
+        (before, x) => (before.sheet === target.sheet ? resized(before, rectAfterDeletion(before, x.lines)) : null),
+      );
+      refresh();
       if (!r.rows && !r.cols) return { kind: "info", text: t("deleteLines.none") };
       const parts = [t("deleteLines.done", { rows: r.rows, cols: r.cols }), r.filterRemoved ? t("deleteLines.filterRemoved") : "", t("common.undoHint")];
       return { kind: "success", text: parts.filter(Boolean).join(" ") };
@@ -58,7 +87,7 @@ export function DeleteLinesTool() {
     <div className={s.form}>
       <Description text={t("deleteLines.description")} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => set({ wholeSheet: !!d.checked })} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => set({ wholeSheet })} />
 
       <div className={s.section}>
         <Text weight="semibold">{t("deleteLines.empty")}</Text>
@@ -80,7 +109,7 @@ export function DeleteLinesTool() {
         {o.useFirstCols && <NumberField label={t("deleteLines.firstColsN")} min={1} max={999} value={o.firstCols} onChange={(firstCols) => set({ firstCols })} />}
       </div>
 
-      {!something && <Text size={200}>{t("deleteLines.nothing")}</Text>}
+      <PreviewPanel data={data} table={preview?.table} summary={summary} problem={something ? undefined : t("deleteLines.nothing")} />
       <RunBar busy={runner.busy} disabled={!something || (!o.wholeSheet && !range.target)} onRun={onRun} outcome={runner.outcome} />
       <div>
         <Button size="small" appearance="subtle" onClick={() => setO(LINES_DEFAULTS)}>
@@ -101,10 +130,22 @@ export function DeletePartialTool() {
   useEffect(() => saveOptions("deletePartial", o), [o]);
   const cols = useColumnList(range.target, o.hasHeader, false);
 
+  const { data, refresh } = usePreviewData(range.target);
+  const preview = useMemo(() => {
+    if (!data || !cols.checked.length) return null;
+    const rows = partiallyEmptyRows(data.grid, { ...o, columns: cols.checked });
+    return { rows, table: buildDeletionPreview(data.grid, rows, [], data.target) };
+  }, [data, o, cols.checked]);
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target) return { kind: "error", text: t("common.noRange") };
-      const count = await runDeletePartial(range.target, { ...o, columns: cols.checked });
+      const { target } = range;
+      const count = await range.resizing(
+        () => recorded({ tool: "deletePartial", options: o, target, keys: cols.checked }, () => runDeletePartial(target, { ...o, columns: cols.checked })),
+        (before, deleted) => resized(before, { rows: before.rows - deleted }),
+      );
+      refresh();
       if (!count) return { kind: "info", text: t("deleteLines.none") };
       return { kind: "success", text: `${t("deletePartial.done", { count })} ${t("common.undoHint")}` };
     });
@@ -119,7 +160,12 @@ export function DeletePartialTool() {
         <Checkbox label={t("deletePartial.advanced")} checked={o.advanced} onChange={(_, d) => setO({ ...o, advanced: !!d.checked })} />
         <Description text={t("deletePartial.advancedHint")} />
       </div>
-      {!cols.checked.length && <Text size={200}>{t("dup.noColumns")}</Text>}
+      <PreviewPanel
+        data={data}
+        table={preview?.table}
+        summary={[preview?.rows.length ? t("deletePartial.preview", { count: preview.rows.length }) : t("deleteLines.none")]}
+        problem={cols.columns.length && !cols.checked.length ? t("dup.noColumns") : undefined}
+      />
       <RunBar busy={runner.busy} disabled={!range.target || !cols.checked.length} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

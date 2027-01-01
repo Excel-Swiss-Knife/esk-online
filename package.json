@@ -1,8 +1,8 @@
 {
-  "name": "esk-online",
-  "version": "0.4.1",
+  "name": "esk-neo",
+  "version": "0.15.2",
   "private": true,
-  "description": "Excel Swiss Knife Online: Office Add-in per Excel web, Windows e Mac",
+  "description": "ESK Neo: Office Add-in per Excel web, Windows e Mac",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "workspaces": [
@@ -13,7 +13,7 @@
     "test": "npm run test -w @esk/core",
     "typecheck": "npm run typecheck -w @esk/core && npm run typecheck -w @esk/addin",
     "dev": "npm run dev -w @esk/addin",
-    "build": "npm run build -w @esk/addin && node scripts/build-manifest.mjs",
+    "build": "npm run build -w @esk/addin && node scripts/check-licenses.mjs && node scripts/build-manifest.mjs && node scripts/build-demo.mjs",
     "manifest": "node scripts/build-manifest.mjs",
     "validate": "node scripts/build-manifest.mjs && office-addin-manifest validate manifest/manifest.xml"
   },

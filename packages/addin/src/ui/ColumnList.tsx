@@ -1,19 +1,24 @@
 /** Elenco delle colonne dell'intervallo da spuntare, con filtro e "Tutte/Nessuna". */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Checkbox, Input, Text } from "@fluentui/react-components";
 import type { TargetRange } from "../excel/range";
 import { listColumns } from "../excel/tools";
 import { t } from "../i18n";
-import { useStyles } from "./common";
+import { useStepEditing, useStyles } from "./common";
 
 export function useColumnList(target: TargetRange | null, hasHeader: boolean, initiallyChecked = true) {
   const [columns, setColumns] = useState<string[]>([]);
   const [checked, setChecked] = useState<number[]>([]);
 
+  // Se cambia solo il numero di righe, ad esempio dopo averne eliminate, le spunte restano
+  const table = target && [target.sheet, target.row, target.col, target.cols, hasHeader].join("|");
+  const listed = useRef<string | null>(null);
+
   // Si ricarica quando cambia l'intervallo o l'opzione intestazioni
   useEffect(() => {
     if (!target) {
       setColumns([]);
+      listed.current = null;
       return;
     }
     let alive = true;
@@ -21,6 +26,8 @@ export function useColumnList(target: TargetRange | null, hasHeader: boolean, in
       .then((names) => {
         if (!alive) return;
         setColumns(names);
+        if (listed.current === table) return;
+        listed.current = table;
         setChecked(initiallyChecked ? names.map((_, i) => i) : []);
       })
       .catch(() => alive && setColumns([]));
@@ -36,6 +43,7 @@ export function ColumnList({ label, state }: { label: string; state: ReturnType<
   const s = useStyles();
   const { columns, checked, setChecked } = state;
   const [filter, setFilter] = useState("");
+  if (useStepEditing()) return null;
   const visible = columns.map((name, i) => ({ name, i })).filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className={s.section}>

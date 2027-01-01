@@ -4,12 +4,62 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ESK Online</title>
+    <title>ESK Neo</title>
+    <link rel="icon" type="image/png" href="%BASE_URL%assets/esk-online-blue-32.png" />
     <!-- Office.js va caricato dal CDN Microsoft (requisito di certificazione) prima del codice dell'add-in -->
     <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <!--
+      Primo clic sulla barra. È il clic ad avviare questa pagina: appena Office.js è pronto Excel gli passa il comando e, se la
+      funzione non è ancora registrata, lo scarta senza avvisare. Il programma arriva dopo, quindi qui si registrano subito tutti i
+      comandi del manifest e si tengono da parte i clic, da eseguire quando commands.ts registra le funzioni vere.
+      Deve restare uno script normale, non "module" né "defer" (office-js#5176). L'elenco lo scrive vite.config.ts.
+    -->
+    <script>
+      (function (names) {
+        var actions = window.Office && Office.actions;
+        if (!actions) return;
+        var associate = actions.associate;
+        var waiting = {};
+        names.forEach(function (name) {
+          waiting[name] = [];
+          associate(name, function (event) {
+            waiting[name].push(event);
+          });
+        });
+        actions.associate = function (name, run) {
+          associate.apply(actions, arguments);
+          var events = waiting[name] || [];
+          delete waiting[name];
+          events.forEach(function (event) {
+            run(event);
+          });
+        };
+      })(__ESK_COMMANDS__);
+    </script>
+    <!-- Se non si carica nemmeno il primo file del programma (connessione assente, pagina vecchia nella memoria del browser), il riquadro resterebbe bianco -->
+    <script>
+      addEventListener(
+        "error",
+        function (e) {
+          if (!e.target || e.target.type !== "module") return;
+          var it = /^it/i.test(navigator.language);
+          var box = document.getElementById("root") || document.body;
+          var text = document.createElement("p");
+          var button = document.createElement("button");
+          text.textContent = it ? "ESK Neo non si è caricato. Controlla la connessione e premi Ricarica." : "ESK Neo did not load. Check your connection and press Reload.";
+          button.textContent = it ? "Ricarica" : "Reload";
+          button.onclick = function () {
+            location.reload();
+          };
+          box.style.cssText = "padding:12px;font:14px/20px 'Segoe UI',sans-serif";
+          box.append(text, button);
+        },
+        true,
+      );
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

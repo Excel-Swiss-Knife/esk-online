@@ -1,0 +1,16 @@
+{
+  "error.crash.title": "ESK Neo has stopped",
+  "error.crash.text": "An unexpected error occurred. Press Reload to reopen the pane: your favorites, Routines and options are kept.",
+  "error.crash.reload": "Reload",
+  "error.report": "If it happens again, copy the details and send them from the Contact page.",
+  "error.copy": "Copy details",
+  "error.copied": "Details copied.",
+  "error.notCopied": "Excel does not allow copying: select the text below and press Ctrl+C.",
+  "error.contacts": "Contact",
+  "error.what": "What gets copied",
+  "error.privacy": "It contains no data from your sheet, and nothing is sent automatically.",
+  "error.where": "Where",
+  "error.error": "Error",
+  "error.code": "Code",
+  "error.leaveBeta": "Go back to the regular version"
+}

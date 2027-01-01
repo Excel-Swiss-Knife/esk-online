@@ -1,6 +1,6 @@
 /** Lettura di un intervallo nella forma usata da @esk/core (Grid). */
-import { visibleIndexes, type Grid } from "@esk/core";
-import { getRange, type TargetRange } from "./range";
+import { visibleIndexes, type Grid, type Matrix, type Rect } from "@esk/core";
+import { SHEET_COLS, SHEET_ROWS, getRange, type TargetRange } from "./range";
 
 /** Celle lette per richiesta: ogni cella porta 5 proprietà e su Excel web una risposta non può superare ~5 MB. */
 const CELLS_PER_READ = 20000;
@@ -16,7 +16,7 @@ async function getDecimalSeparator(ctx: Excel.RequestContext): Promise<string> {
     decimalSeparator = nf.numberDecimalSeparator;
   } else {
     // Excel meno recenti (es. 2019): si usa la lingua dei contenuti di Office
-    decimalSeparator = (1.5).toLocaleString(Office.context.contentLanguage || "it-IT").charAt(1);
+    decimalSeparator = (1.5).toLocaleString(Office.context.contentLanguage || navigator.language).charAt(1);
   }
   return decimalSeparator;
 }
@@ -74,6 +74,7 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
     text: [] as string[][],
     numberFormats: [] as Grid["values"],
     errors: [] as boolean[][],
+    filled: [] as boolean[][],
   };
   const step = Math.max(1, Math.floor(CELLS_PER_READ / target.cols));
   for (let start = 0; start < target.rows; start += step) {
@@ -85,6 +86,7 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
     grid.text.push(...part.text);
     grid.numberFormats.push(...part.numberFormat);
     grid.errors.push(...part.valueTypes.map((row) => row.map((x) => x === Excel.RangeValueType.error)));
+    grid.filled.push(...part.valueTypes.map((row) => row.map((x) => x !== Excel.RangeValueType.empty)));
   }
   return {
     ...grid,
@@ -93,11 +95,66 @@ export async function loadGrid(ctx: Excel.RequestContext, target: TargetRange, i
   };
 }
 
-/** Prime righe dell'intervallo, per l'anteprima. */
-export async function loadPreview(target: TargetRange, ignoreHidden: boolean): Promise<Grid> {
-  const cols = Math.min(target.cols, 20);
-  const rows = Math.min(target.rows, 100);
-  return Excel.run((ctx) => loadGrid(ctx, { ...target, rows, cols }, ignoreHidden));
+/** Dati letti per l'anteprima: tutto l'intervallo, o le prime righe se è troppo grande. */
+export interface PreviewData {
+  grid: Grid;
+  target: TargetRange;
+  /** Righe lette, se non sono tutte. */
+  onlyRows?: number;
+}
+
+/** @param maxCells celle da leggere al massimo; le colonne si leggono sempre tutte */
+export async function loadPreview(target: TargetRange, ignoreHidden: boolean, maxCells = CELLS_PER_READ): Promise<PreviewData> {
+  const read = async (limit: number): Promise<PreviewData> => {
+    const rows = Math.min(target.rows, Math.max(1, Math.floor(limit / target.cols)));
+    const grid = await Excel.run((ctx) => loadGrid(ctx, { ...target, rows }, ignoreHidden));
+    return { grid, target, ...(rows < target.rows ? { onlyRows: rows } : {}) };
+  };
+  try {
+    return await read(maxCells);
+  } catch {
+    // Con testi molto lunghi Excel web può rifiutare la risposta: si riprova con meno righe
+    return read(1000);
+  }
+}
+
+/** Valori attuali di un'area, per l'anteprima. */
+export async function loadValues(sheet: string, area: Rect): Promise<Matrix> {
+  return Excel.run(async (ctx) => {
+    const rng = ctx.workbook.worksheets.getItem(sheet).getRangeByIndexes(area.row, area.col, area.rows, area.cols);
+    rng.load("values");
+    await ctx.sync();
+    return rng.values;
+  });
+}
+
+/**
+ * Contenuto di un intervallo, per riconoscerlo se torna com'era. Se è grande bastano le ultime righe: eliminando o inserendo
+ * qualcosa cambiano. Si guarda anche la riga e la colonna dopo, dove finisce ciò che si inserisce in fondo.
+ */
+export async function fingerprint(target: TargetRange): Promise<string> {
+  const end = Math.min(target.row + target.rows + 1, SHEET_ROWS);
+  const cols = Math.min(target.cols + 1, SHEET_COLS - target.col);
+  const rows = Math.min(end - target.row, Math.max(2, Math.floor(CELLS_PER_READ / cols)));
+  return Excel.run(async (ctx) => {
+    const rng = getRange(ctx, { ...target, row: end - rows, rows, cols });
+    rng.load("formulas");
+    await ctx.sync();
+    return JSON.stringify(rng.formulas);
+  });
+}
+
+/** Oltre questo numero di celle l'anteprima non controlla se la destinazione è libera: lo fa comunque l'esecuzione. */
+export const MAX_CHECKED = 200000;
+
+/** Quante celle di un'area contengono già qualcosa, formule comprese. */
+export async function countOccupied(sheet: string, area: Rect): Promise<number> {
+  return Excel.run(async (ctx) => {
+    const rng = ctx.workbook.worksheets.getItem(sheet).getRangeByIndexes(area.row, area.col, area.rows, area.cols);
+    rng.load("formulas");
+    await ctx.sync();
+    return rng.formulas.reduce((n, row) => n + row.filter((v) => v !== "").length, 0);
+  });
 }
 
 /** Tutto l'intervallo, senza scrivere nulla. */

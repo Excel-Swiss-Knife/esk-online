@@ -16,8 +16,9 @@ export function cleanSheetName(s: string): string {
 
 export function cleanFileName(s: string): string {
   const name = s
+    // Windows ammette le parentesi quadre, ma Excel rifiuta di salvare un file che le ha nel nome
     // eslint-disable-next-line no-control-regex
-    .replace(/[\\/?*:<>|"\u0000-\u001f]/g, "_")
+    .replace(/[\\/?*:<>|"[\]\u0000-\u001f]/g, "_")
     .slice(0, 120)
     // Windows non accetta nomi che finiscono con un punto o uno spazio
     .replace(/^\s+|[\s.]+$/g, "");

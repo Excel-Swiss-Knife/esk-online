@@ -1,0 +1,16 @@
+{
+  "error.crash.title": "ESK Neo si è fermato",
+  "error.crash.text": "C'è stato un errore imprevisto. Premi Ricarica per riaprire il riquadro: preferiti, Routine e opzioni restano salvati.",
+  "error.crash.reload": "Ricarica",
+  "error.report": "Se succede ancora, copia i dettagli e inviali dalla pagina Contatti.",
+  "error.copy": "Copia dettagli",
+  "error.copied": "Dettagli copiati.",
+  "error.notCopied": "Excel non permette di copiare: seleziona il testo qui sotto e premi Ctrl+C.",
+  "error.contacts": "Contatti",
+  "error.what": "Che cosa viene copiato",
+  "error.privacy": "Non contiene dati del foglio e non viene inviato nulla in automatico.",
+  "error.where": "Dove",
+  "error.error": "Errore",
+  "error.code": "Codice",
+  "error.leaveBeta": "Torna alla versione normale"
+}

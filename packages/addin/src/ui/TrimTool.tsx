@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Checkbox, Text } from "@fluentui/react-components";
-import { hasAnyTrimOption, type TrimOptions } from "@esk/core";
+import { buildCellsPreview, hasAnyTrimOption, trimChanges, type TrimOptions } from "@esk/core";
 import { usedRangeOfActiveSheet } from "../excel/range";
 import { runTrim } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions } from "../store";
-import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange, WholeSheet } from "./common";
+import { CellsPreviewPanel, usePreviewData } from "./Preview";
 
 interface TrimFormState extends Required<TrimOptions> {
   wholeSheet: boolean;
@@ -24,11 +26,16 @@ export function TrimTool() {
 
   const valid = hasAnyTrimOption(o) && (o.wholeSheet || !!range.target);
 
+  const { data, refresh } = usePreviewData(range.target, o);
+  const problem = hasAnyTrimOption(o) ? undefined : t("trim.noOption");
+  const preview = useMemo(() => (data && !problem ? buildCellsPreview(data.grid, trimChanges(data.grid, o), data.target) : null), [data, o]);
+
   const onRun = () =>
     runner.run(async () => {
       const target = o.wholeSheet ? await usedRangeOfActiveSheet() : range.target;
       if (!target) return { kind: "error", text: t("common.noRange") };
-      const n = await runTrim(target, o);
+      const n = await recorded({ tool: "trim", options: o, target }, () => runTrim(target, o));
+      refresh();
       return n === 0
         ? { kind: "info", text: t("common.nothingToDo") }
         : { kind: "success", text: `${t("common.cellsChanged", { count: n })} ${t("common.undoHint")}` };
@@ -38,7 +45,7 @@ export function TrimTool() {
     <div className={s.form}>
       <Description text={t("trim.description")} />
       <RangeField label={t("common.range")} state={range} disabled={o.wholeSheet} />
-      <Checkbox label={t("common.wholeSheet")} checked={o.wholeSheet} onChange={(_, d) => set({ wholeSheet: !!d.checked })} />
+      <WholeSheet checked={o.wholeSheet} onChange={(wholeSheet) => set({ wholeSheet })} />
 
       <div className={s.section}>
         <Text weight="semibold">{t("trim.what")}</Text>
@@ -48,8 +55,9 @@ export function TrimTool() {
         <Checkbox label={t("trim.inside")} disabled={o.mode === "all"} checked={o.inside} onChange={(_, d) => set({ inside: !!d.checked })} />
         <Checkbox label={t("trim.keepFormulas")} disabled={o.mode !== "all"} checked={o.keepFormulas} onChange={(_, d) => set({ keepFormulas: !!d.checked })} />
         <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => set({ ignoreHidden })} />
-        {!hasAnyTrimOption(o) && <Text size={200}>{t("trim.noOption")}</Text>}
       </div>
+
+      <CellsPreviewPanel data={data} preview={preview} problem={problem} />
 
       <RunBar busy={runner.busy} disabled={!valid} onRun={onRun} outcome={runner.outcome} />
     </div>

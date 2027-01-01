@@ -1,11 +1,14 @@
 /** Concatena colonne e Concatena righe: stessa maschera, cambia solo l'asse. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Field, Input, Radio, RadioGroup } from "@fluentui/react-components";
-import { SPECIAL_TOKENS, type JoinAxis, type SpecialTokenKind } from "@esk/core";
+import { SPECIAL_TOKENS, buildJoinPreview, joinTooLong, planJoin, type JoinAxis, type SpecialTokenKind } from "@esk/core";
+import { resized } from "../excel/range";
 import { runJoin, type JoinRunOptions } from "../excel/tools";
 import { t } from "../i18n";
+import { recorded } from "../recording";
 import { loadOptions, saveOptions, type ToolId } from "../store";
 import { Description, IgnoreHidden, RangeField, RunBar, useRunner, useStyles, useTargetRange } from "./common";
+import { PreviewPanel, useDestination, usePreviewData } from "./Preview";
 
 const SPECIALS: SpecialTokenKind[] = ["space", "tab", "crlf"];
 type Form = Omit<JoinRunOptions, "axis">;
@@ -30,11 +33,34 @@ export function JoinTool({ id, axis }: { id: ToolId; axis: JoinAxis }) {
 
   const enough = !!range.target && (axis === "columns" ? range.target.cols : range.target.rows) > 1;
 
+  const { data, refresh } = usePreviewData(range.target, { ignoreHidden: o.ignoreHidden });
+  const preview = useMemo(() => {
+    if (!data || (axis === "columns" ? data.target.cols : data.target.rows) < 2) return null;
+    const plan = planJoin(data.grid, { ...o, axis });
+    return { plan, tooLong: joinTooLong(plan), table: buildJoinPreview(data.grid, plan, { axis, inPlace: o.inPlace }, data.target, t("join.result")) };
+  }, [data, o.delimiter, o.ignoreEmpty, o.originals, o.inPlace, axis]);
+  const size = range.target && { rows: axis === "columns" ? range.target.rows : 1, cols: axis === "columns" ? 1 : range.target.cols };
+  const dest = useDestination(o.inPlace ? null : o.destination, size, o.overwrite, range.target?.sheet);
+  const summary: string[] = [];
+  const notes: string[] = [];
+  if (preview && data) {
+    if (data.onlyRows === undefined || axis === "rows") summary.push(t(`join.preview.${axis}`, { count: preview.plan.results.length }));
+    if (preview.tooLong) notes.push(t("join.tooLong"));
+    const at = dest.cell && (axis === "columns" ? dest.cell.col - data.target.col : dest.cell.row - data.target.row);
+    if (!o.inPlace && at !== null && preview.plan.remove.includes(at)) notes.push(t("join.destinationDeleted"));
+    else notes.push(...dest.notes);
+  }
+
   const onRun = () =>
     runner.run(async () => {
       if (!range.target || !enough) return { kind: "error", text: t(`join.min.${axis}`) };
       if (!o.inPlace && !o.destination.trim()) return { kind: "error", text: t("join.noDestination") };
-      const r = await runJoin(range.target, { ...o, axis });
+      const { target } = range;
+      const r = await range.resizing(
+        () => recorded({ tool: id, options: o, target }, () => runJoin(target, { ...o, axis }), (x) => x.ok),
+        (before, x) => (x.ok ? resized(before, axis === "columns" ? { cols: before.cols - x.removed } : { rows: before.rows - x.removed }) : null),
+      );
+      refresh();
       if (!r.ok) return { kind: "error", text: t(`join.${r.reason}`) };
       return { kind: "success", text: `${t(`join.done.${axis}`, { count: r.count })} ${t("common.undoHint")}` };
     });
@@ -83,6 +109,7 @@ export function JoinTool({ id, axis }: { id: ToolId; axis: JoinAxis }) {
         <IgnoreHidden checked={o.ignoreHidden} onChange={(ignoreHidden) => set({ ignoreHidden })} />
       </div>
 
+      <PreviewPanel data={data} table={preview?.table} summary={[...summary, ...notes]} warning={notes.length > 0} />
       <RunBar busy={runner.busy} disabled={!enough} onRun={onRun} outcome={runner.outcome} />
     </div>
   );

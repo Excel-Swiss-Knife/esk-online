@@ -15,6 +15,8 @@ export interface Grid {
   numberFormats?: Matrix;
   /** true dove la cella contiene un errore (#N/D ecc.). */
   errors?: Matrix<boolean>;
+  /** true dove Excel non considera vuota la cella, anche se non si vede nulla. */
+  filled?: Matrix<boolean>;
   /** Righe e colonne nascoste o filtrate, da saltare. */
   hidden?: (row: number, col: number) => boolean;
   /** Separatore decimale di Excel (predefinito: virgola). */
@@ -29,6 +31,8 @@ export interface Cell {
   formula?: string;
   isNumber: boolean;
   isDate: boolean;
+  /** Numero con un formato percentuale. */
+  isPercent: boolean;
   isEmpty: boolean;
 }
 
@@ -44,13 +48,19 @@ export type CellResult =
 
 export type CellTransform = (cell: Cell) => CellResult;
 
+/** I codici di un formato numerico, senza testi tra virgolette, caratteri protetti e spazi di allineamento. */
+function formatCodes(format: string): string {
+  return format.replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/_./g, "");
+}
+
+export function isPercentFormat(format: CellValue | undefined): boolean {
+  return typeof format === "string" && formatCodes(format).includes("%");
+}
+
 /** Riconosce i formati di data e ora (in notazione inglese: d, m, y, h, s). */
 export function isDateFormat(format: CellValue | undefined): boolean {
   if (typeof format !== "string" || format === "General" || format === "@") return false;
-  const codes = format
-    .replace(/"[^"]*"/g, "")
-    .replace(/\\./g, "")
-    .replace(/_./g, "")
+  const codes = formatCodes(format)
     .replace(/\[(?!h|m|s)[^\]]*\]/gi, "")
     .replace(/General/gi, "")
     .split(";")[0];
@@ -89,9 +99,13 @@ export function readCell(grid: Grid, r: number, c: number): Cell {
     formula: typeof f === "string" && f.startsWith("=") && f !== value ? f : undefined,
     isNumber,
     isDate,
+    isPercent: isNumber && isPercentFormat(grid.numberFormats?.[r]?.[c]),
     isEmpty: value === "",
   };
 }
+
+/** Excel conserva 15 cifre: le successive diventano zeri. */
+export const MAX_DIGITS = 15;
 
 const PLAIN_NUMBER = /^-?(0|[1-9]\d*)([.,]\d+)?$/;
 
@@ -106,11 +120,16 @@ export function asInput(s: string, decimalSeparator = ","): CellValue {
   const m = PLAIN_NUMBER.exec(s);
   if (m) {
     const sepOk = !m[2] || m[2][0] === decimalSeparator;
-    if (sepOk && s.replace(/\D/g, "").length <= 15) return Number(s.replace(decimalSeparator, "."));
+    if (sepOk && s.replace(/\D/g, "").length <= MAX_DIGITS) return Number(s.replace(decimalSeparator, "."));
     return `'${s}`;
   }
   if (/^[-+]?[\d.,]*\d[\d.,]*$/.test(s) || /^[=+\-@']/.test(s)) return `'${s}`;
   return s;
+}
+
+/** Un codice di sole cifre che Excel rovinerebbe leggendolo come numero: zeri iniziali o più di 15 cifre. */
+export function isFragileCode(s: string): boolean {
+  return /^[-+]?\d+$/.test(s) && (/^[-+]?0\d/.test(s) || s.replace(/\D/g, "").length > MAX_DIGITS);
 }
 
 /** Testo che deve restare testo: con l'apostrofo, che Excel non mostra. */
@@ -138,13 +157,16 @@ export interface CellChange extends CellWrite {
   after: string;
 }
 
-/** Applica una trasformazione a tutte le celle visibili e senza errori; restituisce solo quelle che cambiano. */
-export function planCells(grid: Grid, transform: CellTransform): CellChange[] {
+/**
+ * Applica una trasformazione a tutte le celle visibili; restituisce solo quelle che cambiano.
+ * @param includeErrors elabora anche le celle con errori, che di norma si saltano
+ */
+export function planCells(grid: Grid, transform: CellTransform, includeErrors = false): CellChange[] {
   const out: CellChange[] = [];
   const dec = grid.decimalSeparator ?? ",";
   for (let row = 0; row < grid.values.length; row++) {
     for (let col = 0; col < grid.values[row].length; col++) {
-      if (grid.errors?.[row]?.[col] || grid.hidden?.(row, col)) continue;
+      if ((!includeErrors && grid.errors?.[row]?.[col]) || grid.hidden?.(row, col)) continue;
       const cell = readCell(grid, row, col);
       const res = transform(cell);
       if (res === undefined) continue;
