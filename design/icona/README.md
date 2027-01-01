@@ -5,7 +5,7 @@
 - **verde** per ESK desktop: `esk-desktop.svg`
 - **blu** per ESK Neo: `esk-online.svg`
 
-I file `-16.svg` sono la versione semplificata (senza perno) per i 16 pixel, gli altri valgono da 32 pixel in su.
+I file `-16.svg` sono la versione semplificata per i 16 pixel, gli altri valgono da 32 pixel in su. Il punto bianco del perno c'è in tutte le misure (Enrico, 01/01/2027).
 
 Da `esk-online*.svg` sono esportati i file `packages/addin/public/assets/esk-online-blue-*.png` (16, 32, 64, 80, 128), usati dal manifest. Anche le icone delle categorie (`menu-*-blue-*.png`) sono blu: `#123a6b` per i contorni, `#1f78c8` per i tratti, `#7fd3f0` per i fondi.
 
