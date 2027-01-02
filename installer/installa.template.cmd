@@ -109,6 +109,7 @@ echo      {{T:fatto_3}}
 echo      {{T:fatto_4}}
 echo.
 echo     {{T:fatto_resta}}
+echo     {{T:fatto_togli}}
 if defined PRESENTE echo     {{T:fatto_altra}}
 if defined ESTRANEO echo.
 if defined ESTRANEO echo     {{T:estraneo}}
@@ -128,6 +129,7 @@ echo     {{T:ripara_5}}
 echo     {{T:ripara_7}}
 echo.
 echo    {{T:ripara_6}}
+echo    {{T:ripara_8}}
 echo    {{T:procedo}}
 echo.
 "%SYS%\choice.exe" {{T:tasti_si_no}} /m "{{T:premi_si_no}}"
@@ -155,6 +157,7 @@ echo     {{T:ripara_5}}
 echo     {{T:ripara_7}}
 echo.
 echo    {{T:ripara_6}}
+echo    {{T:ripara_8}}
 echo    {{T:rimuovi_3}}
 echo.
 "%SYS%\choice.exe" {{T:tasti_si_no}} /m "{{T:premi_si_no}}"
@@ -257,6 +260,8 @@ exit /b 0
 :err_aperti
 echo.
 echo    {{T:err_aperti}}
+echo    {{T:err_aperti_1}}
+echo    {{T:err_aperti_3}}
 if not defined INTERATTIVO goto errore
 echo    {{T:err_aperti_2}}
 pause >nul
