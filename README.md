@@ -59,7 +59,7 @@ La pagina (`packages/addin/src/ui/InstallPage.tsx`) ha lo stile di eskneo.com e 
 
 **Excel per Windows** (senza privilegi di amministratore, una volta sola)
 1. Scarica l'installatore (`installa-esk-neo.cmd`), aprilo e segui le istruzioni.
-2. Riavvia Excel, poi Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
+2. Riavvia Excel, poi Home → **Add-ins** (in alcune versioni Componenti aggiuntivi) → **Avanzate…** in basso a sinistra, oppure **Altri componenti aggiuntivi** se Avanzate… non c'è → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
 
 Per riparare o rimuovere ESK Neo si apre di nuovo lo stesso file, con Excel chiuso: togliendo solo il manifest Excel continuerebbe a mostrare un componente senza nome, "non più disponibile nel server localhost". Per questo anche la rimozione svuota la memoria dei componenti ([Microsoft](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)).
 La versione pubblica e quella DEV possono stare insieme:
@@ -71,7 +71,7 @@ scarica il manifest in `%LOCALAPPDATA%\ESK Neo` e registra quella cartella come 
 1. Scarica il file di configurazione (il manifest) e mettilo in `C:\Users\Public\Documents\ESK Neo`.
 2. In Excel: File → Opzioni → Centro protezione → Impostazioni Centro protezione → Cataloghi di componenti aggiuntivi attendibili: aggiungi
    `\\localhost\C$\Users\Public\Documents\ESK Neo` e spunta **Mostra nel menu**. Riavvia Excel.
-3. Home → Componenti aggiuntivi → Altri componenti aggiuntivi → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
+3. Home → **Add-ins** (in alcune versioni Componenti aggiuntivi) → **Avanzate…** in basso a sinistra, oppure **Altri componenti aggiuntivi** se Avanzate… non c'è → **CARTELLA CONDIVISA** → ESK Neo → Aggiungi.
 
 Excel accetta come catalogo solo un percorso di rete: `\\localhost\C$` è la condivisione predefinita di Windows e non serve condividere la cartella.
 Non si usa la chiave di registro `WEF\Developer`: da settembre 2026 la scheda non torna al riavvio
@@ -80,7 +80,7 @@ Microsoft prevede questi cataloghi per le prove, non per la distribuzione defini
 
 **Excel sul web** (funziona anche con un account Microsoft personale)
 1. Scarica il manifest dalla pagina di ESK Neo e apri una cartella di lavoro su office.com.
-2. Home → Componenti aggiuntivi → Altre impostazioni (More Settings).
+2. Home → Add-ins (o Componenti aggiuntivi) → Altre impostazioni (More Settings).
 3. Nella finestra Componenti aggiuntivi di Office: **Carica componente aggiuntivo personale** (Upload My Add-in) → Sfoglia → scegli `manifest.xml` → Carica.
 4. Compare la scheda **ESK Neo** sulla barra multifunzione.
 

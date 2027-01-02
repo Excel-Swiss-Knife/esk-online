@@ -179,6 +179,8 @@ export default function InstallPage() {
               <Steps>
                 <li>{t("install.windows.open")}</li>
                 <li>{t("install.windows.restart")}</li>
+                <li>{t("install.windows.button")}</li>
+                <li>{t("install.windows.panel")}</li>
                 <li>{t("install.windows.add", { name })}</li>
               </Steps>
               <p className="ip-note">{t("install.windows.warning")}</p>
@@ -210,6 +212,8 @@ export default function InstallPage() {
                     <CopyPath value={CATALOG} />
                   </li>
                   <li>{t("install.windows.restart")}</li>
+                  <li>{t("install.windows.button")}</li>
+                  <li>{t("install.windows.panel")}</li>
                   <li>{t("install.windows.add", { name })}</li>
                 </Steps>
               </details>
