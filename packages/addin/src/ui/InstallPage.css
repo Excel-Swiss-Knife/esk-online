@@ -251,6 +251,31 @@ body {
   font: 600 16px/30px Outfit, "Segoe UI", system-ui, sans-serif;
   text-align: center;
 }
+.ip-step-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ip-step-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.ip-step-pair figure {
+  margin: 0;
+}
+.ip-step-pair figcaption {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ip-step-pair .ip-step-shot {
+  margin-top: 4px;
+}
 .ip summary {
   color: var(--navy);
   font-weight: 600;
@@ -299,6 +324,17 @@ body {
   }
   .ip-card {
     padding: 22px;
+  }
+}
+@media (max-width: 560px) {
+  /* Sul telefono le immagini occupano tutta la larghezza, sotto il numero del passaggio */
+  .ip-steps li > .ip-step-shot,
+  .ip-step-pair {
+    width: calc(100% + 44px);
+    margin-left: -44px;
+  }
+  .ip-step-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

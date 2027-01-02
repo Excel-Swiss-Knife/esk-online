@@ -106,6 +106,7 @@ echo.
 echo      {{T:fatto_1}}
 echo      {{T:fatto_2}}
 echo      {{T:fatto_3}}
+echo      {{T:fatto_4}}
 echo.
 echo     {{T:fatto_resta}}
 if defined PRESENTE echo     {{T:fatto_altra}}
