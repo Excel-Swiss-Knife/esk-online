@@ -203,7 +203,7 @@ export default function InstallPage() {
                 </li>
                 <li>
                   {t("install.windows.add", { name })}
-                  <StepShot name="cartella" width={620} height={270} />
+                  <StepShot name="cartella" width={620} height={290} />
                 </li>
               </Steps>
               <p className="ip-note">{t("install.windows.warning")}</p>
