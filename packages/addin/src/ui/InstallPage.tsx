@@ -17,6 +17,13 @@ const CATALOG = `\\\\localhost\\${FOLDER.replace(":", "$")}`;
 const FEATURES = ["clean", "arrange", "routines"] as const;
 const FACTS = ["compat", "privacy", "update"] as const;
 
+/** Schermate ricostruite dei passaggi in Excel: passo-<nome>-<lingua>.webp, a densità doppia. */
+const SHOTS = import.meta.glob<string>("../assets/passo-*.webp", { eager: true, import: "default" });
+
+function StepShot({ name, width, height }: { name: "home" | "avanzate" | "altri" | "cartella"; width: number; height: number }) {
+  return <img className="ip-step-shot" src={SHOTS[`../assets/passo-${name}-${getLanguage()}.webp`]} alt={t(`install.shot.${name}`)} width={width} height={height} loading="lazy" />;
+}
+
 function CopyPath({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -179,7 +186,25 @@ export default function InstallPage() {
               <Steps>
                 <li>{t("install.windows.open")}</li>
                 <li>{t("install.windows.restart")}</li>
-                <li>{t("install.windows.add", { name })}</li>
+                <li>
+                  {t("install.windows.button")}
+                  <StepShot name="home" width={620} height={142} />
+                </li>
+                <li>
+                  {t("install.windows.panel")}
+                  <div className="ip-step-pair">
+                    {(["avanzate", "altri"] as const).map((shot) => (
+                      <figure key={shot}>
+                        <figcaption>{t(`install.shot.${shot}.caption`)}</figcaption>
+                        <StepShot name={shot} width={380} height={360} />
+                      </figure>
+                    ))}
+                  </div>
+                </li>
+                <li>
+                  {t("install.windows.add", { name })}
+                  <StepShot name="cartella" width={620} height={290} />
+                </li>
               </Steps>
               <p className="ip-note">{t("install.windows.warning")}</p>
               <p className="ip-note">{t("install.windows.done", { name })}</p>
@@ -210,6 +235,8 @@ export default function InstallPage() {
                     <CopyPath value={CATALOG} />
                   </li>
                   <li>{t("install.windows.restart")}</li>
+                  <li>{t("install.windows.button")}</li>
+                  <li>{t("install.windows.panel")}</li>
                   <li>{t("install.windows.add", { name })}</li>
                 </Steps>
               </details>
