@@ -251,6 +251,17 @@ body {
   font: 600 16px/30px Outfit, "Segoe UI", system-ui, sans-serif;
   text-align: center;
 }
+.ip-remove {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.ip-remove h4 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 600 18px/1.3 Outfit, "Segoe UI", system-ui, sans-serif;
+}
 .ip-step-shot {
   display: block;
   width: 100%;

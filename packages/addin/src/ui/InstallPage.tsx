@@ -208,7 +208,10 @@ export default function InstallPage() {
               </Steps>
               <p className="ip-note">{t("install.windows.warning")}</p>
               <p className="ip-note">{t("install.windows.done", { name })}</p>
-              <p className="ip-note">{t("install.windows.remove")}</p>
+              <div className="ip-remove">
+                <h4>{t("install.windows.remove.title")}</h4>
+                <p className="ip-note">{t("install.windows.remove")}</p>
+              </div>
             </div>
             <div className="ip-column">
               <div className="ip-card">
